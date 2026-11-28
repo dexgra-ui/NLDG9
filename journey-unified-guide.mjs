@@ -1,0 +1,320 @@
+import { journeyClient } from './journey-supabase-client.mjs';
+
+// Unified My Journey account foundation. Account rows are authoritative when signed
+// in; browser-only data is inspected but NEVER automatically sent to an account.
+// This preview is not a replacement for the existing Stage 2A note storage.
+const TABLE='journey_account_records';
+const STORAGE=[
+  {category:'profile',label:'Study guide preferences',key:'nldg-profile-v2',type:'single'},
+  {category:'favorite',label:'Favorites',key:'nldg-favorites-v1',type:'ids'},
+  {category:'history',label:'Recently visited resources',key:'nldg-history-v1',type:'list'},
+  {category:'collection',label:'Saved collections',key:'nldg-collections-v1',type:'list'},
+  {category:'completion',label:'Completed studies',key:'nldg-completed-v1',type:'ids'},
+  {category:'prayer',label:'Prayer requests',key:'nldg-prayers-v1',type:'list'},
+  {category:'plan',label:'Reading plans',key:'nldg-plans-v1',type:'single'},
+  {category:'streak',label:'Reading streak',key:'nldg-streak-v1',type:'single'},
+  {category:'study_state',label:'Individual study progress',key:'nldg-study-state',type:'map'},
+  {category:'goal',label:'Personal spiritual goals',key:'nldg-journey-goals-v1',type:'list'},
+  {category:'reflection',label:'Reflection Journal',key:'nldg-journey-reflections-v1',type:'list'},
+  {category:'memory',label:'Scripture memory',key:'nldg-journey-memory-v1',type:'list'},
+  {category:'lesson_reflection',label:'Guided lesson reflections',key:'nldg-lesson-reflections-v1',type:'map'},
+  {category:'study_session',label:'Bible study assistant sessions',key:'nldg-ministry-assistant-sessions-v7',type:'list'},
+  {category:'series_progress',label:'Series completion and lesson progress',key:'nldg-series-after-benediction',type:'single'},
+  {category:'series_progress',label:'Series completion and lesson progress',key:'nldg-series-preferences-idols',type:'single'},
+  {category:'series_progress',label:'Series completion and lesson progress',key:'nldg-faith-hurting-en',type:'single'},
+  {category:'series_progress',label:'Series completion and lesson progress',key:'nldg-faith-hurting-es',type:'single'}
+];
+const CATEGORY_LABELS=Object.fromEntries(STORAGE.map(x=>[x.category,x.label]));
+const MAX_RECORDS=3500,MAX_SIZE=150000;
+const panel=document.getElementById('unified-journey-guide');
+const status=document.getElementById('unified-guide-status');
+const body=document.getElementById('unified-guide-body');
+const review=document.getElementById('unified-import-review');
+const reviewList=document.getElementById('unified-import-list');
+const importStatus=document.getElementById('unified-import-status');
+const note=(target,text)=>{if(target)target.textContent=text;};
+const escape=val=>String(val??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const validHref=url=>{
+  const str=String(url||'');
+  return /^(?:\/)?[a-z0-9][a-z0-9/_-]*\.html(?:\?[a-z0-9_=&%.-]+)?(?:#[a-z0-9_-]+)?$/i.test(str)
+    ?str:'study-library.html';
+};
+const validId=id=>typeof id==='string'&&id.length>0&&id.length<=200;
+function localValue(key){
+  try{const raw=localStorage.getItem(key);return raw===null?null:JSON.parse(raw);}
+  catch{return null;}
+}
+function wrapValue(value){return value&&typeof value==='object'&&!Array.isArray(value)?structuredClone(value):{value};}
+function toRecords(item){
+  const value=localValue(item.key);
+  if(value===null)return[];
+  const create=(id,data)=>({
+    category:item.category,record_id:String(id),
+    payload:{sourceKey:item.key,...wrapValue(data)}
+  });
+  const safeValue=value&&typeof value==='object'&&!Array.isArray(value);
+  if(item.type==='single'){
+    if(!safeValue||!Object.keys(value).length)return[];
+    return[create(item.key,value)];
+  }
+  if(item.type==='ids'){
+    if(!Array.isArray(value))return[];
+    return [...new Set(value.filter(v=>typeof v==='string'))].map(v=>create(v,{id:v}));
+  }
+  if(item.type==='list'){
+    if(!Array.isArray(value))return[];
+    return value.filter(v=>v&&typeof v==='object'&&!Array.isArray(v)&&typeof v.id==='string')
+      .map(v=>create(v.id,v));
+  }
+  if(item.type==='map'){
+    if(!safeValue)return[];
+    return Object.entries(value).filter(([,v])=>v&&typeof v==='object'&&!Array.isArray(v))
+      .map(([key,v])=>create(key,v));
+  }
+  return[];
+}
+function inventory(){
+  const groups=new Map();
+  for(const item of STORAGE){
+    if(!groups.has(item.category))groups.set(item.category,{category:item.category,label:item.label,entries:[],invalid:0});
+    const group=groups.get(item.category);
+    for(const entry of toRecords(item)){
+      try{
+        if(!validId(entry.record_id)||JSON.stringify(entry.payload).length>MAX_SIZE)throw Error('invalid');
+        // Store the original in browser. Do not modify it during inspection.
+        if(!group.entries.some(x=>x.record_id===entry.record_id))group.entries.push(entry);
+      }catch{group.invalid++;}
+    }
+  }
+  return [...groups.values()].filter(x=>x.entries.length||x.invalid);
+}
+let generation=0,writing=false,rerun=false;
+let current={mode:'loading',userId:null,email:null,records:[],message:'Checking account…'};
+const publish=next=>{
+  current=next;
+  document.dispatchEvent(new CustomEvent('nldg:unified-journey-state',{detail:next}));
+  render();
+};
+async function owner(){
+  const {data,error}=await journeyClient.auth.getUser();
+  if(error&&error.name!=='AuthSessionMissingError')throw error;
+  return data?.user||null;
+}
+async function load(){
+  if(writing){rerun=true;return;}
+  const ticket=++generation;
+  publish({mode:'loading',userId:null,email:null,records:[],message:'Checking your private My Journey account…'});
+  try{
+    const user=await owner();
+    if(ticket!==generation)return;
+    if(!user){
+      publish({mode:'guest',userId:null,email:null,records:[],message:'You can study without signing in. Your browser-only information stays on this device.'});
+      return;
+    }
+    const records=[];
+    for(let page=0;page<8;page++){
+      const {data,error}=await journeyClient.from(TABLE)
+        .select('category,record_id,payload,version,updated_at')
+        .eq('user_id',user.id)
+        .order('category',{ascending:true})
+        .order('record_id',{ascending:true})
+        .range(page*500,page*500+499);
+      if(ticket!==generation)return;
+      if(error)throw error;
+      records.push(...(data||[]));
+      if(records.length>MAX_RECORDS)throw Error('Account contains more records than this preview can safely display.');
+      if(!data||data.length<500)break;
+      if(page===7)throw Error('Account requires paginated review.');
+    }
+    publish({mode:'account',userId:user.id,email:user.email||null,records,message:'Account study guide available.'});
+  }catch(error){
+    if(ticket!==generation)return;
+    console.error('Unified My Journey account read failed',error);
+    publish({mode:'error',userId:null,email:null,records:[],message:'Account information could not be verified. Private records are hidden; browser data has not been changed.'});
+  }
+}
+function grouped(records){
+  return records.reduce((map,r)=>{(map[r.category]??=[]).push(r);return map;},{});
+}
+function guideData(){
+  const data=grouped(current.records);
+  const latest=(data.history||[]).slice().sort((a,b)=>Number(b.payload?.visitedAt||0)-Number(a.payload?.visitedAt||0))[0];
+  const state=(data.study_state||[]).filter(x=>x.payload?.completed!==true).slice().sort((a,b)=>Number(b.payload?.updated||0)-Number(a.payload?.updated||0))[0];
+  const resume=state||latest;
+  const title=resume?.payload?.title||resume?.payload?.name||'Your next Bible study';
+  const url=validHref(resume?.payload?.url);
+  const favorites=(data.favorite||[]).slice(0,3);
+  const profile=data.profile?.[0]?.payload||{};
+  const firstName=String(profile.name||'').trim().split(/\s+/)[0].slice(0,35);
+  return {title,url,favorites,firstName,counts:{
+    completed:(data.completion||[]).length,
+    reflections:(data.reflection||[]).length+(data.lesson_reflection||[]).length,
+    prayers:(data.prayer||[]).length,
+    bookmarked:(data.favorite||[]).length
+  }};
+}
+function addAction(parent,text,href){
+  const link=document.createElement('a');
+  link.className='button secondary';
+  link.href=href;
+  link.textContent=text;
+  parent.append(link);
+}
+function render(){
+  if(!panel)return;
+  note(status,current.message);
+  if(body)body.replaceChildren();
+  const reviewer=document.getElementById('unified-import-launch');
+  const refresh=document.getElementById('unified-guide-refresh');
+  if(reviewer)reviewer.hidden=current.mode!=='account';
+  if(refresh)refresh.hidden=current.mode!=='account';
+  if(review&&current.mode!=='account'){review.hidden=true;reviewList?.replaceChildren();}
+  if(!body)return;
+  if(current.mode==='loading'||current.mode==='error'){
+    const p=document.createElement('p');p.textContent='We are keeping private study information hidden until account access is confirmed.';body.append(p);return;
+  }
+  if(current.mode==='guest'){
+    const p=document.createElement('p');p.textContent='Sign in above to build a personal study guide you can open on another device. Browser-only entries will never transfer without your review and permission.';body.append(p);
+    return;
+  }
+  const guide=guideData();
+  const welcome=document.createElement('div');welcome.className='unified-guide-welcome';
+  const heading=document.createElement('h3');heading.textContent=guide.firstName?'Welcome back, '+guide.firstName+'.':'Your next step in Scripture';
+  const intro=document.createElement('p');intro.textContent='A study guide for reading, reflecting, praying, and returning to what matters.';
+  welcome.append(heading,intro);
+  const cards=document.createElement('div');cards.className='unified-guide-cards';
+  const continueCard=document.createElement('article');continueCard.className='unified-guide-card';
+  const label=document.createElement('small');label.textContent='CONTINUE YOUR STUDY';
+  const title=document.createElement('h4');title.textContent=guide.title;
+  const desc=document.createElement('p');desc.textContent='Return to the study you opened or last worked on.';
+  continueCard.append(label,title,desc);
+  addAction(continueCard,'Continue reading',guide.url);
+  const reflectCard=document.createElement('article');reflectCard.className='unified-guide-card';
+  reflectCard.innerHTML='<small>PAUSE & REFLECT</small><h4>What is God teaching me?</h4><p>Write down what stood out, questions worth exploring, and your next step.</p>';
+  addAction(reflectCard,'Open reflection journal','#reflection-form');
+  const prayCard=document.createElement('article');prayCard.className='unified-guide-card';
+  prayCard.innerHTML='<small>PRAY WITH PURPOSE</small><h4>Carry your reflections into prayer.</h4><p>Return to the requests and people you are praying for.</p>';
+  addAction(prayCard,'Open prayer journal','#prayer-form');
+  cards.append(continueCard,reflectCard,prayCard);
+  const counts=document.createElement('p');counts.className='unified-guide-counts';
+  counts.textContent=guide.counts.completed+' completed • '+guide.counts.bookmarked+' favorites • '+guide.counts.reflections+' reflections • '+guide.counts.prayers+' prayers in this account preview';
+  body.append(welcome,cards,counts);
+  const blurb=document.createElement('p');blurb.className='unified-guide-footnote';
+  blurb.textContent='Account transfer preview: only information you explicitly transferred appears above. Editing across every study page is still being integrated. Existing account journal notes remain in the separate, working Notes area below.';
+  body.append(blurb);
+}
+function showImport(){
+  if(current.mode!=='account'||!review||!reviewList)return;
+  const groups=inventory();
+  reviewList.replaceChildren();
+  if(!groups.length){note(importStatus,'No eligible browser-only study records were found on this website address.');review.hidden=true;return;}
+  for(const group of groups){
+    const row=document.createElement('label');row.className='unified-import-option';
+    const input=document.createElement('input');input.type='checkbox';input.value=group.category;input.name='journey-transfer-category';
+    const span=document.createElement('span');
+    span.textContent=group.label+' — '+group.entries.length+' item(s)'+(group.invalid?' ('+group.invalid+' too large or invalid; will not transfer)':'');
+    row.append(input,span);reviewList.append(row);
+  }
+  review.hidden=false;
+  note(importStatus,'Review the categories before selecting them. This browser may contain another family member’s records. None are selected or transferred automatically.');
+}
+async function importSelected(categories){
+  if(current.mode!=='account'||!current.userId)throw Error('Sign in before transferring.');
+  if(writing)throw Error('An account transfer is already in progress.');
+  const chosen=new Set(categories);
+  const groups=inventory().filter(group=>chosen.has(group.category));
+  if(!groups.length)throw Error('Select at least one available category.');
+  const selected=groups.flatMap(group=>group.entries);
+  if(selected.length>MAX_RECORDS)throw Error('Too many records selected. Transfer fewer categories at once.');
+  writing=true;
+  const before=current,uid=current.userId;
+  let confirmed=0;
+  try{
+    const user=await owner();
+    if(!user||user.id!==uid)throw Error('Your sign-in changed. No browser records were modified.');
+    for(let offset=0;offset<selected.length;offset+=50){
+      const batch=selected.slice(offset,offset+50).map(row=>({user_id:uid,...row}));
+      const {error}=await journeyClient.from(TABLE).upsert(batch,{onConflict:'user_id,category,record_id',ignoreDuplicates:true});
+      if(error)throw error;
+      // Verify each imported batch via owner-scoped readback. Never claim
+      // successful transfer merely because the write request returned 2xx.
+      const check=await journeyClient.from(TABLE)
+        .select('category,record_id').eq('user_id',uid)
+        .in('category',[...new Set(batch.map(row=>row.category))])
+        .in('record_id',[...new Set(batch.map(row=>row.record_id))]);
+      if(check.error)throw check.error;
+      for(const row of batch){
+        if(!(check.data||[]).some(saved=>saved.category===row.category&&saved.record_id===row.record_id))
+          throw Error('Some transferred records could not be verified. Browser originals remain intact.');
+      }
+      confirmed+=batch.length;
+    }
+  }finally{
+    writing=false;
+    if(rerun)rerun=false;
+    await load();
+  }
+  if(current.mode!=='account'||current.userId!==before.userId)
+    throw Error('Account changed during transfer. Browser originals remain intact.');
+  return {confirmed,selected:selected.length};
+}
+function exportBrowserBackup(){
+  const groups=inventory();
+  const out={format:'nldg-my-journey-backup-v1',exportedAt:new Date().toISOString(),
+    warning:'Private personal study information. Store this file securely.',
+    categories:groups.map(group=>({category:group.category,records:group.entries}))};
+  const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='nldg-my-journey-browser-backup.json';
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+  return groups.reduce((n,g)=>n+g.entries.length,0);
+}
+document.getElementById('unified-import-launch')?.addEventListener('click',showImport);
+document.getElementById('unified-import-cancel')?.addEventListener('click',()=>{
+  if(review)review.hidden=true;
+  note(importStatus,'Transfer cancelled. Browser data remains unchanged.');
+});
+document.getElementById('unified-import-confirm')?.addEventListener('click',async e=>{
+  if(current.mode!=='account')return;
+  const categories=[...reviewList.querySelectorAll('input:checked')].map(x=>x.value);
+  if(!categories.length){note(importStatus,'Select one or more categories first.');return;}
+  const selected=inventory().filter(g=>categories.includes(g.category));
+  const total=selected.reduce((n,g)=>n+g.entries.length,0);
+  if(!window.confirm('Transfer '+total+' selected browser record(s) into the currently signed-in account? Confirm these belong to you. Existing account records will NOT be overwritten; the browser originals will remain here.'))return;
+  const button=e.currentTarget;button.disabled=true;
+  note(importStatus,'Transferring and checking your selected records…');
+  try{
+    const result=await importSelected(categories);
+    note(importStatus,result.confirmed+' account records verified. Existing account records kept their values; browser originals remain unchanged. Refresh another signed-in device to check.');
+    if(review)review.hidden=true;
+  }catch(error){
+    console.error('My Journey transfer did not fully verify',error);
+    note(importStatus,'The transfer was not fully verified. Some records may have saved; refresh your account before retrying. Your browser originals were not changed.');
+  }finally{button.disabled=false;}
+});
+document.getElementById('unified-backup-browser')?.addEventListener('click',()=>{
+  const count=exportBrowserBackup();
+  note(importStatus,'Exported a private backup of '+count+' eligible browser records. Keep the file secure; existing browser data has not changed.');
+});
+document.getElementById('unified-guide-refresh')?.addEventListener('click',()=>load());
+document.addEventListener('nldg:account-notes-lock',()=>{
+  generation++;
+  publish({mode:'loading',userId:null,email:null,records:[],message:'Updating account access…'});
+});
+journeyClient.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'||(event==='SIGNED_IN'&&session?.user?.id!==current.userId)){
+    generation++;
+    publish({mode:'loading',userId:null,email:null,records:[],message:'Updating account access…'});
+    setTimeout(load,0);
+  }
+  else if(event==='INITIAL_SESSION'||event==='USER_UPDATED')setTimeout(load,0);
+  else if(event==='SIGNED_IN')setTimeout(()=>{if(current.mode==='account')load();},400);
+});
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&current.mode==='account')setTimeout(load,400);
+});
+window.NLDG_UNIFIED_JOURNEY={
+  getState:()=>current,refresh:load,inventory,importSelected
+};
+render();load();

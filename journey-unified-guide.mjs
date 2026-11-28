@@ -40,6 +40,13 @@ const validHref=url=>{
     ?str:'study-library.html';
 };
 const validId=id=>typeof id==='string'&&id.length>0&&id.length<=200;
+const normalizedJson=value=>{
+  if(Array.isArray(value))return value.map(normalizedJson);
+  if(value&&typeof value==='object')
+    return Object.fromEntries(Object.keys(value).sort().map(key=>[key,normalizedJson(value[key])]));
+  return value;
+};
+const sameJson=(a,b)=>JSON.stringify(normalizedJson(a))===JSON.stringify(normalizedJson(b));
 function localValue(key){
   try{const raw=localStorage.getItem(key);return raw===null?null:JSON.parse(raw);}
   catch{return null;}
@@ -439,7 +446,7 @@ async function saveRecord(category,recordId,payload){
   await load();
   if(current.mode!=='account'||current.userId!==uid||
       !current.records.some(r=>r.category===category&&r.record_id===recordId&&Number(r.version)===nextVersion&&
-        JSON.stringify(r.payload)===JSON.stringify(payload)))
+        sameJson(r.payload,payload)))
     throw Error('Could not confirm saved study focus from account storage.');
   return true;
 }

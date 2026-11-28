@@ -14,6 +14,17 @@
   // Do not read browser notes into My Journey until account access is resolved.
   let noteAccess={mode:'loading',notes:[],message:'Checking account notes…'};
   let localNotesVisible=false;
+  let unifiedAccess={mode:'loading',records:[]};
+  const unified=()=>window.NLDG_UNIFIED_JOURNEY;
+  const accountMode=()=>unifiedAccess.mode;
+  const accountItems=category=>accountMode()==='account'?(unified()?.getItems(category)||[]):[];
+  const accountRecord=(category,id)=>accountMode()==='account'?unified()?.getRecord(category,id):null;
+  const viewed=(category,guest)=>accountMode()==='account'?accountItems(category):
+    accountMode()==='guest'?guest():[];
+  const viewedIds=(category,guest)=>accountMode()==='account'?accountItems(category).map(x=>x.id):
+    accountMode()==='guest'?guest():[];
+  const showPrivate=()=>accountMode()==='account'||accountMode()==='guest';
+  const makeStatus=(id,message)=>announce(id,message);
   function renderNoteAccess(){
     const panel=document.getElementById('note-access-panel');
     const body=document.getElementById('note-private-area');
@@ -94,8 +105,10 @@
   function bookProgress(book){
     let completed=[];
     try{
-      const saved=JSON.parse(localStorage.getItem(book.key)||'{"completed":[]}');
-      completed=Array.isArray(saved.completed)?saved.completed:[];
+      const saved=accountMode()==='account'
+        ?accountRecord('series_progress',book.key)?.payload
+        :accountMode()==='guest'?JSON.parse(localStorage.getItem(book.key)||'{"completed":[]}'):{};
+      completed=Array.isArray(saved?.completed)?saved.completed:[];
     }catch(e){completed=[];}
     const valid=new Set(completed.map(Number).filter(value=>Number.isInteger(value)&&value>=1&&value<=book.lessons));
     let next=1;
@@ -138,21 +151,35 @@
   }
 
   function render(){
-    const profile=api.profile();
-    const favorites=api.favorites();
-    const history=api.history();
-    const completed=api.completed();
+    const profile=accountMode()==='account'
+      ?accountRecord('profile','nldg-profile-v2')?.payload||{}
+      :accountMode()==='guest'?api.profile():{};
+    const favorites=viewedIds('favorite',()=>api.favorites());
+    const history=viewed('history',()=>api.history());
+    const completed=viewedIds('completion',()=>api.completed());
     const notes=noteAccess.mode==='account'?noteAccess.notes:(noteAccess.mode==='guest'&&localNotesVisible?api.notes():[]);
-    const prayers=api.prayers();
-    const planState=api.planState();
-    document.getElementById('profile-name').value=profile.name||'';
-    document.getElementById('profile-interests').value=(profile.interests||[]).join(', ');
-    document.getElementById('profile-translation').value=profile.translation||'NIV';
-    document.getElementById('profile-theme').value=profile.theme||'system';
-    document.getElementById('profile-goal').value=profile.readingGoal||3;
+    const prayers=viewed('prayer',()=>api.prayers());
+    const planState=accountMode()==='account'
+      ?accountRecord('plan','nldg-plans-v1')?.payload||{active:null,completed:[]}
+      :accountMode()==='guest'?api.planState():{active:null,completed:[]};
+    const verified=showPrivate();
+    const profileForm=document.getElementById('profile-form');
+    profileForm.hidden=!verified;
+    document.getElementById('prayer-form').hidden=!verified;
+    if(!verified)document.getElementById('dashboard-greeting').textContent='Your journey with God.';
+    if(!profileForm.dataset.dirty){
+      document.getElementById('profile-name').value=profile.name||'';
+      document.getElementById('profile-interests').value=(profile.interests||[]).join(', ');
+      document.getElementById('profile-translation').value=profile.translation||'NIV';
+      document.getElementById('profile-theme').value=profile.theme||'system';
+      document.getElementById('profile-goal').value=profile.readingGoal||3;
+    }
     profilePhoto(profile);
-    document.getElementById('dashboard-greeting').textContent=profile.name?`Welcome back, ${profile.name}.`:'Your journey with God.';
-    document.getElementById('stat-streak').textContent=`${api.streak()} day${api.streak()===1?'':'s'}`;
+    document.getElementById('dashboard-greeting').textContent=verified&&profile.name?`Welcome back, ${profile.name}.`:'Your journey with God.';
+    const streakDays=accountMode()==='account'
+      ?accountRecord('streak','nldg-streak-v1')?.payload?.dates?.length||0
+      :accountMode()==='guest'?api.streak():0;
+    document.getElementById('stat-streak').textContent=verified?`${streakDays} day${streakDays===1?'':'s'}`:'—';
     document.getElementById('stat-completed').textContent=completed.length;
     document.getElementById('stat-notes').textContent=(noteAccess.mode==='account'||(noteAccess.mode==='guest'&&localNotesVisible))?notes.length:'—';
     document.getElementById('stat-prayers').textContent=prayers.filter(item=>!item.answered).length;
@@ -162,7 +189,9 @@
     document.getElementById('continue-grid').innerHTML=recent.length?recent.map(card).join(''):empty('Open a study or resource and it will appear here.');
     document.getElementById('favorites-grid').innerHTML=favorites.map(byId).filter(Boolean).map(card).join('')||empty('Save studies, articles, devotionals, podcasts, games, and resources.');
     document.getElementById('completed-grid').innerHTML=completed.map(byId).filter(Boolean).map(card).join('')||empty('Completed studies will appear here.');
-    document.getElementById('recommendations-grid').innerHTML=api.recommendations(4).map(card).join('');
+    document.getElementById('recommendations-grid').innerHTML=accountMode()==='guest'
+      ?api.recommendations(4).map(card).join('')
+      :empty('Explore studies at your own pace. <a href="study-library.html">Browse the Study Library →</a>');
     renderPlans(planState);
     renderNoteAccess();
     const submitNote=document.querySelector('#quick-note-form button[type="submit"]');
@@ -176,6 +205,9 @@
   function renderGrowth(){
     const tracker=document.getElementById('growth-tracker');
     if(!tracker||!api.growth)return;
+    if(accountMode()!=='guest'){
+      tracker.innerHTML='<p class="journey-helper">Engagement indicators are browser-only until unified activity tracking is connected. They are not a measure of faith.</p>';return;
+    }
     tracker.innerHTML=api.growth().map(area=>`<article><div><strong>${area.name}</strong><span>${area.value}% engaged</span></div><div class="growth-track" role="progressbar" aria-label="${area.name} engagement" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${area.value}"><span style="width:${area.value}%"></span></div></article>`).join('');
   }
   function renderPlans(state){
@@ -200,6 +232,9 @@
     document.getElementById('prayer-list').innerHTML=list.length?list.map(prayer=>`<article class="${prayer.answered?'answered':''}"><span>${escapeHtml(prayer.category)}${prayer.answered?' • Answered':''}</span><h3>${escapeHtml(prayer.title)}</h3>${prayer.details?`<p>${escapeHtml(prayer.details)}</p>`:''}${prayer.scripture?`<p><strong>Scripture:</strong> ${escapeHtml(prayer.scripture)}</p>`:''}${prayer.studyId&&byId(prayer.studyId)?`<a href="${escapeHtml(safeLocalHref(byId(prayer.studyId).url))}">Linked study: ${escapeHtml(byId(prayer.studyId).title)}</a>`:''}<div><button data-answer-prayer="${escapeHtml(prayer.id)}">${prayer.answered?'Mark Active':'Mark Answered'}</button><button data-delete-prayer="${escapeHtml(prayer.id)}">Delete</button></div></article>`).join(''):empty('Add prayer requests and mark them answered as God works.');
   }
   function renderAchievements(){
+    if(accountMode()!=='guest'){
+      document.getElementById('achievement-grid').innerHTML='<p class="journey-helper">Your study journey is about formation, not earning points. Achievements from this browser are not yet part of the account.</p>';return;
+    }
     const earned=new Set(api.achievements());
     document.getElementById('achievement-grid').innerHTML=badges.map(badge=>`<article class="${earned.has(badge)?'earned':''}"><span>${earned.has(badge)?'🏅':'🔒'}</span><h3>${badge}</h3><p>${earned.has(badge)?'Achievement earned.':'Keep growing to unlock this badge.'}</p></article>`).join('');
   }

@@ -21,7 +21,12 @@
     const {mode}=noteAccess;
     if(mode==='account'){
       body.hidden=false;
-      panel.textContent='Signed-in journal notes are stored in your account and can be opened on other devices.';
+      const localCount=Array.isArray(api.notes())?api.notes().length:0;
+      panel.textContent=noteAccess.notes.length
+        ?'Showing notes saved to your account. These can be opened on another device using the same email sign-in.'
+        :localCount
+          ?`No account notes yet. ${localCount} older browser note(s) are still only on this device. Review and import your own notes below to make them available across devices.`
+          :'No account notes yet. Save a new note here to make it available when you sign in on another device.';
     }else if(mode==='guest'){
       body.hidden=!localNotesVisible;
       if(localNotesVisible)panel.textContent='Showing notes saved in this browser only. They are not backed up to an account and may be visible to anyone using this browser profile.';
@@ -158,6 +163,8 @@
     document.getElementById('recommendations-grid').innerHTML=api.recommendations(4).map(card).join('');
     renderPlans(planState);
     renderNoteAccess();
+    const submitNote=document.querySelector('#quick-note-form button[type="submit"]');
+    if(submitNote)submitNote.textContent=noteAccess.mode==='account'?'Save Note to My Account':'Save Note on This Browser';
     renderNotes(notes);
     renderPrayers(prayers);
     renderAchievements();
@@ -223,7 +230,7 @@
     announce('note-save-status','Saving your note to your account…');
     try{
       await window.NLDG_ACCOUNT_NOTES.create(values);
-      event.target.reset();announce('note-save-status','Note saved to your account. It is available on your other signed-in devices.');
+      event.target.reset();announce('note-save-status','Account note saved and verified. You can access it using this same email on another device.');
     }catch(error){
       console.error('Account note save failed',error);
       announce('note-save-status','Could not save this note to your account. Your text remains in the form; please try again.');

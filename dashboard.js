@@ -192,7 +192,7 @@
   }
 
   function renderNotes(list){
-    document.getElementById('notes-list').innerHTML=list.length?list.map(note=>`<article><span>${new Date(note.updatedAt).toLocaleDateString()}</span><h3>${escapeHtml(note.title)}</h3>${note.journal?`<p>${escapeHtml(note.journal)}</p>`:''}${note.prayer?`<p><strong>Prayer:</strong> ${escapeHtml(note.prayer)}</p>`:''}${note.questions?`<p><strong>Questions:</strong> ${escapeHtml(note.questions)}</p>`:''}${note.scriptures?`<p><strong>Scriptures:</strong> ${escapeHtml(note.scriptures)}</p>`:''}<button data-delete-note="${escapeHtml(note.id)}">Delete</button></article>`).join(''):empty('Your personal journal entries will appear here.');
+    document.getElementById('notes-list').innerHTML=list.length?list.map(note=>`<article><span>${new Date(note.updatedAt).toLocaleDateString()}</span><h3>${escapeHtml(note.title)}</h3>${note.journal?`<p>${escapeHtml(note.journal)}</p>`:''}${note.prayer?`<p><strong>Prayer:</strong> ${escapeHtml(note.prayer)}</p>`:''}${note.questions?`<p><strong>Questions:</strong> ${escapeHtml(note.questions)}</p>`:''}${note.scriptures?`<p><strong>Scriptures:</strong> ${escapeHtml(note.scriptures)}</p>`:''}<button data-delete-note="${escapeHtml(note.id)}">${noteAccess.mode==='account'?'Delete account note':'Delete browser note'}</button></article>`).join(''):empty('Your personal journal entries will appear here.');
   }
   function renderPrayers(list){
     document.getElementById('prayer-list').innerHTML=list.length?list.map(prayer=>`<article class="${prayer.answered?'answered':''}"><span>${escapeHtml(prayer.category)}${prayer.answered?' • Answered':''}</span><h3>${escapeHtml(prayer.title)}</h3>${prayer.details?`<p>${escapeHtml(prayer.details)}</p>`:''}${prayer.scripture?`<p><strong>Scripture:</strong> ${escapeHtml(prayer.scripture)}</p>`:''}${prayer.studyId&&byId(prayer.studyId)?`<a href="${escapeHtml(safeLocalHref(byId(prayer.studyId).url))}">Linked study: ${escapeHtml(byId(prayer.studyId).title)}</a>`:''}<div><button data-answer-prayer="${escapeHtml(prayer.id)}">${prayer.answered?'Mark Active':'Mark Answered'}</button><button data-delete-prayer="${escapeHtml(prayer.id)}">Delete</button></div></article>`).join(''):empty('Add prayer requests and mark them answered as God works.');
@@ -259,7 +259,7 @@
         announce('note-save-status','Deleting your account note…');
         window.NLDG_ACCOUNT_NOTES.remove(target.dataset.deleteNote)
           .then(()=>announce('note-save-status','Note deleted from your account.'))
-          .catch(error=>{console.error('Account note deletion failed',error);announce('note-save-status','Could not delete that account note. Please try again.');})
+          .catch(error=>{console.error('Account note deletion failed',error);announce('note-save-status','Could not confirm account note deletion. Refresh to check the account note, then try again.');})
           .finally(()=>{target.disabled=false;});
       }else if(noteAccess.mode==='guest'&&localNotesVisible){
         const ok=api.removeNote(target.dataset.deleteNote);

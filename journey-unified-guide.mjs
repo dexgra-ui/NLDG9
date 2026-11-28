@@ -73,9 +73,23 @@ function toRecords(item){
   }
   return[];
 }
+function discoveredSources(){
+  const result=[...STORAGE];
+  // Book and series keys are generated dynamically by the individual
+  // lessons, so fixed-name inventories miss them.
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const key=localStorage.key(i);
+      if(!key||result.some(entry=>entry.key===key))continue;
+      if(/^nldg-book-[a-z0-9-]{1,150}$/.test(key)||/^nldg-series-[a-z0-9-]{1,150}$/.test(key))
+        result.push({category:'series_progress',label:'Book and series lesson progress',key,type:'single'});
+    }
+  }catch(error){console.warn('Could not inventory every book-series browser key',error);}
+  return result;
+}
 function inventory(){
   const groups=new Map();
-  for(const item of STORAGE){
+  for(const item of discoveredSources()){
     if(!groups.has(item.category))groups.set(item.category,{category:item.category,label:item.label,entries:[],invalid:0});
     const group=groups.get(item.category);
     for(const entry of toRecords(item)){
@@ -321,6 +335,37 @@ async function importSelected(categories){
     throw Error('Account changed during transfer. Browser originals remain intact.');
   return {confirmed,selected:selected.length};
 }
+const getRecord=(category,recordId)=>current.mode==='account'
+  ?current.records.find(r=>r.category===category&&r.record_id===recordId)||null
+  :null;
+const getItems=category=>current.mode==='account'
+  ?current.records.filter(r=>r.category===category).map(r=>({
+    ...(r.payload&&typeof r.payload==='object'?r.payload:{}),
+    id:r.record_id,recordId:r.record_id,version:r.version,updatedAt:r.updated_at
+  }))
+  :[];
+async function removeRecord(category,recordId){
+  if(current.mode!=='account'||!current.userId)throw Error('Sign in to remove account content.');
+  if(!STORAGE.some(x=>x.category===category)||!validId(recordId))throw Error('Invalid account record.');
+  if(writing)throw Error('Another account change is in progress.');
+  const uid=current.userId;
+  writing=true;
+  try{
+    const user=await owner();
+    if(!user||user.id!==uid)throw Error('Account changed. Refresh before deleting.');
+    const {data,error}=await journeyClient.from(TABLE).delete()
+      .eq('user_id',uid).eq('category',category).eq('record_id',recordId)
+      .select('record_id');
+    if(error)throw error;
+    if(!Array.isArray(data))throw Error('The account did not confirm the delete request.');
+    // An already-removed record may return zero rows. Confirm with readback.
+  }finally{writing=false;}
+  await load();
+  if(current.mode!=='account'||current.userId!==uid||
+    current.records.some(r=>r.category===category&&r.record_id===recordId))
+    throw Error('Could not confirm account deletion. Refresh and check before retrying.');
+  return true;
+}
 async function saveRecord(category,recordId,payload){
   if(current.mode!=='account'||!current.userId)throw Error('Sign in to save your study focus.');
   const permitted=new Set(STORAGE.map(item=>item.category));
@@ -424,6 +469,6 @@ document.addEventListener('visibilitychange',()=>{
   if(!document.hidden&&current.mode==='account')setTimeout(refreshIfClean,400);
 });
 window.NLDG_UNIFIED_JOURNEY={
-  getState:()=>current,refresh:load,inventory,importSelected,saveRecord
+  getState:()=>current,refresh:load,inventory,importSelected,saveRecord,removeRecord,getRecord,getItems
 };
 render();load();

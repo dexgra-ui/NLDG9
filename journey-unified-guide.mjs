@@ -403,6 +403,14 @@ document.addEventListener('nldg:account-notes-lock',()=>{
   generation++;
   publish({mode:'loading',userId:null,email:null,records:[],message:'Updating account access…'});
 });
+const refreshIfClean=()=>{
+  if(current.mode!=='account')return;
+  const field=document.querySelector('#unified-study-focus-form input[name="focus"]');
+  const saved=String(guideData().focus||'');
+  // Preserve unsaved typing when iOS foreground/auth events fire.
+  if(field&&field.value.trim()!==saved.trim())return;
+  load();
+};
 journeyClient.auth.onAuthStateChange((event,session)=>{
   if(event==='SIGNED_OUT'||(event==='SIGNED_IN'&&session?.user?.id!==current.userId)){
     generation++;
@@ -412,14 +420,6 @@ journeyClient.auth.onAuthStateChange((event,session)=>{
   else if(event==='INITIAL_SESSION'||event==='USER_UPDATED')setTimeout(load,0);
   else if(event==='SIGNED_IN')setTimeout(refreshIfClean,400);
 });
-const refreshIfClean=()=>{
-  if(current.mode!=='account')return;
-  const field=document.querySelector('#unified-study-focus-form input[name="focus"]');
-  const saved=String(guideData().focus||'');
-  // Preserve unsaved typing when iOS foreground/auth events fire.
-  if(field&&field.value.trim()!==saved.trim())return;
-  load();
-};
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden&&current.mode==='account')setTimeout(refreshIfClean,400);
 });

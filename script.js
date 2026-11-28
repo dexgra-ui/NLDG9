@@ -115,7 +115,7 @@ if(studyPageId){const loadScript=src=>new Promise((resolve,reject)=>{const exist
 
 (function sprintFiveBootstrap(){
   if(!document.querySelector('link[rel="manifest"]')){const manifest=document.createElement('link');manifest.rel='manifest';manifest.href='manifest.webmanifest';document.head.appendChild(manifest);}
-  const loadPersonalization=()=>{if(window.NLDG_PERSONAL)return;const existing=document.querySelector('script[data-personalization]');if(existing)return;const script=document.createElement('script');script.src='personalization.js?v=5.1.0';script.dataset.personalization='true';document.body.appendChild(script);};
+  const loadPersonalization=()=>{if(window.NLDG_PERSONAL)return;const existing=document.querySelector('script[data-personalization]');if(existing)return;const script=document.createElement('script');script.src='personalization.js?v=unified-20261128-2';script.dataset.personalization='true';document.body.appendChild(script);};
   if(window.NLDG_DEVOTIONAL_LIBRARY_LOADED)loadPersonalization();else window.addEventListener('nldg-library-ready',loadPersonalization,{once:true});
   if(!document.querySelector('link[href^="dashboard.css"]')){const style=document.createElement('link');style.rel='stylesheet';style.href='dashboard.css?v=5.1.0';document.head.appendChild(style);}
   if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=6.5.3').catch(()=>{}));

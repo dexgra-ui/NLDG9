@@ -19,6 +19,8 @@
     const body=document.getElementById('note-private-area');
     if(!panel||!body)return;
     const {mode}=noteAccess;
+    const refreshButton=document.getElementById('refresh-account-notes');
+    if(refreshButton)refreshButton.hidden=mode!=='account';
     if(mode==='account'){
       body.hidden=false;
       const localCount=Array.isArray(api.notes())?api.notes().length:0;
@@ -246,6 +248,22 @@
     if(noteAccess.mode==='account')exportAccountNotes(noteAccess.notes);
     else if(noteAccess.mode==='guest'&&localNotesVisible)api.exportNotes();
   });
+  document.getElementById('refresh-account-notes')?.addEventListener('click',async event=>{
+    if(noteAccess.mode!=='account')return;
+    const button=event.currentTarget;
+    button.disabled=true;
+    announce('note-save-status','Checking the account for the latest notes…');
+    try{
+      await window.NLDG_ACCOUNT_NOTES.refresh();
+      const latest=window.NLDG_ACCOUNT_NOTES.getState();
+      announce('note-save-status',latest.mode==='account'
+        ?`Account notes refreshed. ${latest.notes.length} note(s) currently saved.`
+        :'Could not verify account notes. Please sign in again or try refreshing.');
+    }catch(error){
+      console.error('Account note refresh failed',error);
+      announce('note-save-status','Could not refresh account notes. Please try again.');
+    }finally{button.disabled=false;}
+  });
   document.addEventListener('click',event=>{
     const target=event.target;
     if(target.matches('[data-start-plan]')){const result=api.startPlan(target.dataset.startPlan);announce('plan-save-status',result?'Reading plan started on this device.':'Could not save your reading plan. Please try again.');if(result)render();}
@@ -258,7 +276,7 @@
         target.disabled=true;
         announce('note-save-status','Deleting your account note…');
         window.NLDG_ACCOUNT_NOTES.remove(target.dataset.deleteNote)
-          .then(()=>announce('note-save-status','Note deleted from your account.'))
+          .then(()=>announce('note-save-status','This note is no longer in your account. It will disappear on other devices after refreshing.'))
           .catch(error=>{console.error('Account note deletion failed',error);announce('note-save-status','Could not confirm account note deletion. Refresh to check the account note, then try again.');})
           .finally(()=>{target.disabled=false;});
       }else if(noteAccess.mode==='guest'&&localNotesVisible){

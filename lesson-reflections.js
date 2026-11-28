@@ -241,7 +241,7 @@
           'Privacy: your answers save to your private account and can be opened on another signed-in device after verification.')
         :labels.storage;
       if(shownOwner!==accountOwner){
-        shownOwner=accountOwner;dirty=false;clearTimeout(timer);
+        shownOwner=accountOwner;dirty=false;editSeq++;clearTimeout(timer);
       }
       if(!dirty){
         const entry=getEntry(key);
@@ -255,7 +255,12 @@
     const saveNow=()=>{
       if(!ready())return Promise.reject(Error('Account access unavailable'));
       const snapshot=answers(),includeSnapshot=include.checked,sequence=editSeq;
-      saveChain=saveChain.catch(()=>{}).then(()=>saveEntryAsync(context,snapshot,includeSnapshot));
+      const queuedOwner=mode()==='account'?'account:'+account.userId:'guest';
+      saveChain=saveChain.catch(()=>{}).then(()=>{
+        const activeOwner=mode()==='account'?'account:'+account.userId:mode()==='guest'?'guest':'unverified';
+        if(activeOwner!==queuedOwner)throw Error('The account changed during autosave. No reflection was transferred.');
+        return saveEntryAsync(context,snapshot,includeSnapshot);
+      });
       return saveChain.then(entry=>{
         if(sequence===editSeq){
           dirty=false;

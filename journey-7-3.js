@@ -178,5 +178,7 @@ document.addEventListener('nldg:unified-journey-state',event=>{
 });
 document.addEventListener('nldg:prayers-changed',()=>{if(account.mode==='guest')render();});
 window.addEventListener('storage',()=>{if(account.mode==='guest')render();});
+const initialAccount=cloud()?.getState();
+if(initialAccount)account=initialAccount;
 render();
 })();

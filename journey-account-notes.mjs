@@ -102,8 +102,12 @@ async function remove(id){
       .eq('user_id',uid).eq('kind','note').eq('entry_id',entryId)
       .select('entry_id');
     if(error)throw error;
-    if(!Array.isArray(data)||!data.some(row=>row.entry_id===entryId))
-      throw Error('The note was not removed from account storage. Please refresh and try again.');
+    if(!Array.isArray(data))
+      throw Error('The account did not confirm its deletion response. Please try again.');
+    // When another signed-in device has already deleted this note,
+    // PostgREST correctly deletes zero rows. A fresh owner-scoped read
+    // below must confirm the note is absent before we clear stale UI.
+    // If the row still exists, this verification fails instead.
   },notes=>!notes.some(note=>note.id===entryId));
 }
 async function importSelected(ids){

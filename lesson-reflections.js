@@ -4,6 +4,11 @@
 
   const STORAGE_KEY='nldg-lesson-reflections-v1';
   const VERSION=1;
+  let account={mode:'loading',userId:null,records:[]};
+  const cloud=()=>window.NLDG_UNIFIED_JOURNEY;
+  const mode=()=>account.mode;
+  const ready=()=>mode()==='account'||mode()==='guest';
+  const cloudEntry=key=>mode()==='account'?(cloud()?.getItems('lesson_reflection')||[]).find(x=>x.id===key):null;
   const isSpanish=document.documentElement.lang==='es';
   const labels=isSpanish?{
     kicker:'Lleva esto a tu semana',
@@ -98,16 +103,55 @@
     version:VERSION,key,locale:entry?.locale||'en',studyId:entry?.studyId||'',lessonId:entry?.lessonId||'',studyTitle:entry?.studyTitle||'',lessonTitle:entry?.lessonTitle||'',scripture:entry?.scripture||'',url:entry?.url||'',
     contextLabels:Array.isArray(entry?.contextLabels)?entry.contextLabels:[],answers:{...emptyAnswers(),...(entry?.answers||{})},includeInHandouts:Boolean(entry?.includeInHandouts),createdAt:entry?.createdAt||null,updatedAt:entry?.updatedAt||null
   });
-  const getEntry=key=>normalizeEntry(readAll()[key]||{},key);
-  const listEntries=()=>Object.entries(readAll()).map(([key,value])=>normalizeEntry(value,key)).filter(entry=>entry.studyId&&entry.lessonId).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  const getEntry=key=>normalizeEntry(mode()==='account'?cloudEntry(key)||{}:
+    mode()==='guest'?readAll()[key]||{}:{},key);
+  const listEntries=()=>{
+    const entries=mode()==='account'
+      ?(cloud()?.getItems('lesson_reflection')||[]).map(item=>normalizeEntry(item,item.id))
+      :mode()==='guest'?Object.entries(readAll()).map(([key,value])=>normalizeEntry(value,key)):[];
+    return entries.filter(entry=>entry.studyId&&entry.lessonId)
+      .sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  };
   const hasAnswers=entry=>Object.values(entry.answers||{}).some(value=>clean(value));
 
   function saveEntry(context,answers,includeInHandouts=false){
+    if(mode()!=='guest')return null;
     const key=entryKey(context);const all=readAll();const previous=normalizeEntry(all[key]||{},key);const now=Date.now();
     all[key]={...previous,...context,version:VERSION,key,answers:{...emptyAnswers(),...answers},includeInHandouts:Boolean(includeInHandouts),createdAt:previous.createdAt||now,updatedAt:now};
     const saved=writeAll(all);if(saved)document.dispatchEvent(new CustomEvent('nldg:lesson-reflections-changed',{detail:{key}}));return saved?normalizeEntry(all[key],key):null;
   }
-  function removeEntry(key){const all=readAll();delete all[key];writeAll(all);document.dispatchEvent(new CustomEvent('nldg:lesson-reflections-changed',{detail:{key}}));}
+  function removeEntry(key){
+    if(mode()!=='guest')return false;
+    const all=readAll();delete all[key];
+    const saved=writeAll(all);
+    if(saved)document.dispatchEvent(new CustomEvent('nldg:lesson-reflections-changed',{detail:{key}}));
+    return saved;
+  }
+  async function saveEntryAsync(context,answers,includeInHandouts=false){
+    const key=entryKey(context);
+    if(!ready())throw Error('Account access is not verified.');
+    if(mode()==='guest'){
+      const entry=saveEntry(context,answers,includeInHandouts);
+      if(!entry)throw Error('Could not save browser reflection.');
+      return entry;
+    }
+    const previous=getEntry(key);
+    const now=Date.now();
+    const entry=normalizeEntry({...previous,...context,version:VERSION,key,
+      answers:{...emptyAnswers(),...answers},
+      includeInHandouts:Boolean(includeInHandouts),
+      createdAt:previous.createdAt||now,updatedAt:now},key);
+    await cloud().saveRecord('lesson_reflection',key,entry);
+    document.dispatchEvent(new CustomEvent('nldg:lesson-reflections-changed',{detail:{key}}));
+    return getEntry(key);
+  }
+  async function removeEntryAsync(key){
+    if(!ready())throw Error('Account access is not verified.');
+    if(mode()==='account')await cloud().removeRecord('lesson_reflection',key);
+    else if(!removeEntry(key))throw Error('Could not remove browser reflection.');
+    document.dispatchEvent(new CustomEvent('nldg:lesson-reflections-changed',{detail:{key}}));
+    return true;
+  }
 
   function formatExport(entry){
     const e=normalizeEntry(entry,entry?.key||'');const promptLabels=e.locale==='es'?['¿Qué me llamó la atención?','¿Qué pregunta todavía tengo?','¿Qué pondré en práctica?','¿Por qué estoy orando?']:['What stood out to me?','What question do I still have?','What will I put into practice?','What am I praying about?'];
@@ -116,7 +160,9 @@
       'No Labels, Designed by God',
       e.studyTitle,e.lessonTitle,e.scripture?`${e.locale==='es'?'Escrituras':'Scripture'}: ${e.scripture}`:'',
       '',...promptLabels.flatMap((prompt,index)=>[prompt,values[index]||blank,'']),
-      e.locale==='es'?'Guardado localmente en este dispositivo. No se sincroniza con otros dispositivos.':'Stored locally on this device. Does not sync across devices.'
+      mode()==='account'
+        ?(e.locale==='es'?'Reflexión de cuenta; disponible en dispositivos cuando se verifica.':'Account reflection; available across signed-in devices after verification.')
+        :(e.locale==='es'?'Guardado localmente en este dispositivo. No se sincroniza con otros dispositivos.':'Stored locally on this device. Does not sync across devices.')
     ].filter((line,index,array)=>line!==''||array[index-1]!=='' ).join('\n');
   }
   function exportEntry(entry){
@@ -143,7 +189,9 @@
     return true;
   }
 
-  window.NLDGLessonReflections={STORAGE_KEY,readAll,listEntries,getEntry,saveEntry,removeEntry,entryKey,detectContext,formatExport,exportEntry,printEntry,printMarkup,appendToPrint,hasAnswers};
+  window.NLDGLessonReflections={STORAGE_KEY,readAll,listEntries,getEntry,saveEntry,removeEntry,
+    saveEntryAsync,removeEntryAsync,entryKey,detectContext,formatExport,exportEntry,
+    printEntry,printMarkup,appendToPrint,hasAnswers,getAccess:()=>account};
 
   function findMount(){
     const complete=document.querySelector('.book-lesson .complete-panel,.series-lesson .lesson-complete-panel,.lesson-complete-panel,.complete-panel');

@@ -239,15 +239,44 @@
     document.getElementById('achievement-grid').innerHTML=badges.map(badge=>`<article class="${earned.has(badge)?'earned':''}"><span>${earned.has(badge)?'🏅':'🔒'}</span><h3>${badge}</h3><p>${earned.has(badge)?'Achievement earned.':'Keep growing to unlock this badge.'}</p></article>`).join('');
   }
 
-  document.getElementById('profile-form').addEventListener('submit',event=>{
+  const profileForm=document.getElementById('profile-form');
+  profileForm.addEventListener('input',()=>{profileForm.dataset.dirty='true';});
+  profileForm.addEventListener('change',()=>{profileForm.dataset.dirty='true';});
+  profileForm.addEventListener('submit',event=>{
     event.preventDefault();
-    const save=photo=>{
-      const result=api.saveProfile({name:document.getElementById('profile-name').value.trim(),photo:photo??api.profile().photo,interests:document.getElementById('profile-interests').value.split(',').map(value=>value.trim()).filter(Boolean),translation:document.getElementById('profile-translation').value,theme:document.getElementById('profile-theme').value,readingGoal:Number(document.getElementById('profile-goal').value)||3});
-      announce('profile-status',result?'Profile saved on this device.':'Unable to save your profile. Check browser storage and try again.');
-      if(result)render();
+    if(!showPrivate()){announce('profile-status','Account access is not verified. Your profile was not changed.');return;}
+    const form=event.target;
+    const button=form.querySelector('button[type="submit"]');
+    const save=async photo=>{
+      const existing=accountMode()==='account'
+        ?accountRecord('profile','nldg-profile-v2')?.payload||{}
+        :api.profile();
+      const value={...existing,name:document.getElementById('profile-name').value.trim(),
+        photo:photo??existing.photo??'',
+        interests:document.getElementById('profile-interests').value.split(',').map(v=>v.trim()).filter(Boolean),
+        translation:document.getElementById('profile-translation').value,
+        theme:document.getElementById('profile-theme').value,
+        readingGoal:Number(document.getElementById('profile-goal').value)||3,updatedAt:Date.now()};
+      button.disabled=true;
+      announce('profile-status',accountMode()==='account'?'Saving your profile to your account…':'Saving profile in this browser…');
+      try{
+        if(accountMode()==='account')await unified().saveRecord('profile','nldg-profile-v2',value);
+        else if(!api.saveProfile(value))throw Error('Browser profile save failed');
+        delete form.dataset.dirty;
+        render();
+        announce('profile-status','Profile saved '+(accountMode()==='account'?'to your account.':'in this browser only.'));
+      }catch(error){
+        console.error('My Journey profile save failed',error);
+        announce('profile-status','Could not verify profile save. Your entered information remains in the form. Oversized photos may require a smaller image.');
+      }finally{button.disabled=false;}
     };
     const file=document.getElementById('profile-photo').files[0];
-    if(file){const reader=new FileReader();reader.onload=()=>save(reader.result);reader.onerror=()=>announce('profile-status','Could not read that photo. Your profile was not changed.');reader.readAsDataURL(file);}else save();
+    if(file){
+      const reader=new FileReader();
+      reader.onload=()=>{void save(reader.result);};
+      reader.onerror=()=>announce('profile-status','Could not read that photo. Your profile was not changed.');
+      reader.readAsDataURL(file);
+    }else void save(null);
   });
   document.getElementById('quick-note-form').addEventListener('submit',async event=>{
     event.preventDefault();
@@ -273,11 +302,32 @@
       announce('note-save-status','Could not save this note to your account. Your text remains in the form; please try again.');
     }finally{if(button)button.disabled=false;}
   });
-  document.getElementById('prayer-form').addEventListener('submit',event=>{
+  document.getElementById('prayer-form').addEventListener('submit',async event=>{
     event.preventDefault();
-    const saved=api.addPrayer({title:document.getElementById('prayer-title').value,category:document.getElementById('prayer-category').value,scripture:document.getElementById('prayer-scripture').value,studyId:document.getElementById('prayer-study').value,details:document.getElementById('prayer-details').value});
-    announce('prayer-save-status',saved?'Prayer saved on this device.':'Could not save your prayer. Your text is still in the form; check browser storage and try again.');
-    if(saved){event.target.reset();render();}
+    if(!showPrivate()){announce('prayer-save-status','Account access is not verified. Nothing was saved.');return;}
+    const form=event.target;
+    const value={title:document.getElementById('prayer-title').value,
+      category:document.getElementById('prayer-category').value,
+      scripture:document.getElementById('prayer-scripture').value,
+      studyId:document.getElementById('prayer-study').value,
+      details:document.getElementById('prayer-details').value,
+      answered:false,createdAt:Date.now()};
+    const button=form.querySelector('button[type="submit"]');
+    button.disabled=true;
+    announce('prayer-save-status','Saving your prayer…');
+    try{
+      if(accountMode()==='account'){
+        const id='prayer-'+crypto.randomUUID();
+        await unified().saveRecord('prayer',id,{...value,id});
+      }else{
+        if(!api.addPrayer(value))throw Error('Browser prayer save failed');
+      }
+      form.reset();render();
+      announce('prayer-save-status',accountMode()==='account'?'Prayer saved to your account.':'Prayer saved in this browser only.');
+    }catch(error){
+      console.error('My Journey prayer save failed',error);
+      announce('prayer-save-status','Could not verify prayer save. Your text remains in the form.');
+    }finally{button.disabled=false;}
   });
   document.getElementById('export-notes').addEventListener('click',()=>{
     if(noteAccess.mode==='account')exportAccountNotes(noteAccess.notes);

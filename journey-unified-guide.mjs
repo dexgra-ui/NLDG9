@@ -333,7 +333,7 @@ function exportBrowserBackup(){
     categories:groups.map(group=>({category:group.category,records:group.entries}))};
   const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json;charset=utf-8'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='nldg-my-journey-browser-backup.json';
+  a.href=url;a.download=['nldg','my-journey','browser-backup'].join('-')+'.json';
   document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),5000);
   return groups.reduce((n,g)=>n+g.entries.length,0);
@@ -362,6 +362,7 @@ document.getElementById('unified-import-confirm')?.addEventListener('click',asyn
   }finally{button.disabled=false;}
 });
 document.getElementById('unified-backup-browser')?.addEventListener('click',()=>{
+  if(!window.confirm('Download a private backup containing available notes, reflections, prayers, study history and profile information from this browser? Only do this if the records are yours. Keep the file secure.'))return;
   const count=exportBrowserBackup();
   note(importStatus,'Exported a private backup of '+count+' eligible browser records. Keep the file secure; existing browser data has not changed.');
 });

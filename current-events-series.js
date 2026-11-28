@@ -1,4 +1,4 @@
-(function(){
+(async function(){
   const series=window.NLDG_CURRENT_EVENTS_SERIES;
   const hero=document.getElementById('series-hero');
   const view=document.getElementById('series-view');
@@ -6,8 +6,13 @@
 
   const escapeHtml=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;');
   const storageKey=`nldg-series-${series.id}`;
-  const readState=()=>{try{return JSON.parse(localStorage.getItem(storageKey)||'{"completed":[]}');}catch(error){return{completed:[]};}};
-  const writeState=state=>{try{localStorage.setItem(storageKey,JSON.stringify(state));}catch(error){}};
+  let progress={read:()=>({completed:[]}),save:async()=>{throw Error('Account progress unavailable');},
+    message:()=> 'You can study, but completion saving is temporarily unavailable.',watch:()=>{},owner:null};
+  try{
+    const module=await import('./journey-study-progress.mjs?v=unified-20261128-1');
+    progress=await module.openStudyProgress(storageKey);
+  }catch(error){console.error('Faith & Truth account progress unavailable',error);}
+  const readState=()=>progress.read(),writeState=state=>progress.save(state);
   const params=new URLSearchParams(location.search);
   const selectedWeek=Number(params.get('week')||0);
   const selectedLesson=series.lessons.find(item=>item.week===selectedWeek);
@@ -67,7 +72,7 @@
 
     view.innerHTML=`${welcome}
       <section class="journey-overview">
-        <div><p class="kicker">Journey overview</p><h2>Six units. One clear path.</h2><p>Move through the series in order or open any available lesson. Progress is saved automatically on this device.</p></div>
+        <div><p class="kicker">Journey overview</p><h2>Six units. One clear path.</h2><p>Move through the series in order or open any available lesson. ${escapeHtml(progress.message())}</p></div>
         <div class="journey-stats" aria-label="Series statistics">
           <span><strong>${completed.size}</strong><small>Completed</small></span>
           <span><strong>${available.length-completed.size}</strong><small>Ready now</small></span>
@@ -133,22 +138,34 @@
       </article>
     </div>`;
 
-    document.getElementById('toggle-complete')?.addEventListener('click',()=>{
-      const current=readState();
-      const set=new Set((current.completed||[]).filter(week=>availableWeeks.has(week)));
-      set.has(item.week)?set.delete(item.week):set.add(item.week);
-      current.completed=[...set].sort((a,b)=>a-b);
-      current.lastWeek=item.week;
-      current.updated=Date.now();
-      writeState(current);
-      location.reload();
-    });
-
+    const completeButton=document.getElementById('toggle-complete');
+    if(completeButton){
+      completeButton.disabled=!progress.owner;
+      completeButton.addEventListener('click',async()=>{
+        completeButton.disabled=true;
+        try{
+          const current=readState();
+          const set=new Set((current.completed||[]).filter(week=>availableWeeks.has(week)));
+          set.has(item.week)?set.delete(item.week):set.add(item.week);
+          current.completed=[...set].sort((a,b)=>a-b);
+          current.lastWeek=item.week;current.updated=Date.now();
+          await writeState(current);
+          location.reload();
+        }catch(error){
+          console.error('Faith & Truth completion could not save',error);
+          window.alert('Could not verify lesson completion. Refresh the study and try again.');
+          completeButton.disabled=!progress.owner;
+        }
+      });
+    }
     const current=readState();
-    current.lastWeek=item.week;
-    current.updated=Date.now();
-    writeState(current);
+    if(progress.owner&&current.lastWeek!==item.week){
+      current.lastWeek=item.week;current.updated=Date.now();
+      setTimeout(()=>{void writeState(current).catch(error=>
+        console.warn('Could not update recently opened lesson',error));},900);
+    }
   }
 
   selectedLesson?renderLesson(selectedLesson):renderLanding();
+  progress.watch();
 })();

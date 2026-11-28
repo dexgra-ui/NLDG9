@@ -81,12 +81,18 @@ async function create(fields){
   },notes=>notes.some(note=>note.id===entryId));
 }
 async function remove(id){
+  const entryId=String(id);
+  if(!entryId||entryId.length>200)throw Error('Invalid note identifier.');
   return withWrite(async uid=>{
-    const entryId=String(id);
-    if(!entryId||entryId.length>200)throw Error('Invalid note identifier.');
-    requireSuccess(await journeyClient.from(TABLE).delete()
-      .eq('user_id',uid).eq('kind','note').eq('entry_id',entryId));
-  });
+    // Supabase may return HTTP 204 with no error even if zero rows matched.
+    // Request the deleted row and never claim success without confirmation.
+    const {data,error}=await journeyClient.from(TABLE).delete()
+      .eq('user_id',uid).eq('kind','note').eq('entry_id',entryId)
+      .select('entry_id');
+    if(error)throw error;
+    if(!Array.isArray(data)||!data.some(row=>row.entry_id===entryId))
+      throw Error('The note was not removed from account storage. Please refresh and try again.');
+  },notes=>!notes.some(note=>note.id===entryId));
 }
 async function importSelected(ids){
   const values=localNotes();

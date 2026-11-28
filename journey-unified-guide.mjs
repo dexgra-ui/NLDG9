@@ -103,6 +103,38 @@ function inventory(){
   return [...groups.values()].filter(x=>x.entries.length||x.invalid);
 }
 let generation=0,writing=false,rerun=false;
+let reviewedFileGroups=null; // in-memory only; never persisted or uploaded on selection
+const activeInventory=()=>reviewedFileGroups||inventory();
+function parseReviewedBackup(text){
+  if(typeof text!=='string'||text.length>5_000_000)throw Error('Backup exceeds 5 MB.');
+  const data=JSON.parse(text);
+  if(data?.format!=='nldg-my-journey-backup-v1'||!Array.isArray(data.categories))
+    throw Error('This is not a supported My Journey backup.');
+  const allowed=new Set(STORAGE.map(item=>item.category));
+  const groups=new Map();
+  let total=0;
+  for(const category of data.categories){
+    if(!allowed.has(category?.category)||!Array.isArray(category.records))continue;
+    if(!groups.has(category.category))
+      groups.set(category.category,{category:category.category,
+        label:CATEGORY_LABELS[category.category]||category.category,entries:[],invalid:0});
+    const group=groups.get(category.category);
+    for(const row of category.records){
+      total++;
+      if(total>MAX_RECORDS)throw Error('Backup contains too many entries to import at once.');
+      if(row?.category!==category.category||!validId(row.record_id)||
+         !row.payload||typeof row.payload!=='object'||Array.isArray(row.payload)||
+         JSON.stringify(row.payload).length>MAX_SIZE){
+        group.invalid++;continue;
+      }
+      if(!group.entries.some(x=>x.record_id===row.record_id))
+        group.entries.push({category:category.category,record_id:row.record_id,payload:row.payload});
+    }
+  }
+  const result=[...groups.values()].filter(group=>group.entries.length||group.invalid);
+  if(!result.length)throw Error('No eligible study records found in this backup.');
+  return result;
+}
 let current={mode:'loading',userId:null,email:null,records:[],message:'Checking account…'};
 const publish=next=>{
   current=next;
@@ -181,7 +213,11 @@ function render(){
   const refresh=document.getElementById('unified-guide-refresh');
   if(reviewer)reviewer.hidden=current.mode!=='account';
   if(refresh)refresh.hidden=current.mode!=='account';
-  if(review&&current.mode!=='account'){review.hidden=true;reviewList?.replaceChildren();}
+  if(review&&current.mode!=='account'){
+    review.hidden=true;reviewList?.replaceChildren();reviewedFileGroups=null;
+    const fileInput=document.getElementById('unified-backup-file');
+    if(fileInput)fileInput.value='';
+  }
   if(!body)return;
   if(current.mode==='loading'||current.mode==='error'){
     const p=document.createElement('p');p.textContent='We are keeping private study information hidden until account access is confirmed.';body.append(p);return;
@@ -282,7 +318,7 @@ function render(){
 }
 function showImport(){
   if(current.mode!=='account'||!review||!reviewList)return;
-  const groups=inventory();
+  const groups=activeInventory();
   reviewList.replaceChildren();
   if(!groups.length){note(importStatus,'No eligible browser-only study records were found on this website address.');review.hidden=true;return;}
   for(const group of groups){
@@ -293,13 +329,15 @@ function showImport(){
     row.append(input,span);reviewList.append(row);
   }
   review.hidden=false;
-  note(importStatus,'Review the categories before selecting them. This browser may contain another family member’s records. None are selected or transferred automatically.');
+  note(importStatus,reviewedFileGroups
+    ?'Review the selected backup categories. This may contain another person’s records; confirm ownership. Nothing uploads until you approve.'
+    :'Review the browser categories. This browser may contain another family member’s records. Nothing is selected or transferred automatically.');
 }
 async function importSelected(categories){
   if(current.mode!=='account'||!current.userId)throw Error('Sign in before transferring.');
   if(writing)throw Error('An account transfer is already in progress.');
   const chosen=new Set(categories);
-  const groups=inventory().filter(group=>chosen.has(group.category));
+  const groups=activeInventory().filter(group=>chosen.has(group.category));
   if(!groups.length)throw Error('Select at least one available category.');
   const selected=groups.flatMap(group=>group.entries);
   if(selected.length>MAX_RECORDS)throw Error('Too many records selected. Transfer fewer categories at once.');
@@ -415,7 +453,31 @@ function exportBrowserBackup(){
   setTimeout(()=>URL.revokeObjectURL(url),5000);
   return groups.reduce((n,g)=>n+g.entries.length,0);
 }
-document.getElementById('unified-import-launch')?.addEventListener('click',showImport);
+document.getElementById('unified-backup-file')?.addEventListener('change',async event=>{
+  const input=event.target;
+  const file=input.files?.[0];
+  if(!file)return;
+  if(current.mode!=='account'){note(importStatus,'Sign in before reviewing a private study backup.');input.value='';return;}
+  if(file.size>5_000_000){
+    note(importStatus,'Backup exceeds the 5 MB review limit. No records were uploaded.');
+    input.value='';return;
+  }
+  try{
+    const groups=parseReviewedBackup(await file.text());
+    reviewedFileGroups=groups;
+    note(importStatus,'Backup reviewed: '+groups.reduce((n,g)=>n+g.entries.length,0)+' eligible record(s). Choose categories before uploading.');
+    showImport();
+  }catch(error){
+    console.error('My Journey backup review failed',error);
+    reviewedFileGroups=null;
+    note(importStatus,'Could not review this backup file. No account data was changed. Confirm it is a My Journey JSON backup.');
+    if(review)review.hidden=true;
+  }finally{input.value='';}
+});
+document.getElementById('unified-import-launch')?.addEventListener('click',()=>{
+  reviewedFileGroups=null;
+  showImport();
+});
 document.getElementById('unified-import-cancel')?.addEventListener('click',()=>{
   if(review)review.hidden=true;
   note(importStatus,'Transfer cancelled. Browser data remains unchanged.');
@@ -424,7 +486,7 @@ document.getElementById('unified-import-confirm')?.addEventListener('click',asyn
   if(current.mode!=='account')return;
   const categories=[...reviewList.querySelectorAll('input:checked')].map(x=>x.value);
   if(!categories.length){note(importStatus,'Select one or more categories first.');return;}
-  const selected=inventory().filter(g=>categories.includes(g.category));
+  const selected=activeInventory().filter(g=>categories.includes(g.category));
   const total=selected.reduce((n,g)=>n+g.entries.length,0);
   if(!window.confirm('Transfer '+total+' selected browser record(s) into the currently signed-in account? Confirm these belong to you. Existing account records will NOT be overwritten; the browser originals will remain here.'))return;
   const button=e.currentTarget;button.disabled=true;
@@ -469,6 +531,6 @@ document.addEventListener('visibilitychange',()=>{
   if(!document.hidden&&current.mode==='account')setTimeout(refreshIfClean,400);
 });
 window.NLDG_UNIFIED_JOURNEY={
-  getState:()=>current,refresh:load,inventory,importSelected,saveRecord,removeRecord,getRecord,getItems
+  getState:()=>current,refresh:load,inventory,importSelected,saveRecord,removeRecord,getRecord,getItems,parseReviewedBackup
 };
 render();load();

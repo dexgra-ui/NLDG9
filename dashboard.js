@@ -486,5 +486,11 @@
   window.addEventListener('storage',()=>{if(accountMode()==='guest')render();});
   const buttonObserver=new MutationObserver(()=>{if(accountMode()==='account')syncAccountCardButtons();});
   buttonObserver.observe(document.body,{childList:true,subtree:true});
+  // Dynamic module import can resolve before a classic dashboard script loads.
+  const initialAccount=unified()?.getState();
+  if(initialAccount){
+    unifiedAccess=initialAccount;
+    document.body.dataset.journeyAccount=initialAccount.mode;
+  }
   render();
 })();

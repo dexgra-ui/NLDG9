@@ -230,6 +230,38 @@ function render(){
   const qp=document.createElement('p');qp.textContent='What does this passage reveal about God? What questions do I need to explore? How will I respond in faith and action?';
   questions.append(qh,qp);
   body.append(focusForm,questions);
+  const recentReflections=(current.records||[]).filter(r=>r.category==='reflection'||r.category==='lesson_reflection')
+    .slice().sort((a,b)=>Date.parse(b.updated_at||0)-Date.parse(a.updated_at||0));
+  const recentReflection=recentReflections[0]?.payload;
+  const recentMemory=(current.records||[]).filter(r=>r.category==='memory')
+    .slice().sort((a,b)=>Date.parse(b.updated_at||0)-Date.parse(a.updated_at||0))[0]?.payload;
+  if(recentReflection||recentMemory||guide.favorites.length){
+    const notebook=document.createElement('section');notebook.className='unified-guide-notebook';
+    const nh=document.createElement('h4');nh.textContent='From your study notebook';notebook.append(nh);
+    if(recentReflection){
+      const p=document.createElement('p');const label=document.createElement('strong');
+      label.textContent='Recent reflection: ';
+      const text=recentReflection.learned||recentReflection.answers?.stoodOut||recentReflection.title||'Return to your reflection journal.';
+      p.append(label,document.createTextNode(String(text).slice(0,260)));notebook.append(p);
+    }
+    if(recentMemory){
+      const p=document.createElement('p'),label=document.createElement('strong');label.textContent='Scripture memory: ';
+      p.append(label,document.createTextNode(String(recentMemory.reference||recentMemory.title||'Saved verse').slice(0,170)));notebook.append(p);
+    }
+    if(guide.favorites.length){
+      const p=document.createElement('p');p.textContent='Saved studies to revisit:';notebook.append(p);
+      const links=document.createElement('div');links.className='unified-guide-favorites';
+      for(const favorite of guide.favorites){
+        const item=(window.NLDG_CONTENT||[]).find(x=>x.id===favorite.record_id);
+        const link=document.createElement('a');
+        link.href=validHref(item?.url||favorite.payload?.url);
+        link.textContent=String(item?.title||favorite.record_id).slice(0,100);
+        links.append(link);
+      }
+      notebook.append(links);
+    }
+    body.append(notebook);
+  }
   const blurb=document.createElement('p');blurb.className='unified-guide-footnote';
   blurb.textContent='Account transfer preview: only information you explicitly transferred appears above. Editing across every study page is still being integrated. Existing account journal notes remain in the separate, working Notes area below.';
   body.append(blurb);

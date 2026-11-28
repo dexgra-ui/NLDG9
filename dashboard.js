@@ -349,10 +349,73 @@
       announce('note-save-status','Could not refresh account notes. Please try again.');
     }finally{button.disabled=false;}
   });
+  async function updateReadingPlan(action,value){
+    if(!showPrivate()){announce('plan-save-status','Account access is not ready; no plan was changed.');return;}
+    try{
+      if(accountMode()==='guest'){
+        const result=action==='start'?api.startPlan(value):api.markPlanDay(value);
+        if(!result)throw Error('Browser plan save failed');
+      }else{
+        const original=accountRecord('plan','nldg-plans-v1')?.payload||{active:null,completed:[]};
+        const state=structuredClone(original);
+        if(action==='start'){
+          const plan=api.plans().find(item=>item.id===value);
+          if(!plan)throw Error('Reading plan is unavailable');
+          state.active={id:plan.id,day:1,completedDays:[],startedAt:Date.now(),updatedAt:Date.now()};
+        }else{
+          if(!state.active)throw Error('There is no active reading plan');
+          const plan=api.plans().find(item=>item.id===state.active.id);
+          if(!plan)throw Error('Reading plan is unavailable');
+          const day=Number(value);
+          if(!Number.isInteger(day)||day<1||day>plan.days||day!==state.active.day)
+            throw Error('Reading progress changed; refresh and try again');
+          const days=new Set(state.active.completedDays||[]);
+          days.add(day);
+          state.active.completedDays=[...days].sort((a,b)=>a-b);
+          state.active.day=Math.min(day+1,plan.days);
+          state.active.updatedAt=Date.now();
+          if(days.size>=plan.days){
+            state.completed=[...(state.completed||[]),{...state.active,completedAt:Date.now()}];
+            state.active=null;
+          }
+        }
+        await unified().saveRecord('plan','nldg-plans-v1',state);
+      }
+      announce('plan-save-status','Reading plan saved '+(accountMode()==='account'?'to your account.':'in this browser only.'));
+      render();
+    }catch(error){
+      console.error('My Journey reading plan update failed',error);
+      announce('plan-save-status','Could not verify reading plan changes. Refresh the account before retrying.');
+    }
+  }
+  async function changePrayer(id,remove=false){
+    if(!showPrivate()){announce('prayer-save-status','Account access is not ready.');return;}
+    if(remove&&!window.confirm('Delete this prayer request?'))return;
+    try{
+      if(accountMode()==='account'){
+        const current=accountItems('prayer').find(x=>x.id===id);
+        if(!current)return;
+        if(remove)await unified().removeRecord('prayer',id);
+        else await unified().saveRecord('prayer',id,{
+          ...current,answered:!current.answered,
+          answeredAt:current.answered?null:Date.now()
+        });
+      }else{
+        const result=remove?api.removePrayer(id):api.togglePrayer(id);
+        if(!result)throw Error('Browser prayer change failed');
+      }
+      render();
+      announce('prayer-save-status',(remove?'Prayer deleted':'Prayer status updated')+
+        (accountMode()==='account'?' in your account.':' in this browser only.'));
+    }catch(error){
+      console.error('My Journey prayer change failed',error);
+      announce('prayer-save-status','Could not verify your prayer change. Refresh the account and try again.');
+    }
+  }
   document.addEventListener('click',event=>{
     const target=event.target;
-    if(target.matches('[data-start-plan]')){const result=api.startPlan(target.dataset.startPlan);announce('plan-save-status',result?'Reading plan started on this device.':'Could not save your reading plan. Please try again.');if(result)render();}
-    if(target.matches('[data-plan-day]')){const result=api.markPlanDay(target.dataset.planDay);announce('plan-save-status',result?'Reading day saved on this device.':'Could not save your reading progress. Please try again.');if(result)render();}
+    if(target.matches('[data-start-plan]')){void updateReadingPlan('start',target.dataset.startPlan);}
+    if(target.matches('[data-plan-day]')){void updateReadingPlan('day',target.dataset.planDay);}
     if(target.matches('[data-reveal-browser-notes]')&&noteAccess.mode==='guest'){localNotesVisible=true;render();return;}
     if(target.matches('[data-retry-account-notes]')){window.NLDG_ACCOUNT_NOTES?.refresh();return;}
     if(target.matches('[data-delete-note]')){
@@ -370,16 +433,58 @@
         if(ok)render();
       }
     }
-    if(target.matches('[data-answer-prayer]')){const ok=api.togglePrayer(target.dataset.answerPrayer);announce('prayer-save-status',ok?'Prayer status saved on this device.':'Could not update the prayer status. Please try again.');if(ok)render();}
-    if(target.matches('[data-delete-prayer]')){const ok=api.removePrayer(target.dataset.deletePrayer);announce('prayer-save-status',ok?'Prayer removed from this device.':'Could not remove the prayer. Please try again.');if(ok)render();}
+    if(target.matches('[data-answer-prayer]')){void changePrayer(target.dataset.answerPrayer);}
+    if(target.matches('[data-delete-prayer]')){void changePrayer(target.dataset.deletePrayer,true);}
   });
   ['favorites','completed','notes','prayers','plans','profile'].forEach(name=>document.addEventListener(`nldg:${name}-changed`,render));
+  document.addEventListener('nldg:unified-journey-state',event=>{
+    unifiedAccess=event.detail;
+    document.body.dataset.journeyAccount=unifiedAccess.mode;
+    render();
+    setTimeout(syncAccountCardButtons,0);
+  });
+  function syncAccountCardButtons(){
+    if(accountMode()!=='account')return;
+    for(const card of document.querySelectorAll('.unified-content-card')){
+      const id=card.dataset.contentId;
+      if(!id)continue;
+      const fav=card.querySelector('.favorite-toggle:not(.complete-toggle)');
+      const completed=card.querySelector('.complete-toggle');
+      if(fav){const label=accountItems('favorite').some(x=>x.id===id)?'★ Saved':'☆ Save';if(fav.textContent!==label)fav.textContent=label;}
+      if(completed){const label=accountItems('completion').some(x=>x.id===id)?'✓ Completed':'Mark Complete';if(completed.textContent!==label)completed.textContent=label;}
+    }
+  }
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('.unified-content-card .favorite-toggle');
+    if(!button||accountMode()==='guest')return;
+    // Capture before the legacy browser-only button listener fires.
+    event.preventDefault();event.stopImmediatePropagation();
+    if(accountMode()!=='account')return;
+    const card=button.closest('.unified-content-card');
+    const id=card?.dataset.contentId;
+    if(!id)return;
+    const category=button.classList.contains('complete-toggle')?'completion':'favorite';
+    button.disabled=true;
+    (async()=>{
+      try{
+        const entry=accountItems(category).find(x=>x.id===id);
+        if(entry)await unified().removeRecord(category,id);
+        else await unified().saveRecord(category,id,{id});
+        syncAccountCardButtons();
+      }catch(error){
+        console.error('Account library marker failed',error);
+        announce('profile-status','Could not verify that saved study change. Refresh your account and try again.');
+      }finally{button.disabled=false;}
+    })();
+  },true);
   document.addEventListener('nldg:account-notes-state',event=>{
     noteAccess=event.detail;
     if(noteAccess.mode!=='guest')localNotesVisible=false;
     render();
   });
   window.addEventListener('nldg-library-ready',render);
-  window.addEventListener('storage',render);
+  window.addEventListener('storage',()=>{if(accountMode()==='guest')render();});
+  const buttonObserver=new MutationObserver(()=>{if(accountMode()==='account')syncAccountCardButtons();});
+  buttonObserver.observe(document.body,{childList:true,subtree:true});
   render();
 })();

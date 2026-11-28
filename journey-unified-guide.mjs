@@ -144,9 +144,8 @@ function guideData(){
   const title=resume?.payload?.title||resume?.payload?.name||'Your next Bible study';
   const url=validHref(resume?.payload?.url);
   const favorites=(data.favorite||[]).slice(0,3);
-  const profile=data.profile?.[0]?.payload||{};
-  const firstName=String(profile.name||'').trim().split(/\s+/)[0].slice(0,35);
-  return {title,url,favorites,firstName,counts:{
+  const focus=(data.plan||[]).find(x=>x.record_id==='study-focus')?.payload?.focus||'';
+  return {title,url,favorites,focus,counts:{
     completed:(data.completion||[]).length,
     reflections:(data.reflection||[]).length+(data.lesson_reflection||[]).length,
     prayers:(data.prayer||[]).length,
@@ -179,7 +178,7 @@ function render(){
   }
   const guide=guideData();
   const welcome=document.createElement('div');welcome.className='unified-guide-welcome';
-  const heading=document.createElement('h3');heading.textContent=guide.firstName?'Welcome back, '+guide.firstName+'.':'Your next step in Scripture';
+  const heading=document.createElement('h3');heading.textContent=guide.focus?'Your study focus: '+String(guide.focus).slice(0,150):'Your next step in Scripture';
   const intro=document.createElement('p');intro.textContent='A study guide for reading, reflecting, praying, and returning to what matters.';
   welcome.append(heading,intro);
   const cards=document.createElement('div');cards.className='unified-guide-cards';
@@ -199,6 +198,38 @@ function render(){
   const counts=document.createElement('p');counts.className='unified-guide-counts';
   counts.textContent=guide.counts.completed+' completed • '+guide.counts.bookmarked+' favorites • '+guide.counts.reflections+' reflections • '+guide.counts.prayers+' prayers in this account preview';
   body.append(welcome,cards,counts);
+  const focusForm=document.createElement('form');
+  focusForm.id='unified-study-focus-form';focusForm.className='unified-study-focus-form';
+  const focusLabel=document.createElement('label');
+  focusLabel.textContent='What Scripture or theme are you focusing on?';
+  const focusInput=document.createElement('input');
+  focusInput.type='text';focusInput.name='focus';focusInput.maxLength=240;
+  focusInput.placeholder='e.g., The Sermon on the Mount';focusInput.required=true;
+  focusInput.value=String(guide.focus).slice(0,240);
+  const focusButton=document.createElement('button');
+  focusButton.type='submit';focusButton.className='button secondary';
+  focusButton.textContent='Save my study focus';
+  const focusStatus=document.createElement('p');
+  focusStatus.id='unified-study-focus-status';focusStatus.setAttribute('role','status');
+  focusForm.append(focusLabel,focusInput,focusButton,focusStatus);
+  focusForm.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const focus=focusInput.value.trim();
+    if(!focus||focus.length>240)return;
+    focusButton.disabled=true;focusStatus.textContent='Saving focus to your account…';
+    try{
+      await saveRecord('plan','study-focus',{focus});
+      note(document.getElementById('unified-study-focus-status'),'Account focus saved and verified. Refresh another signed-in device to see it.');
+    }catch(error){
+      console.error('Study guide focus did not save',error);
+      focusStatus.textContent='Could not confirm the account save. If another device changed this focus, refresh your guide and retry.';
+    }finally{focusButton.disabled=false;}
+  });
+  const questions=document.createElement('div');questions.className='unified-guide-questions';
+  const qh=document.createElement('h4');qh.textContent='Study with intention';
+  const qp=document.createElement('p');qp.textContent='What does this passage reveal about God? What questions do I need to explore? How will I respond in faith and action?';
+  questions.append(qh,qp);
+  body.append(focusForm,questions);
   const blurb=document.createElement('p');blurb.className='unified-guide-footnote';
   blurb.textContent='Account transfer preview: only information you explicitly transferred appears above. Editing across every study page is still being integrated. Existing account journal notes remain in the separate, working Notes area below.';
   body.append(blurb);
@@ -258,6 +289,43 @@ async function importSelected(categories){
     throw Error('Account changed during transfer. Browser originals remain intact.');
   return {confirmed,selected:selected.length};
 }
+async function saveRecord(category,recordId,payload){
+  if(current.mode!=='account'||!current.userId)throw Error('Sign in to save your study focus.');
+  const permitted=new Set(STORAGE.map(item=>item.category));
+  if(!permitted.has(category)||!validId(recordId)||!payload||typeof payload!=='object'||Array.isArray(payload))
+    throw Error('Invalid study record.');
+  if(JSON.stringify(payload).length>MAX_SIZE)throw Error('This study record is too large to save.');
+  if(writing)throw Error('Another account change is in progress.');
+  const uid=current.userId;
+  const previous=current.records.find(r=>r.category===category&&r.record_id===recordId);
+  const nextVersion=previous?Number(previous.version)+1:1;
+  const nextRow={user_id:uid,category,record_id:recordId,payload,version:nextVersion,updated_at:new Date().toISOString()};
+  writing=true;
+  try{
+    const user=await owner();
+    if(!user||user.id!==uid)throw Error('Account changed. Reload your study guide.');
+    if(previous){
+      const {data,error}=await journeyClient.from(TABLE).update({
+        payload:nextRow.payload,version:nextVersion,updated_at:nextRow.updated_at
+      }).eq('user_id',uid).eq('category',category).eq('record_id',recordId)
+        .eq('version',previous.version).select('record_id,version');
+      if(error)throw error;
+      if(!Array.isArray(data)||data.length!==1||Number(data[0].version)!==nextVersion)
+        throw Error('This record changed on another device. Refresh before trying again.');
+    }else{
+      const {data,error}=await journeyClient.from(TABLE).insert(nextRow).select('record_id,version');
+      if(error)throw error;
+      if(!Array.isArray(data)||data.length!==1||Number(data[0].version)!==nextVersion)
+        throw Error('The account did not confirm the new study record.');
+    }
+  }finally{writing=false;}
+  await load();
+  if(current.mode!=='account'||current.userId!==uid||
+      !current.records.some(r=>r.category===category&&r.record_id===recordId&&Number(r.version)===nextVersion&&
+        JSON.stringify(r.payload)===JSON.stringify(payload)))
+    throw Error('Could not confirm saved study focus from account storage.');
+  return true;
+}
 function exportBrowserBackup(){
   const groups=inventory();
   const out={format:'nldg-my-journey-backup-v1',exportedAt:new Date().toISOString(),
@@ -315,6 +383,6 @@ document.addEventListener('visibilitychange',()=>{
   if(!document.hidden&&current.mode==='account')setTimeout(load,400);
 });
 window.NLDG_UNIFIED_JOURNEY={
-  getState:()=>current,refresh:load,inventory,importSelected
+  getState:()=>current,refresh:load,inventory,importSelected,saveRecord
 };
 render();load();

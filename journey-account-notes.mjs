@@ -63,21 +63,22 @@ const owner=async()=>{
   return user.id;
 };
 const requireSuccess=({error})=>{if(error)throw error;};
-const withWrite=async work=>{
+const withWrite=async (work,verify)=>{
   const uid=await owner(),request=generation;
   await work(uid);
   if(request!==generation)throw Error('Your account changed while saving. Refresh your account notes.');
   await load();
   if(current.mode!=='account'||current.userId!==uid)throw Error('Could not confirm the saved account note. Refresh and check your notes.');
+  if(verify&&!verify(current.notes))throw Error('Account storage did not return the expected note. Please check your notes before trying again.');
   return true;
 };
 async function create(fields){
+  const entryId='note-'+crypto.randomUUID();
   return withWrite(async uid=>{
-    const entryId='note-'+crypto.randomUUID();
     requireSuccess(await journeyClient.from(TABLE).insert({
       user_id:uid,entry_id:entryId,kind:'note',body:normalizeNote(fields)
     }));
-  });
+  },notes=>notes.some(note=>note.id===entryId));
 }
 async function remove(id){
   return withWrite(async uid=>{
@@ -102,7 +103,7 @@ async function importSelected(ids){
     requireSuccess(await journeyClient.from(TABLE).upsert(rows,{
       onConflict:'user_id,entry_id',ignoreDuplicates:true
     }));
-  });
+  },notes=>selected.every(entry=>notes.some(note=>note.id===entry.id)));
 }
 window.NLDG_ACCOUNT_NOTES={getState:()=>current,refresh:load,create,remove,importSelected};
 

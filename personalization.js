@@ -222,7 +222,7 @@
   });
   addNav();decorate();
   new MutationObserver(decorate).observe(document.body,{childList:true,subtree:true});
-  import('./journey-unified-guide.mjs?v=unified-guide-20261128-9')
+  import('./journey-unified-guide.mjs?v=unified-guide-20261128-10')
     .then(()=>{
       const currentState=unified()?.getState();
       if(currentState)document.dispatchEvent(new CustomEvent('nldg:unified-journey-state',{detail:currentState}));

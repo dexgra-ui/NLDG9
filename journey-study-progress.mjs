@@ -43,8 +43,12 @@ export async function openStudyProgress(storageKey){
   const watch=()=>{
     document.addEventListener('nldg:unified-journey-state',event=>{
       const value=event.detail;
-      if(value.mode!=='account'&&value.mode!=='guest'&&value.mode!=='error')return;
-      const changed=value.mode==='account'?value.userId:value.mode==='guest'?'guest':null;
+      if(value.mode==='error'){
+        document.querySelectorAll('#toggle,#toggle-complete').forEach(button=>{button.disabled=true;});
+        return; // Network failures must not cause an infinite reload loop.
+      }
+      if(value.mode!=='account'&&value.mode!=='guest')return;
+      const changed=value.mode==='account'?value.userId:'guest';
       if(changed!==owner){
         document.querySelectorAll('#toggle,#toggle-complete').forEach(button=>{button.disabled=true;});
         location.reload();

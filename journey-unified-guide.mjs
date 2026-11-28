@@ -410,10 +410,18 @@ journeyClient.auth.onAuthStateChange((event,session)=>{
     setTimeout(load,0);
   }
   else if(event==='INITIAL_SESSION'||event==='USER_UPDATED')setTimeout(load,0);
-  else if(event==='SIGNED_IN')setTimeout(()=>{if(current.mode==='account')load();},400);
+  else if(event==='SIGNED_IN')setTimeout(refreshIfClean,400);
 });
+const refreshIfClean=()=>{
+  if(current.mode!=='account')return;
+  const field=document.querySelector('#unified-study-focus-form input[name="focus"]');
+  const saved=String(guideData().focus||'');
+  // Preserve unsaved typing when iOS foreground/auth events fire.
+  if(field&&field.value.trim()!==saved.trim())return;
+  load();
+};
 document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden&&current.mode==='account')setTimeout(load,400);
+  if(!document.hidden&&current.mode==='account')setTimeout(refreshIfClean,400);
 });
 window.NLDG_UNIFIED_JOURNEY={
   getState:()=>current,refresh:load,inventory,importSelected,saveRecord

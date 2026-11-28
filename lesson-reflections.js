@@ -193,6 +193,13 @@
     saveEntryAsync,removeEntryAsync,entryKey,detectContext,formatExport,exportEntry,
     printEntry,printMarkup,appendToPrint,hasAnswers,getAccess:()=>account};
 
+  document.addEventListener('nldg:unified-journey-state',event=>{
+    account=event.detail;
+    document.dispatchEvent(new CustomEvent('nldg:lesson-reflections-account-changed'));
+  });
+  const initialAccount=cloud()?.getState();
+  if(initialAccount)account=initialAccount;
+
   function findMount(){
     const complete=document.querySelector('.book-lesson .complete-panel,.series-lesson .lesson-complete-panel,.lesson-complete-panel,.complete-panel');
     if(complete)return{parent:complete.parentElement,before:complete};
@@ -207,17 +214,84 @@
   function mount(){
     if(document.querySelector('[data-lesson-reflections-panel]'))return true;
     const context=detectContext();const point=findMount();if(!context||!point)return false;
-    const key=entryKey(context);const saved=getEntry(key);const panel=document.createElement('section');panel.className='lesson-reflections-panel';panel.dataset.lessonReflectionsPanel=key;
+    const key=entryKey(context);const saved=getEntry(key);const panel=document.createElement('section');panel.className='lesson-reflections-panel';panel.dataset.lessonReflectionsPanel=key;panel.hidden=true;
     const contextText=context.contextLabels.length?`${labels.context}: ${context.contextLabels.join(' · ')}`:'';
     panel.innerHTML=`<div class="lesson-reflections-heading"><div><p class="kicker">${esc(labels.kicker)}</p><h2>${esc(labels.title)}</h2><p>${esc(labels.intro)}</p>${contextText?`<small class="lesson-reflections-context">${esc(contextText)}</small>`:''}</div><a href="${isSpanish?'/dashboard.html':'dashboard.html'}#lesson-reflections">${isSpanish?'Ver en My Journey':'View in My Journey'} →</a></div><div class="lesson-reflections-grid">${labels.prompts.map((prompt,index)=>{const names=['stoodOut','question','practice','prayer'];return `<label><span>${esc(prompt)}</span><textarea data-reflection-field="${names[index]}" rows="4"></textarea></label>`}).join('')}</div><div class="lesson-reflections-footer"><div><p class="lesson-reflections-storage">${esc(labels.storage)}</p><span class="lesson-reflections-status" role="status" aria-live="polite">${hasAnswers(saved)?esc(labels.saved):esc(labels.unsaved)}</span></div><div class="lesson-reflections-actions"><label class="lesson-reflections-include"><input type="checkbox" data-reflection-include ${saved.includeInHandouts?'checked':''}><span>${esc(labels.include)}</span></label><div><button type="button" data-reflection-print>${esc(labels.print)}</button><button type="button" data-reflection-export>${esc(labels.export)}</button></div></div></div>`;
     point.parent.insertBefore(panel,point.before);
     const fields={};panel.querySelectorAll('[data-reflection-field]').forEach(field=>{fields[field.dataset.reflectionField]=field;field.value=saved.answers[field.dataset.reflectionField]||'';});
-    const include=panel.querySelector('[data-reflection-include]');const status=panel.querySelector('.lesson-reflections-status');let timer;
+    const include=panel.querySelector('[data-reflection-include]');
+    const status=panel.querySelector('.lesson-reflections-status');
+    const storageText=panel.querySelector('.lesson-reflections-storage');
+    let timer,dirty=false,shownOwner=null,saveChain=Promise.resolve(),editSeq=0;
     const answers=()=>Object.fromEntries(Object.entries(fields).map(([name,field])=>[name,field.value]));
-    const persist=()=>{clearTimeout(timer);status.textContent=labels.saving;timer=setTimeout(()=>{const entry=saveEntry(context,answers(),include.checked);status.textContent=entry?labels.saved:(isSpanish?'No se pudo guardar.':'Could not save.');},350)};
-    Object.values(fields).forEach(field=>field.addEventListener('input',persist));include.addEventListener('change',()=>{const entry=saveEntry(context,answers(),include.checked);status.textContent=entry?labels.saved:(isSpanish?'No se pudo guardar.':'Could not save.');});
-    panel.querySelector('[data-reflection-export]').addEventListener('click',()=>{const entry=saveEntry(context,answers(),include.checked)||getEntry(key);exportEntry(entry);status.textContent=labels.saved;});
-    panel.querySelector('[data-reflection-print]').addEventListener('click',()=>{const entry=saveEntry(context,answers(),include.checked)||getEntry(key);printEntry(entry);status.textContent=labels.saved;});
+    const applyAccess=()=>{
+      const accessible=ready();
+      panel.hidden=!accessible;
+      const accountOwner=mode()==='account'?'account:'+account.userId:'guest';
+      for(const field of Object.values(fields))field.disabled=!accessible;
+      include.disabled=!accessible;
+      panel.querySelector('[data-reflection-export]').disabled=!accessible;
+      panel.querySelector('[data-reflection-print]').disabled=!accessible;
+      if(!accessible){
+        status.textContent=isSpanish?'Verificando el acceso a la cuenta…':'Checking account access before showing private reflections…';
+        return;
+      }
+      storageText.textContent=mode()==='account'
+        ?(isSpanish?'Privacidad: las respuestas se guardan en tu cuenta privada y se sincronizan después de verificarse.':
+          'Privacy: your answers save to your private account and can be opened on another signed-in device after verification.')
+        :labels.storage;
+      if(shownOwner!==accountOwner){
+        shownOwner=accountOwner;dirty=false;clearTimeout(timer);
+      }
+      if(!dirty){
+        const entry=getEntry(key);
+        for(const [name,field] of Object.entries(fields))field.value=entry.answers[name]||'';
+        include.checked=entry.includeInHandouts;
+        status.textContent=hasAnswers(entry)
+          ?(mode()==='account'?(isSpanish?'Guardado en tu cuenta.':'Saved to your account.'):labels.saved)
+          :labels.unsaved;
+      }
+    };
+    const saveNow=()=>{
+      if(!ready())return Promise.reject(Error('Account access unavailable'));
+      const snapshot=answers(),includeSnapshot=include.checked,sequence=editSeq;
+      saveChain=saveChain.catch(()=>{}).then(()=>saveEntryAsync(context,snapshot,includeSnapshot));
+      return saveChain.then(entry=>{
+        if(sequence===editSeq){
+          dirty=false;
+          status.textContent=mode()==='account'?(isSpanish?'Guardado y verificado en tu cuenta.':'Saved and verified in your account.'):labels.saved;
+        }
+        return entry;
+      }).catch(error=>{
+        console.error('Lesson reflection account save failed',error);
+        status.textContent=isSpanish?'No se pudo verificar el guardado. Tu texto permanece aquí.':
+          'Could not verify saving. Your writing remains here; please refresh before retrying.';
+        throw error;
+      });
+    };
+    const persist=()=>{
+      if(!ready())return;
+      dirty=true;editSeq++;clearTimeout(timer);
+      status.textContent=labels.saving;
+      timer=setTimeout(()=>{void saveNow().catch(()=>{});},650);
+    };
+    for(const field of Object.values(fields))field.addEventListener('input',persist);
+    include.addEventListener('change',persist);
+    const draft=()=>normalizeEntry({...context,key,answers:answers(),includeInHandouts:include.checked},key);
+    panel.querySelector('[data-reflection-export]').addEventListener('click',async()=>{
+      if(!ready())return;
+      clearTimeout(timer);
+      try{await saveNow();}catch{}
+      exportEntry(draft());
+    });
+    panel.querySelector('[data-reflection-print]').addEventListener('click',async()=>{
+      if(!ready())return;
+      clearTimeout(timer);
+      try{await saveNow();}catch{}
+      printEntry(draft());
+    });
+    document.addEventListener('nldg:lesson-reflections-account-changed',applyAccess);
+    applyAccess();
     return true;
   }
 

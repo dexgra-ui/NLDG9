@@ -167,5 +167,6 @@
   }
 
   selectedLesson?renderLesson(selectedLesson):renderLanding();
+  document.dispatchEvent(new CustomEvent('nldg:series-rendered'));
   progress.watch();
 })();

@@ -140,7 +140,7 @@ async function main(){
   ]});
   const reviewed=first.api.parseReviewedBackup(backup);
   assert.equal(reviewed[0].entries[0].record_id,'from-file');
-  assert.equal(first.api.localData['nldg-favorites-v1'].length,2,'originals preserved');
+  assert.equal(first.localData['nldg-favorites-v1'].length,2,'originals preserved');
   await assert.rejects(()=>guest.api.importSelected(['favorite']),/Sign in/);
   first.account.id='bob';await first.api.refresh();
   assert.equal(first.api.getState().records.length,0,'switching account cannot leak old records');

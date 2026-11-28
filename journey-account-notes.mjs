@@ -5,6 +5,9 @@ import { journeyClient } from './journey-supabase-client.mjs';
 const TABLE='journey_private_entries';
 const localNotes=()=>Array.isArray(window.NLDG_PERSONAL?.notes?.())?window.NLDG_PERSONAL.notes():[];
 let generation=0;
+let mutationCount=0;
+let queuedRefresh=false;
+let refreshTimer=null;
 let current={mode:'loading',userId:null,notes:[],message:'Checking your account…'};
 
 const publish=next=>{
@@ -64,13 +67,22 @@ const owner=async()=>{
 };
 const requireSuccess=({error})=>{if(error)throw error;};
 const withWrite=async (work,verify)=>{
-  const uid=await owner(),request=generation;
-  await work(uid);
-  if(request!==generation)throw Error('Your account changed while saving. Refresh your account notes.');
-  await load();
-  if(current.mode!=='account'||current.userId!==uid)throw Error('Could not confirm the saved account note. Refresh and check your notes.');
-  if(verify&&!verify(current.notes))throw Error('Account storage did not return the expected note. Please check your notes before trying again.');
-  return true;
+  mutationCount++;
+  try{
+    const uid=await owner(),request=generation;
+    await work(uid);
+    if(request!==generation)throw Error('Your account changed while saving. Refresh your account notes.');
+    await load();
+    if(current.mode!=='account'||current.userId!==uid)throw Error('Could not confirm the saved account note. Refresh and check your notes.');
+    if(verify&&!verify(current.notes))throw Error('Account storage did not return the expected note. Please check your notes before trying again.');
+    return true;
+  }finally{
+    mutationCount--;
+    if(!mutationCount&&queuedRefresh){
+      queuedRefresh=false;
+      setTimeout(()=>{if(current.mode==='account')load();},0);
+    }
+  }
 };
 async function create(fields){
   const entryId='note-'+crypto.randomUUID();
@@ -171,13 +183,33 @@ const lockNotes=()=>{
   publish({mode:'loading',userId:null,notes:[],message:'Updating account access…'});
 };
 document.addEventListener('nldg:account-notes-lock',lockNotes);
+const backgroundRefresh=()=>{
+  if(mutationCount){queuedRefresh=true;return;}
+  if(current.mode==='account')load();
+};
+const scheduleBackgroundRefresh=()=>{
+  if(refreshTimer!==null)clearTimeout(refreshTimer);
+  // Native confirmation prompts on mobile can emit focus/sign-in events.
+  // Delay those refreshes so they cannot invalidate an in-flight delete.
+  refreshTimer=setTimeout(()=>{
+    refreshTimer=null;
+    backgroundRefresh();
+  },400);
+};
 journeyClient.auth.onAuthStateChange((event,session)=>{
-  if(event==='SIGNED_OUT'||(event==='SIGNED_IN'&&session?.user?.id!==current.userId)){
-    // Lock synchronously, including auth changes initiated in other tabs.
+  const changed=event==='SIGNED_OUT'||(event==='SIGNED_IN'&&session?.user?.id!==current.userId);
+  if(changed){
+    // Account switches still lock immediately even while a write is pending.
     lockNotes();
+    setTimeout(load,0);
+    return;
   }
-  if(['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT','USER_UPDATED'].includes(event))setTimeout(load,0);
+  if(event==='INITIAL_SESSION'||event==='USER_UPDATED'){
+    setTimeout(()=>{if(mutationCount)queuedRefresh=true;else load();},0);
+  }else if(event==='SIGNED_IN'){
+    scheduleBackgroundRefresh();
+  }
 });
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&current.mode==='account')load();});
-window.addEventListener('focus',()=>{if(current.mode==='account')load();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&current.mode==='account')scheduleBackgroundRefresh();});
+window.addEventListener('focus',()=>{if(current.mode==='account')scheduleBackgroundRefresh();});
 load();

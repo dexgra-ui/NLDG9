@@ -211,8 +211,10 @@ function render(){
   if(body)body.replaceChildren();
   const reviewer=document.getElementById('unified-import-launch');
   const refresh=document.getElementById('unified-guide-refresh');
+  const backupUpload=document.getElementById('unified-backup-upload');
   if(reviewer)reviewer.hidden=current.mode!=='account';
   if(refresh)refresh.hidden=current.mode!=='account';
+  if(backupUpload)backupUpload.hidden=current.mode!=='account';
   if(review&&current.mode!=='account'){
     review.hidden=true;reviewList?.replaceChildren();reviewedFileGroups=null;
     const fileInput=document.getElementById('unified-backup-file');
@@ -495,6 +497,7 @@ document.getElementById('unified-import-confirm')?.addEventListener('click',asyn
     const result=await importSelected(categories);
     note(importStatus,result.confirmed+' account records verified. Existing account records kept their values; browser originals remain unchanged. Refresh another signed-in device to check.');
     if(review)review.hidden=true;
+    reviewedFileGroups=null;
   }catch(error){
     console.error('My Journey transfer did not fully verify',error);
     note(importStatus,'The transfer was not fully verified. Some records may have saved; refresh your account before retrying. Your browser originals were not changed.');

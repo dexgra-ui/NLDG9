@@ -1,0 +1,34 @@
+name: Unified My Journey Account Audit
+on:
+  pull_request:
+    paths:
+      - 'journey-unified-guide.mjs'
+      - 'journey-7-3.js'
+      - 'dashboard.js'
+      - 'personalization.js'
+      - 'script.js'
+      - 'scripts/test-unified-journey.mjs'
+      - '.github/workflows/my-journey-account-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  account-regressions:
+    name: Owner isolation and cross-device account regression
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          node --check journey-unified-guide.mjs
+          node --check journey-7-3.js
+          node --check dashboard.js
+          node --check personalization.js
+          node --check script.js
+      - name: Test My Journey account behavior
+        run: node scripts/test-unified-journey.mjs

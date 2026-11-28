@@ -116,7 +116,7 @@ async function main(){
   await first.api.importSelected(['favorite']);
   assert.equal(rows.size,2);
   await second.api.refresh();
-  assert.deepEqual(second.api.getItems('favorite').map(x=>x.id).sort(),['john','mark']);
+  assert.deepEqual(JSON.parse(JSON.stringify(second.api.getItems('favorite').map(x=>x.id).sort())),['john','mark']);
   await outsider.api.refresh();
   assert.equal(outsider.api.getState().records.length,0,'other owner isolation');
 

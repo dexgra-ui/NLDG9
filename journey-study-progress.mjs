@@ -1,15 +1,39 @@
 // Shared per-series reading progress. Public lessons remain readable when
 // account storage is unavailable; only private progress editing is locked.
-import './journey-unified-guide.mjs?v=unified-guide-20261128-10';
+// Do not block public rendering on a remote module or authentication request.
+const guideReady=import('./journey-unified-guide.mjs?v=unified-guide-20261128-10').catch(()=>null);
+const deadline=1200;
+async function waitForAccess(){
+  let timer, listener, finished=false;
+  try{
+    await Promise.race([
+      (async()=>{
+        await guideReady;
+        if(finished)return;
+        const cloud=window.NLDG_UNIFIED_JOURNEY;
+        if(!cloud||cloud.getState().mode!=='loading')return;
+        await new Promise(resolve=>{
+          listener=event=>{if(event.detail.mode!=='loading')resolve();};
+          document.addEventListener('nldg:unified-journey-state',listener);
+          if(cloud.getState().mode!=='loading')resolve();
+        });
+      })(),
+      new Promise(resolve=>{timer=setTimeout(resolve,deadline);})
+    ]);
+  }finally{
+    finished=true;
+    clearTimeout(timer);
+    if(listener)document.removeEventListener('nldg:unified-journey-state',listener);
+  }
+}
 
 const empty=()=>({completed:[]});
 export async function openStudyProgress(storageKey){
+  await waitForAccess();
   const cloud=window.NLDG_UNIFIED_JOURNEY;
-  if(!cloud)throw Error('My Journey account store is unavailable.');
-  if(cloud.getState().mode==='loading')await cloud.refresh();
-  const initial=cloud.getState();
+  const initial=cloud?.getState()||{mode:'loading'};
   const owner=initial.mode==='account'?initial.userId:initial.mode==='guest'?'guest':null;
-  const current=()=>cloud.getState();
+  const current=()=>window.NLDG_UNIFIED_JOURNEY?.getState()||{mode:'loading'};
   const read=()=>{
     const access=current();
     if(access.mode==='account'&&access.userId===owner){
@@ -39,7 +63,7 @@ export async function openStudyProgress(storageKey){
   const message=()=>owner&&owner!=='guest'
     ?'Progress is saved to your account and available across signed-in devices.'
     :owner==='guest'?'Progress is saved only in this browser.'
-    :'Progress saving is unavailable. You can still read this lesson.';
+    :'Progress saving is unavailable. You can still read this lesson. Refresh after account access is ready.';
   const watch=()=>{
     document.addEventListener('nldg:unified-journey-state',event=>{
       const value=event.detail;
@@ -49,7 +73,7 @@ export async function openStudyProgress(storageKey){
       }
       if(value.mode!=='account'&&value.mode!=='guest')return;
       const changed=value.mode==='account'?value.userId:'guest';
-      if(changed!==owner){
+      if(owner&&changed!==owner){
         document.querySelectorAll('#toggle,#toggle-complete').forEach(button=>{button.disabled=true;});
         location.reload();
       }

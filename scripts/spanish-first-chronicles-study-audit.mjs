@@ -52,7 +52,7 @@ if(!errors.length){
  for(const phrase of ['No prometas confidencialidad absoluta','responsabilidades de denuncia y protección','ayuda calificada','revisión independiente','revisión financiera independiente'])if(!all.includes(phrase))fail(`1 Chronicles leader safeguard missing ${phrase}.`);
  const english=read(enPage),spanish=read(esPage),hub=read(hubPath),i18n=read(i18nPath);
  if(!english.includes('hreflang="es" href="https://nolabelsdesignedbygod.org/es/primera-cronicas-estudio'+html+'"'))fail('English 1 Chronicles page must link Spanish alternate.');
- if(!english.includes('first-chronicles-study-data'+js+'?v=1.1.0')||!english.includes('first-chronicles-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=0.2.0'))fail('English 1 Chronicles page must load corrected study assets.');
+ if(!english.includes('first-chronicles-study-data'+js+'?v=1.1.0')||!english.includes('first-chronicles-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=unified-20261128-1'))fail('English 1 Chronicles page must load corrected study assets.');
  for(const marker of ['<html lang="es"','https://nolabelsdesignedbygod.org/es/primera-cronicas-estudio'+html,'hreflang="en" href="https://nolabelsdesignedbygod.org/first-chronicles-study'+html+'"','../first-chronicles-study-data-es'+js+'?v=1.1.0','../book-study-series'+js+'?v=0.2.0','../book-study-series-es'+js+'?v=1.2.0','../nldg-i18n'+js+'?v=1.50.0'])if(!spanish.includes(marker))fail(`Spanish 1 Chronicles page missing ${marker}.`);
  if(!i18n.includes("'first-chronicles-study"+html+"':'es/primera-cronicas-estudio"+html+"'"))fail('1 Chronicles bilingual route is missing.');
  if(!hub.includes('href="libro-por-libro'+html+'"'))fail('Spanish Book-by-Book library link is missing.');

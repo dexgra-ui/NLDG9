@@ -38,7 +38,7 @@ if(!errors.length){
  const ep=read(enPage),sp=read(esPage),im=read(i18n),hb=read(hub),lb=read(library);
  if(!ep.includes('hreflang="es" href="https://nolabelsdesignedbygod.org/es/tito-estudio'+html+'"'))fail('English bilingual route missing.');
  if(!sp.includes('hreflang="en" href="https://nolabelsdesignedbygod.org/titus-study'+html+'"'))fail('Spanish bilingual route missing.');
- if(!ep.includes('titus-study-data'+js+'?v=1.1.0')||!ep.includes('titus-study-guide'+js+'?v=1.1.0')||!ep.includes('book-study-series'+js+'?v=0.2.0')||!ep.includes('nldg-i18n'+js+'?v=1.79.0'))fail('English Titus assets are stale.');
+ if(!ep.includes('titus-study-data'+js+'?v=1.1.0')||!ep.includes('titus-study-guide'+js+'?v=1.1.0')||!ep.includes('book-study-series'+js+'?v=unified-20261128-1')||!ep.includes('nldg-i18n'+js+'?v=1.79.0'))fail('English Titus assets are stale.');
  if(!sp.includes('titus-study-data-es'+js+'?v=1.1.0')||!sp.includes('book-study-series'+js+'?v=0.2.0')||!sp.includes('book-study-series-es'+js+'?v=1.2.0')||!sp.includes('nldg-i18n'+js+'?v=1.79.0'))fail('Spanish Titus assets are stale.');
  if(!im.includes("'titus-study"+html+"':'es/tito-estudio"+html+"'"))fail('i18n Titus route missing.');
  if(!lb.includes('href="tito-estudio'+html+'"'))fail('Spanish book-by-book library route missing.');

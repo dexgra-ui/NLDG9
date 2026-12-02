@@ -10,11 +10,22 @@
   const section=document.createElement('section');
   section.id='lesson-reflections';
   section.className='journey-panel journey-lesson-reflections';
-  section.innerHTML='<div class="section-heading"><p class="kicker">Carry this into your week</p><h2>Lesson reflections</h2><p>These are the four guided reflections you saved while studying. Each one links back to the exact lesson where you wrote it.</p><p class="journey-helper"><strong>Privacy:</strong> These reflections are stored only in this browser on this device. They do not sync across devices and are not backed up to the cloud.</p></div><div id="journey-lesson-reflections-list" class="journey-list"></div>';
+  section.innerHTML='<div class="section-heading"><p class="kicker">Carry this into your week</p><h2>Lesson reflections</h2><p>These are the four guided reflections you saved while studying. Each one links back to the exact lesson where you wrote it.</p><p class="journey-helper" id="journey-lesson-reflections-privacy" role="status" aria-live="polite">Checking private reflection access…</p></div><div id="journey-lesson-reflections-list" class="journey-list"></div>';
   reference.insertAdjacentElement('beforebegin',section);
   const list=section.querySelector('#journey-lesson-reflections-list');
 
   function render(){
+    const access=api.getAccess?.()||{mode:'loading'};
+    const notice=section.querySelector('#journey-lesson-reflections-privacy');
+    if(notice)notice.textContent=access.mode==='account'
+      ?'Privacy: these lesson reflections are saved to your private account and available after signing in on another device.'
+      :access.mode==='guest'
+        ?'Privacy: these reflections stay only in this browser unless you explicitly transfer them to an account.'
+        :'Your private reflections are hidden while account access is being verified.';
+    if(access.mode==='loading'||access.mode==='error'){
+      list.innerHTML='<p class="journey-empty">Private lesson reflections are hidden until account access is verified.</p>';
+      return;
+    }
     const entries=api.listEntries().filter(api.hasAnswers);
     if(!entries.length){
       list.innerHTML='<p class="journey-empty">Your lesson reflections will appear here after you answer a “Carry this into your week” prompt in a Bible study.</p>';
@@ -32,9 +43,19 @@
     const exportButton=event.target.closest('[data-journey-reflection-export]');
     if(exportButton){api.exportEntry(api.getEntry(exportButton.dataset.journeyReflectionExport));return;}
     const remove=event.target.closest('[data-journey-reflection-delete]');
-    if(remove&&confirm('Delete this saved lesson reflection from this device?')){api.removeEntry(remove.dataset.journeyReflectionDelete);render();}
+    if(remove&&window.confirm('Delete this saved lesson reflection '+(api.getAccess?.().mode==='account'?'from your account?':'from this browser?'))){
+      remove.disabled=true;
+      api.removeEntryAsync(remove.dataset.journeyReflectionDelete)
+        .then(render)
+        .catch(error=>{
+          console.error('Could not delete lesson reflection',error);
+          const notice=section.querySelector('#journey-lesson-reflections-privacy');
+          if(notice)notice.textContent='Could not verify deletion. Refresh the account and try again.';
+        }).finally(()=>{remove.disabled=false;});
+    }
   });
   document.addEventListener('nldg:lesson-reflections-changed',render);
-  window.addEventListener('storage',event=>{if(event.key===api.STORAGE_KEY)render();});
+  document.addEventListener('nldg:lesson-reflections-account-changed',render);
+  window.addEventListener('storage',event=>{if(event.key===api.STORAGE_KEY&&api.getAccess?.().mode==='guest')render();});
   render();
 })();

@@ -54,7 +54,7 @@ if(!errors.length){
  for(const phrase of ['No prometas confidencialidad absoluta','procedimientos aprobados de protección','obligaciones legales de denuncia','abuso','acceso inseguro'])if(!all.includes(phrase))fail(`1 Samuel leader safeguard missing ${phrase}.`);
  const english=read(enPage),spanish=read(esPage),hub=read(hubPath),i18n=read(i18nPath);
  if(!english.includes('hreflang="es" href="https://nolabelsdesignedbygod.org/es/primera-samuel-estudio'+html+'"'))fail('English 1 Samuel page must link Spanish alternate.');
- if(!english.includes('first-samuel-study-data'+js+'?v=1.1.0')||!english.includes('first-samuel-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=0.2.0'))fail('English 1 Samuel page must load corrected study assets.');
+ if(!english.includes('first-samuel-study-data'+js+'?v=1.1.0')||!english.includes('first-samuel-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=unified-20261128-1'))fail('English 1 Samuel page must load corrected study assets.');
  for(const marker of ['<html lang="es"','https://nolabelsdesignedbygod.org/es/primera-samuel-estudio'+html,'hreflang="en" href="https://nolabelsdesignedbygod.org/first-samuel-study'+html+'"','../first-samuel-study-data-es'+js+'?v=1.1.0','../book-study-series'+js+'?v=0.2.0','../book-study-series-es'+js+'?v=1.2.0','../nldg-i18n'+js+'?v=1.46.0'])if(!spanish.includes(marker))fail(`Spanish 1 Samuel page missing ${marker}.`);
  if(!i18n.includes("'first-samuel-study"+html+"':'es/primera-samuel-estudio"+html+"'"))fail('1 Samuel bilingual route is missing.');
  if(!hub.includes('href="libro-por-libro'+html+'"'))fail('Spanish Book-by-Book library link is missing.');

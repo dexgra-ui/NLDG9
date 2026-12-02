@@ -51,7 +51,7 @@ if(!errors.length){
  for(const phrase of ['No prometas confidencialidad absoluta','obligaciones de protección y denuncia','proceso justo','ayuda calificada'])if(!all.includes(phrase))fail(`1 Kings leader safeguard missing ${phrase}.`);
  const english=read(enPage),spanish=read(esPage),hub=read(hubPath),i18n=read(i18nPath);
  if(!english.includes('hreflang="es" href="https://nolabelsdesignedbygod.org/es/primera-reyes-estudio'+html+'"'))fail('English 1 Kings page must link Spanish alternate.');
- if(!english.includes('first-kings-study-data'+js+'?v=1.1.0')||!english.includes('first-kings-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=0.2.0'))fail('English 1 Kings page must load corrected study assets.');
+ if(!english.includes('first-kings-study-data'+js+'?v=1.1.0')||!english.includes('first-kings-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=unified-20261128-1'))fail('English 1 Kings page must load corrected study assets.');
  for(const marker of ['<html lang="es"','https://nolabelsdesignedbygod.org/es/primera-reyes-estudio'+html,'hreflang="en" href="https://nolabelsdesignedbygod.org/first-kings-study'+html+'"','../first-kings-study-data-es'+js+'?v=1.1.0','../book-study-series'+js+'?v=0.2.0','../book-study-series-es'+js+'?v=1.2.0','../nldg-i18n'+js+'?v=1.48.0'])if(!spanish.includes(marker))fail(`Spanish 1 Kings page missing ${marker}.`);
  if(!i18n.includes("'first-kings-study"+html+"':'es/primera-reyes-estudio"+html+"'"))fail('1 Kings bilingual route is missing.');
  if(!hub.includes('href="libro-por-libro'+html+'"'))fail('Spanish Book-by-Book library link is missing.');

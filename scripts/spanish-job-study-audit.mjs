@@ -75,7 +75,7 @@ if(!errors.length){
 
  const english=read(enPage),spanish=read(esPage),hub=read(hubPath),i18n=read(i18nPath);
  if(!english.includes('hreflang="es" href="https://nolabelsdesignedbygod.org/es/job-estudio'+html+'"'))fail('English Job page must link Spanish alternate.');
- if(!english.includes('job-study-data'+js+'?v=1.1.0')||!english.includes('job-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=0.2.0'))fail('English Job page must load corrected study assets.');
+ if(!english.includes('job-study-data'+js+'?v=1.1.0')||!english.includes('job-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=unified-20261128-1'))fail('English Job page must load corrected study assets.');
  for(const marker of ['<html lang="es"','https://nolabelsdesignedbygod.org/es/job-estudio'+html,'hreflang="en" href="https://nolabelsdesignedbygod.org/job-study'+html+'"','../job-study-data-es'+js+'?v=1.1.0','../book-study-series'+js+'?v=0.2.0','../book-study-series-es'+js+'?v=1.2.0','../nldg-i18n'+js+'?v=1.55.0'])if(!spanish.includes(marker))fail(`Spanish Job page missing ${marker}.`);
  if(!i18n.includes("'job-study"+html+"':'es/job-estudio"+html+"'"))fail('Job bilingual route is missing.');
  if(!hub.includes('href="libro-por-libro'+html+'"'))fail('Spanish Book-by-Book library link is missing.');

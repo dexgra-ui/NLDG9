@@ -38,7 +38,7 @@ if(!errors.length){
  const ep=read(enPage),sp=read(esPage),im=read(i18n),hb=read(hub),lb=read(library);
  if(!ep.includes('hreflang="es" href="https://nolabelsdesignedbygod.org/es/filemon-estudio'+html+'"'))fail('English bilingual route missing.');
  if(!sp.includes('hreflang="en" href="https://nolabelsdesignedbygod.org/philemon-study'+html+'"'))fail('Spanish bilingual route missing.');
- if(!ep.includes('philemon-study-data'+js+'?v=1.1.0')||!ep.includes('philemon-study-guide'+js+'?v=1.1.0')||!ep.includes('book-study-series'+js+'?v=0.2.0')||!ep.includes('nldg-i18n'+js+'?v=1.79.0'))fail('English Philemon assets are stale.');
+ if(!ep.includes('philemon-study-data'+js+'?v=1.1.0')||!ep.includes('philemon-study-guide'+js+'?v=1.1.0')||!ep.includes('book-study-series'+js+'?v=unified-20261128-1')||!ep.includes('nldg-i18n'+js+'?v=1.79.0'))fail('English Philemon assets are stale.');
  if(!sp.includes('philemon-study-data-es'+js+'?v=1.1.0')||!sp.includes('book-study-series'+js+'?v=0.2.0')||!sp.includes('book-study-series-es'+js+'?v=1.2.0')||!sp.includes('nldg-i18n'+js+'?v=1.79.0'))fail('Spanish Philemon assets are stale.');
  if(!im.includes("'philemon-study"+html+"':'es/filemon-estudio"+html+"'"))fail('i18n Philemon route missing.');
  if(!lb.includes('href="filemon-estudio'+html+'"'))fail('Spanish book-by-book library route missing.');

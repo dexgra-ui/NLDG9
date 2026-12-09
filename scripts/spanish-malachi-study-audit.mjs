@@ -70,7 +70,7 @@ if(!errors.length){
 
  const english=read(enPage),spanish=read(esPage),hub=read(hubPath),i18n=read(i18nPath);
  if(!english.includes('hreflang="es" href="https://nolabelsdesignedbygod.org/es/malaquias-estudio'+html+'"'))fail('English Malachi page must link Spanish alternate.');
- if(!english.includes('malachi-study-data'+js+'?v=1.1.0')||!english.includes('malachi-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=0.2.0')||!english.includes('nldg-i18n'+js+'?v=1.76.0'))fail('English Malachi page must load corrected study assets.');
+ if(!english.includes('malachi-study-data'+js+'?v=1.1.0')||!english.includes('malachi-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=unified-20261128-1')||!english.includes('nldg-i18n'+js+'?v=1.76.0'))fail('English Malachi page must load corrected study assets.');
  for(const marker of ['<html lang="es"','https://nolabelsdesignedbygod.org/es/malaquias-estudio'+html,'hreflang="en" href="https://nolabelsdesignedbygod.org/malachi-study'+html+'"','../malachi-study-data-es'+js+'?v=1.1.0','../book-study-series'+js+'?v=0.2.0','../book-study-series-es'+js+'?v=1.2.0','../nldg-i18n'+js+'?v=1.76.0'])if(!spanish.includes(marker))fail('Spanish Malachi page missing '+marker+'.');
  if(!i18n.includes("'malachi-study"+html+"':'es/malaquias-estudio"+html+"'"))fail('Malachi bilingual route is missing.');
  if(!hub.includes('Sesenta y seis series completas y revisadas'))fail('Spanish library must describe all sixty-six series.');

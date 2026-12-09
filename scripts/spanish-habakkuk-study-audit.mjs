@@ -73,7 +73,7 @@ if(!errors.length){
 
  const english=read(enPage),spanish=read(esPage),hub=read(hubPath),i18n=read(i18nPath);
  if(!english.includes('hreflang="es" href="https://nolabelsdesignedbygod.org/es/habacuc-estudio'+html+'"'))fail('English Habakkuk page must link Spanish alternate.');
- if(!english.includes('habakkuk-study-data'+js+'?v=1.1.0')||!english.includes('habakkuk-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=0.2.0')||!english.includes('nldg-i18n'+js+'?v=1.72.0'))fail('English Habakkuk page must load corrected study assets.');
+ if(!english.includes('habakkuk-study-data'+js+'?v=1.1.0')||!english.includes('habakkuk-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=unified-20261128-1')||!english.includes('nldg-i18n'+js+'?v=1.72.0'))fail('English Habakkuk page must load corrected study assets.');
  for(const marker of ['<html lang="es"','https://nolabelsdesignedbygod.org/es/habacuc-estudio'+html,'hreflang="en" href="https://nolabelsdesignedbygod.org/habakkuk-study'+html+'"','../habakkuk-study-data-es'+js+'?v=1.1.0','../book-study-series'+js+'?v=0.2.0','../book-study-series-es'+js+'?v=1.2.0','../nldg-i18n'+js+'?v=1.72.0'])if(!spanish.includes(marker))fail(`Spanish Habakkuk page missing ${marker}.`);
  if(!i18n.includes("'habakkuk-study"+html+"':'es/habacuc-estudio"+html+"'"))fail('Habakkuk bilingual route is missing.');
  if(!hub.includes('Sesenta y seis series completas y revisadas'))fail('Spanish library must describe all sixty-six series.');

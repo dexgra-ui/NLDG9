@@ -1,7 +1,13 @@
-(function(){
+(async function(){
  const s=window.NLDG_BOOK_STUDY,hero=document.getElementById('book-hero'),view=document.getElementById('book-view');if(!s||!hero||!view)return;
  const key=`nldg-book-${s.slug}`,esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;');
- const read=()=>{try{return JSON.parse(localStorage.getItem(key)||'{"completed":[]}')}catch{return{completed:[]}}},save=v=>{try{localStorage.setItem(key,JSON.stringify(v))}catch{}};
+ let progress={read:()=>({completed:[]}),save:async()=>{throw Error('Account progress is unavailable');},
+   message:()=> 'You can still study. Progress saving is temporarily unavailable.',watch:()=>{},owner:null,mode:'error'};
+ try{
+   const module=await import('./journey-study-progress.mjs?v=unified-20261128-1');
+   progress=await module.openStudyProgress(key);
+ }catch(error){console.error('Book study account progress unavailable',error);}
+ const read=()=>progress.read(),save=v=>progress.save(v);
  const done=new Set(read().completed||[]),n=Number(new URLSearchParams(location.search).get('lesson')||0),lesson=s.lessons.find(x=>x.number===n),href=x=>`${s.slug}.html?lesson=${x}`;
  const paras=(arr,fallback='')=>arr?.length?arr.map(p=>`<p>${esc(p)}</p>`).join(''):(fallback?`<p>${esc(fallback)}</p>`:'');
  const renderGuideBlocks=blocks=>(blocks||[]).map(block=>{const paragraphs=(block.paragraphs||[]).map(p=>`<p>${esc(p)}</p>`).join('');const text=block.text?`<p>${esc(block.text)}</p>`:'';const items=(block.items||[]).length?`<ul>${block.items.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>`:'';return `<article class="lesson-panel"><p class="kicker">Series guide</p><h2>${esc(block.title)}</h2>${paragraphs}${text}${items}</article>`}).join('');
@@ -64,17 +70,33 @@
   const teaching=x.teaching.map((t,j)=>`<section class="teaching-section"><div class="teaching-number">${j+1}</div><div><h2>${esc(t.heading)}</h2>${paras(t.paragraphs,t.body)}</div></section>`).join('');
   const special=(label,arr,text)=>arr?.length||text?`<section class="lesson-panel"><p class="kicker">${esc(label)}</p>${paras(arr,text)}</section>`:'';
   const takeaway=x.closingTakeaway?`<section class="lesson-panel closing-takeaway"><p class="kicker">Closing Takeaway</p><p>${esc(x.closingTakeaway)}</p></section>`:'';
-  view.innerHTML=`<article class="book-lesson"><section class="truth-banner"><p class="kicker">Key Truth</p><h2>${esc(x.truth)}</h2></section>${purpose}${opening}${context}<div class="section-heading lesson-teaching-heading"><p class="kicker">Teaching Movements</p></div>${teaching}${special('Jesus Connection',x.jesusParagraphs,x.jesusConnection)}${special('Do Not Miss This',x.guardrailParagraphs,x.guardrail)}<section class="lesson-panel"><p class="kicker">Discuss</p><h2>Discussion Questions</h2><ol>${x.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ol></section><section class="lesson-panel"><p class="kicker">Personal Examination</p><h2>Bring the lesson home</h2><p>${esc(x.examination)}</p></section><section class="challenge-panel"><p class="kicker">Weekly Practice</p><h2>Live the Word</h2><p>${esc(x.challenge)}</p></section><aside class="leader-note"><strong>Leader Guidance:</strong> ${esc(x.caution)}</aside>${takeaway}<section class="prayer-panel"><p class="kicker">Closing Prayer</p><p>${esc(x.prayer)}</p></section><div class="complete-panel"><div><strong>${done.has(x.number)?'Lesson completed':'Finished this lesson?'}</strong><span>Progress is saved on this device.</span></div><button id="toggle-complete" class="button primary">${done.has(x.number)?'Mark Incomplete':'Mark Complete'}</button></div><nav class="lesson-navigation">${prev?`<a href="${href(prev.number)}">← Lesson ${prev.number}<strong>${esc(prev.title)}</strong></a>`:'<span></span>'}${next?`<a href="${href(next.number)}">Lesson ${next.number} →<strong>${esc(next.title)}</strong></a>`:`<a href="${s.slug}.html">Series Complete →<strong>Return to Overview</strong></a>`}</nav></article>`;
+  view.innerHTML=`<article class="book-lesson"><section class="truth-banner"><p class="kicker">Key Truth</p><h2>${esc(x.truth)}</h2></section>${purpose}${opening}${context}<div class="section-heading lesson-teaching-heading"><p class="kicker">Teaching Movements</p></div>${teaching}${special('Jesus Connection',x.jesusParagraphs,x.jesusConnection)}${special('Do Not Miss This',x.guardrailParagraphs,x.guardrail)}<section class="lesson-panel"><p class="kicker">Discuss</p><h2>Discussion Questions</h2><ol>${x.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ol></section><section class="lesson-panel"><p class="kicker">Personal Examination</p><h2>Bring the lesson home</h2><p>${esc(x.examination)}</p></section><section class="challenge-panel"><p class="kicker">Weekly Practice</p><h2>Live the Word</h2><p>${esc(x.challenge)}</p></section><aside class="leader-note"><strong>Leader Guidance:</strong> ${esc(x.caution)}</aside>${takeaway}<section class="prayer-panel"><p class="kicker">Closing Prayer</p><p>${esc(x.prayer)}</p></section><div class="complete-panel"><div><strong>${done.has(x.number)?'Lesson completed':'Finished this lesson?'}</strong><span>${esc(progress.message())}</span></div><button id="toggle-complete" class="button primary">${done.has(x.number)?'Mark Incomplete':'Mark Complete'}</button></div><nav class="lesson-navigation">${prev?`<a href="${href(prev.number)}">← Lesson ${prev.number}<strong>${esc(prev.title)}</strong></a>`:'<span></span>'}${next?`<a href="${href(next.number)}">Lesson ${next.number} →<strong>${esc(next.title)}</strong></a>`:`<a href="${s.slug}.html">Series Complete →<strong>Return to Overview</strong></a>`}</nav></article>`;
   bindPrintControls(x);
-  document.getElementById('toggle-complete').onclick=()=>{const st=read(),set=new Set(st.completed||[]);set.has(x.number)?set.delete(x.number):set.add(x.number);st.completed=[...set].sort((a,b)=>a-b);save(st);location.reload()};
+  const completeButton=document.getElementById('toggle-complete');
+  completeButton.disabled=!progress.owner;
+  completeButton.onclick=async()=>{
+    completeButton.disabled=true;
+    try{
+      const st=read(),set=new Set(st.completed||[]);
+      set.has(x.number)?set.delete(x.number):set.add(x.number);
+      st.completed=[...set].sort((a,b)=>a-b);
+      await save(st);
+      location.reload();
+    }catch(error){
+      console.error('Book completion did not save',error);
+      window.alert('Could not confirm account progress. Refresh this lesson and try again.');
+      completeButton.disabled=!progress.owner;
+    }
+  };
  }
  lesson?render(lesson):landing();
+ progress.watch();
  if(['/ruth-study.html','/esther-study.html','/genesis-study.html','/exodus-study.html','/leviticus-study.html','/numbers-study.html','/deuteronomy-study.html','/joshua-study.html','/judges-study.html','/first-samuel-study.html','/second-samuel-study.html','/first-kings-study.html','/second-kings-study.html','/first-chronicles-study.html','/second-chronicles-study.html','/ezra-study.html','/nehemiah-study.html','/job-study.html','/psalms-study.html','/proverbs-study.html','/ecclesiastes-study.html','/song-of-songs-study.html','/isaiah-study.html','/jeremiah-study.html','/lamentations-study.html','/ezekiel-study.html','/daniel-study.html','/hosea-study.html','/joel-study.html','/amos-study.html','/obadiah-study.html','/jonah-study.html','/micah-study.html','/nahum-study.html','/habakkuk-study.html','/zephaniah-study.html','/haggai-study.html','/zechariah-study.html','/malachi-study.html','/matthew-study.html','/mark-study.html','/luke-study.html','/john-study.html','/acts-study.html','/romans-study.html','/first-corinthians-study.html','/second-corinthians-study.html','/galatians-study.html','/ephesians-study.html','/philippians-study.html','/colossians-study.html','/first-thessalonians-study.html','/second-thessalonians-study.html','/first-timothy-study.html','/second-timothy-study.html','/titus-study.html','/philemon-study.html','/hebrews-study.html','/first-peter-study.html','/second-peter-study.html','/first-john-study.html','/second-john-study.html','/third-john-study.html','/jude-study.html','/revelation-study.html'].includes(location.pathname)){
   const script=document.createElement('script');script.src='study-people-pilot.js?v=21';document.head.appendChild(script);
  }
  if(lesson){
-  const reflectionStyle=document.createElement('link');reflectionStyle.rel='stylesheet';reflectionStyle.href='lesson-reflections.css?v=1.0.0';reflectionStyle.dataset.lessonReflections='true';if(!document.querySelector('link[data-lesson-reflections]'))document.head.appendChild(reflectionStyle);
-  if(!window.NLDG_LESSON_REFLECTIONS_LOADED&&!document.querySelector('script[data-lesson-reflections]')){const reflectionScript=document.createElement('script');reflectionScript.src='lesson-reflections.js?v=1.0.0';reflectionScript.dataset.lessonReflections='true';document.body.appendChild(reflectionScript)}
+  const reflectionStyle=document.createElement('link');reflectionStyle.rel='stylesheet';reflectionStyle.href='lesson-reflections.css?v=unified-20261128-1';reflectionStyle.dataset.lessonReflections='true';if(!document.querySelector('link[data-lesson-reflections]'))document.head.appendChild(reflectionStyle);
+  if(!window.NLDG_LESSON_REFLECTIONS_LOADED&&!document.querySelector('script[data-lesson-reflections]')){const reflectionScript=document.createElement('script');reflectionScript.src='lesson-reflections.js?v=unified-20261128-1';reflectionScript.dataset.lessonReflections='true';document.body.appendChild(reflectionScript)}
   const navEntry=typeof performance!=='undefined'&&performance.getEntriesByType?performance.getEntriesByType('navigation')[0]:null;if(navEntry?.type!=='back_forward'){const reset=()=>window.scrollTo({top:0,left:0,behavior:'auto'});requestAnimationFrame(()=>requestAnimationFrame(reset));window.addEventListener('load',reset,{once:true});setTimeout(reset,250)}
  }
  const geographyScript=document.createElement('script');geographyScript.src='biblical-study-map-links.js?v=1.0.0';geographyScript.async=false;document.head.appendChild(geographyScript);

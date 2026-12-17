@@ -36,6 +36,8 @@
   const jesus=lesson.jesusConnection?`<section class="wj-block wj-highlight"><p class="kicker">${e(ui.jesus)}</p><h2>${e(ui.jesusTitle)}</h2><p>${e(lesson.jesusConnection)}</p></section>`:'';
   const distinctions=lesson.distinctions?.length?`<section class="wj-block"><p class="kicker">${e(ui.distinctions)}</p><h2>${e(ui.distinctionsTitle)}</h2>${list(lesson.distinctions)}</section>`:'';
   const leader=lesson.leaderNote?`<details class="wj-block"><summary><strong>${e(ui.leader)}</strong></summary><p>${e(lesson.leaderNote)}</p></details>`:'';
+  const scenes=[lesson.scene,...(Array.isArray(lesson.additionalScenes)?lesson.additionalScenes:[])].filter(Boolean);
+  const visualSections=scenes.map((scene,index)=>`<section class="wj-block wj-scene"><p class="kicker">${e(ui.visual)}${scenes.length>1?` ${index+1}`:''}</p><h2>${e(scene.title||lesson.episode)}</h2><p>${e(scene.summary)}</p><dl><dt>${e(ui.start)}</dt><dd>${e(scene.start)}</dd><dt>${e(ui.stop)}</dt><dd>${e(scene.stop)}</dd><dt>${e(ui.clip)}</dt><dd>${e(scene.length)}</dd><dt>${e(ui.biblical)}</dt><dd>${e(scene.biblical)}</dd><dt>${e(ui.creative)}</dt><dd>${e(scene.creative)}</dd><dt>${e(ui.check)}</dt><dd>${e(scene.check)}</dd></dl></section>`).join('');
   root.innerHTML=`
 <section class="wj-hero"><p class="kicker">${e(ui.series)} • ${e(ui.week)} ${lesson.number} ${e(ui.of)} 21</p><h1>${e(lesson.title)}</h1><p class="lead">${e(lesson.bigQuestion)}</p><div class="wj-meta"><span>📖 ${e(lesson.scripture)}</span><span>${e(ui.pace)}</span></div>${languageSwitch(lesson.number)}${lessonPicker}</section>
 <div class="wj-layout"><article class="wj-study-content">
@@ -44,7 +46,7 @@ ${context}
 <section class="wj-block"><h2>${e(ui.flow)}</h2><ol class="wj-timeline">${ui.flowItems.map(x=>`<li><strong>${e(x)}</strong></li>`).join('')}</ol><p>${e(ui.flowNote)}</p></section>
 <section class="wj-block"><h2>${e(ui.truths)}</h2>${list(lesson.truths)}</section>
 ${jesus}${distinctions}
-<section class="wj-block wj-scene"><p class="kicker">${e(ui.visual)}</p><h2>${e(lesson.episode)}</h2><p>${e(lesson.scene.summary)}</p><dl><dt>${e(ui.start)}</dt><dd>${e(lesson.scene.start)}</dd><dt>${e(ui.stop)}</dt><dd>${e(lesson.scene.stop)}</dd><dt>${e(ui.clip)}</dt><dd>${e(lesson.scene.length)}</dd><dt>${e(ui.biblical)}</dt><dd>${e(lesson.scene.biblical)}</dd><dt>${e(ui.creative)}</dt><dd>${e(lesson.scene.creative)}</dd><dt>${e(ui.check)}</dt><dd>${e(lesson.scene.check)}</dd></dl></section>
+${visualSections}
 ${leader}
 <section class="wj-block"><h2>${e(ui.discuss)}</h2><ol>${lesson.questions.map(x=>`<li>${e(x)}</li>`).join('')}</ol></section>
 <section class="wj-block wj-highlight"><h2>${e(ui.live)}</h2><p><strong>${e(lesson.application)}</strong></p><p>${e(ui.memory)}: <strong>${e(lesson.memory)}</strong></p></section>

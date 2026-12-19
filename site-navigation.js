@@ -23,9 +23,15 @@ function initializeNavigation(){
     ['Bible Studies','studies.html','studies'],
     ['Devotionals','devotionals.html','devotionals'],
     ['Articles','articles.html','articles'],
+    ['Podcast','podcast.html','podcast'],
+    ['Prayer','prayer.html','prayer'],
+    ['Beyond the Label','newsletter.html','newsletter'],
     ['News & Updates','news.html','news'],
     ['Resource Center','resource-center.html','resources'],
     ['Our Ministry','about.html','about'],
+    ['Contact','contact.html','contact'],
+    ['My Journey','dashboard.html','journey'],
+    ['Search','search.html','search'],
     ['🎮 Games','play.html','games','play-link']
   ];
   const startPages=new Set(['new-believers.html','new-believer-step.html','new-believer-complete.html','new-believer-mentor.html','new-believer-mentor-session.html','new-believer-toolkit.html','new-believer-toolkit-packet.html']);
@@ -41,16 +47,17 @@ function initializeNavigation(){
   else if(page.startsWith('devotional'))section='devotionals';
   else if(page==='prayer.html'||page.startsWith('prayer-'))section='prayer';
   else if(page.startsWith('article'))section='articles';
-  else if(page.startsWith('newsletter')||location.pathname.includes('/newsletter/'))section='news';
+  else if(page.startsWith('newsletter')||location.pathname.includes('/newsletter/'))section='newsletter';
   else if(page.startsWith('podcast'))section='podcast';
   else if(page.startsWith('news'))section='news';
   else if(page.startsWith('search')||page==='site-map.html')section='search';
-  else if(page.startsWith('about')||page.startsWith('mission')||page.startsWith('contact')||page==='privacy.html'||page==='terms.html')section='about';
+  else if(page.startsWith('contact'))section='contact';
+  else if(page.startsWith('about')||page.startsWith('mission')||page==='privacy.html'||page==='terms.html')section='about';
 
   nav.id='primary-navigation';
   nav.setAttribute('aria-label','Primary navigation');
   nav.innerHTML=links.map(([label,href,linkSection,className])=>{
-    const active=section===linkSection;
+    const active=page==='dashboard.html'?linkSection==='journey':section===linkSection;
     const classes=[className,active?'active':''].filter(Boolean).join(' ');
     return `<a href="${href}"${classes?` class="${classes}"`:''}${active?' aria-current="page"':''}>${label}</a>`;
   }).join('');
@@ -101,7 +108,6 @@ function initializeNavigation(){
   nav.addEventListener('click',event=>{if(event.target.closest('a'))setOpen(false)});
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.body.classList.contains('nav-open'))setOpen(false,true)});
   document.addEventListener('click',event=>{if(document.body.classList.contains('nav-open')&&!header.contains(event.target))setOpen(false)});
-  window.addEventListener('resize',()=>{if(innerWidth>1320&&document.body.classList.contains('nav-open'))setOpen(false)});
 
   const isWomenOfFaithPage=page==='women-of-faith.html'||page.startsWith('women-of-faith-');
   const isMenOfFaithPage=page==='men-of-faith.html'||page.startsWith('men-of-faith-');
@@ -159,10 +165,37 @@ function initializeNavigation(){
     sectionNav.setAttribute('aria-label',context.label);
     sectionNav.innerHTML=`<div class="section-navigation-inner">${context.links.map(([label,href,active])=>`<a href="${href}"${active?' class="active" aria-current="page"':''}>${label}</a>`).join('')}</div>`;
     header.insertAdjacentElement('afterend',sectionNav);
+    const scroller=sectionNav.querySelector('.section-navigation-inner');
+    scroller.id='section-navigation-links';
+    scroller.tabIndex=0;
+    scroller.setAttribute('aria-label',`${context.label} links`);
+    const controls=document.createElement('div');
+    controls.className='section-navigation-controls';
+    controls.hidden=true;
+    controls.innerHTML='<button type="button" aria-label="Scroll navigation left" aria-controls="section-navigation-links">←</button><button type="button" aria-label="Scroll navigation right" aria-controls="section-navigation-links">→</button>';
+    sectionNav.appendChild(controls);
+    const [previous,next]=controls.querySelectorAll('button');
+    const updateControls=()=>{
+      controls.hidden=scroller.scrollWidth<=scroller.clientWidth+2;
+      previous.disabled=scroller.scrollLeft<=1;
+      next.disabled=scroller.scrollLeft+scroller.clientWidth>=scroller.scrollWidth-2;
+    };
+    const scroll=direction=>scroller.scrollBy({left:direction*scroller.clientWidth*.75,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    previous.addEventListener('click',()=>scroll(-1));
+    next.addEventListener('click',()=>scroll(1));
+    scroller.addEventListener('scroll',updateControls,{passive:true});
+    scroller.addEventListener('keydown',event=>{
+      if(event.target!==scroller||!['ArrowLeft','ArrowRight'].includes(event.key))return;
+      event.preventDefault();
+      scroll(event.key==='ArrowLeft'?-1:1);
+    });
+    if('ResizeObserver' in window)new ResizeObserver(updateControls).observe(scroller);
+    window.addEventListener('load',updateControls,{once:true});
+    updateControls();
   }
 
   const sectionRoots={
-    start:['Start Here','new-believers.html'],studies:['Bible Studies','studies.html'],devotionals:['Devotionals','devotionals.html'],prayer:['Prayer','prayer.html'],articles:['Articles','articles.html'],resources:['Resource Center','resource-center.html'],podcast:['Podcast','podcast.html'],news:['News & Updates','news.html'],search:['Search','search.html'],about:['Our Ministry','about.html'],games:['Games','play.html']
+    start:['Start Here','new-believers.html'],studies:['Bible Studies','studies.html'],devotionals:['Devotionals','devotionals.html'],prayer:['Prayer','prayer.html'],articles:['Articles','articles.html'],resources:['Resource Center','resource-center.html'],podcast:['Podcast','podcast.html'],newsletter:['Beyond the Label','newsletter.html'],news:['News & Updates','news.html'],search:['Search','search.html'],about:['Our Ministry','about.html'],contact:['Contact','contact.html'],games:['Games','play.html']
   };
   const navigationLandingPages=new Set([
     'new-believers.html','new-believer-mentor.html','new-believer-toolkit.html',
@@ -220,28 +253,40 @@ function initializeNavigation(){
   const footerLinks=document.querySelector('.footer-links');
   if(footerLinks){
     footerLinks.setAttribute('aria-label','Footer navigation');
-    footerLinks.innerHTML=`
-      <a href="new-believers.html">Start Here</a>
-      <a href="studies.html">Bible Studies</a>
-      <a href="prayer.html"${page==='prayer.html'?' aria-current="page"':''}>Prayer</a>
-      <a href="news.html">News & Updates</a>
-       <a href="newsletter.html">Beyond the Label</a>
-      <a href="resource-center.html">Resources</a>
-      <a href="play.html">Games</a>
-      <a href="about.html">Our Ministry</a>
-      <a href="contact.html" data-contact-page="true"${page==='contact.html'?' aria-current="page"':''}>Contact</a>
-      <a href="podcast.html">Podcast</a>
-       <a href="search.html">Search</a>
-       <a href="site-map.html">Site Map</a>
-      <a href="privacy.html"${page==='privacy.html'?' aria-current="page"':''}>Privacy Policy</a>
-      <a href="terms.html"${page==='terms.html'?' aria-current="page"':''}>Terms of Use</a>
-      <a href="https://www.facebook.com/NoLabelsDesignedbyGod" target="_blank" rel="noopener noreferrer" aria-label="Follow No Labels, Designed by God on Facebook">Facebook ↗</a>
-      <a href="https://substack.com/@nolabelsdesignedbygod" target="_blank" rel="noopener noreferrer" aria-label="Read No Labels, Designed by God on Substack">Substack ↗</a>`;
+    const footerLink=(label,href,attributes='')=>`<a href="${escapeHtml(href)}"${page===href?' aria-current="page"':''}${attributes}>${escapeHtml(label)}</a>`;
+    const feedbackUrl=`contact.html?from=${encodeURIComponent(location.pathname+location.search)}#website-feedback`;
+    const groups=[
+      ['explore','Explore',[
+        ['Start Here','new-believers.html'],['Bible Studies','studies.html'],
+        ['Devotionals','devotionals.html'],['Articles','articles.html'],['Podcast','podcast.html'],
+        ['Resources','resource-center.html'],['Games','play.html'],['My Journey','dashboard.html']
+      ].map(item=>footerLink(...item)).join('')],
+      ['connect','Connect',[
+        footerLink('Prayer','prayer.html'),footerLink('Our Ministry','about.html'),
+        footerLink('News & Updates','news.html'),footerLink('Beyond the Label','newsletter.html'),
+        footerLink('Contact','contact.html',' data-contact-page="true"'),
+        footerLink('Shop','https://no-labels-designed-by-god-shop.fourthwall.com/',' data-shop-link="true"')
+      ].join('')],
+      ['follow','Follow',[
+        ['Facebook ↗','https://www.facebook.com/NoLabelsDesignedbyGod','Follow No Labels, Designed by God on Facebook',''],
+        ['Substack ↗','https://substack.com/@nolabelsdesignedbygod','Read No Labels, Designed by God on Substack',''],
+        ['Bluesky ↗','https://bsky.app/profile/mayhemreigns.bsky.social','Bluesky · Dexter A. Graham (opens in a new tab)',' data-bluesky-link="true"'],
+        ['Threads ↗','https://www.threads.com/@nolabelsdesignedbygod','Threads · No Labels, Designed by God (opens in a new tab)',' data-threads-link="true"']
+      ].map(([label,href,aria,marker])=>footerLink(label,href,` target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(aria)}"${marker}`)).join('')],
+      ['help','Help & legal',[
+        footerLink('Search','search.html'),footerLink('Site Map','site-map.html'),
+        footerLink('Report a problem / suggest a topic',feedbackUrl,' data-page-feedback="true"'),
+        footerLink('Privacy Policy','privacy.html'),footerLink('Terms of Use','terms.html')
+      ].join('')]
+    ];
+    footerLinks.innerHTML=groups.map(([id,label,content])=>`<div class="footer-link-group" data-footer-group="${id}"><h2 id="footer-${id}-title">${escapeHtml(label)}</h2><nav aria-labelledby="footer-${id}-title">${content}</nav></div>`).join('');
   }
 
   const trademarkDisplayName='No Labels, Designed by God™';
   const brandName=header.querySelector('.brand strong');
   if(brandName)brandName.textContent=trademarkDisplayName;
+  const brandSubtitle=header.querySelector('.brand small');
+  if(brandSubtitle)brandSubtitle.textContent='A family ministry built to last.';
   document.querySelectorAll('.footer-invitation strong,.site-intro-title').forEach(el=>{el.textContent=trademarkDisplayName;});
   document.querySelectorAll('.ministry-footer > small').forEach(el=>{
     el.textContent=`© ${new Date().getFullYear()} No Labels Designed by God LLC. All rights reserved. No Labels Designed by God™ is a claimed trademark.`;

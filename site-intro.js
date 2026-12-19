@@ -7,6 +7,7 @@
   const close=()=>{
     clearTimeout(timer);
     try{sessionStorage.setItem('nldg-intro-seen','true')}catch{}
+    try{localStorage.setItem('nldg-intro-seen','true')}catch{}
     document.documentElement.classList.remove('show-site-intro');
     intro.classList.add('is-leaving');
     const finish=()=>{
@@ -22,5 +23,5 @@
   skip?.focus({preventScroll:true});
   skip?.addEventListener('click',close);
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!intro.hidden)close()});
-  timer=setTimeout(close,reduceMotion?700:2400);
+  timer=setTimeout(close,reduceMotion?0:1600);
 })();

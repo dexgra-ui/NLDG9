@@ -14,7 +14,7 @@ const viewports = [
 const routes = [
   'index.html', 'new-believers.html', 'studies.html', 'devotionals.html',
   'articles.html', 'news.html', 'resource-center.html', 'play.html',
-  'podcast.html', 'prayer.html', 'newsletter.html', 'contact.html', 'dashboard.html',
+  'podcast.html', 'prayer.html', 'newsletter.html', 'contact.html', 'dashboard.html', 'leadership-toolkit-packet.html',
   'es/index.html', 'es/empezar.html', 'es/estudios-biblicos.html'
 ];
 const failures = [];

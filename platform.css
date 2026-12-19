@@ -44,7 +44,7 @@
 .profile-panel input[type="file"]::file-selector-button{margin-right:.65rem;padding:.55rem .7rem;border:1px solid #52637f;border-radius:8px;background:#14264c;color:#fff;font:inherit;cursor:pointer}
 
 /* Footer destinations keep their headings, even as shared scripts add links. */
-.ministry-footer{grid-template-columns:1fr;align-items:start}.ministry-footer>.footer-invitation{display:flex}
+.ministry-footer{grid-template-columns:1fr;align-items:start;background:#06122d}.ministry-footer>.footer-invitation{display:flex}
 .ministry-footer .footer-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:none;gap:24px}
 .footer-link-group{min-width:0}.footer-link-group h2{margin:0 0 12px;color:#ffd34f;font-size:1rem;line-height:1.3}.footer-link-group nav{display:flex;flex-direction:column;align-items:flex-start;gap:10px}.footer-link-group a{overflow-wrap:anywhere}
 @media(max-width:900px){.ministry-footer .footer-links{grid-template-columns:repeat(2,minmax(0,1fr))}}

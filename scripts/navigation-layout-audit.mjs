@@ -12,7 +12,7 @@ const viewports = [
   { width: 1920, height: 1080 }
 ];
 const routes = [
-  'index.html', 'new-believers.html', 'studies.html', 'devotionals.html',
+  'index.html', 'new-believers.html', 'studies.html', 'study-library.html', 'devotionals.html',
   'articles.html', 'news.html', 'resource-center.html', 'play.html',
   'podcast.html', 'prayer.html', 'newsletter.html', 'contact.html', 'dashboard.html', 'leadership-toolkit-packet.html',
   'es/index.html', 'es/empezar.html', 'es/estudios-biblicos.html'
@@ -83,6 +83,7 @@ try {
           assert.equal(footer.orphans, 0, 'late script added an ungrouped footer link');
           assert.equal(await page.locator('.site-header .brand small').textContent(), 'A family ministry built to last.');
           const menu = page.getByRole('button', { name: 'Open site menu', exact: true });
+          assert(!await page.locator('#primary-navigation').isVisible(), 'collapsed menu is visible');
           await menu.click();
           await page.waitForFunction(() => document.querySelector('#primary-navigation')?.contains(document.activeElement));
           for (const href of ['podcast.html', 'prayer.html', 'newsletter.html', 'contact.html', 'dashboard.html', 'search.html']) {
@@ -90,6 +91,7 @@ try {
           }
           await page.keyboard.press('Escape');
           assert.equal(await page.locator('.menu').getAttribute('aria-expanded'), 'false');
+          assert(!await page.locator('#primary-navigation').isVisible(), 'Escape did not hide the menu');
           assert(await page.locator('.menu').evaluate(element => element === document.activeElement), 'Escape did not return focus');
           if (route === 'index.html') {
             await page.keyboard.press('Enter');

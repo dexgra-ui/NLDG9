@@ -67,15 +67,16 @@ const ensure=()=>{
    shop.href=shopUrl;
    shop.dataset.shopLink='true';
    shop.textContent='Shop';
-   links.insertBefore(shop,contact);
+   contact.parentElement.insertBefore(shop,contact);
   }
-  socialProfiles.forEach(profile=>addSocialLink(links,profile,contact));
+  const follow=links.querySelector('[data-footer-group="follow"] nav');
+  socialProfiles.forEach(profile=>addSocialLink(follow||links,profile,follow?null:contact));
   if(isContact)contact.setAttribute('aria-current','page');
   links.querySelectorAll('a[href="mailto:team@nolabelsdesignedbygod.org"]').forEach(link=>link.remove());
  });
  const homeConnect=document.querySelector('.connect .actions');
  if(homeConnect)socialProfiles.forEach(profile=>addSocialLink(homeConnect,profile,null,true));
- if(isContact){const nav=document.getElementById('primary-navigation');nav?.querySelectorAll('.active').forEach(link=>link.classList.remove('active'));nav?.querySelectorAll('[aria-current="page"]').forEach(link=>link.removeAttribute('aria-current'))}
+ if(isContact){const nav=document.getElementById('primary-navigation');nav?.querySelectorAll('.active,[aria-current="page"]').forEach(link=>{if(!link.getAttribute('href')?.endsWith('contact.html')){link.classList.remove('active');link.removeAttribute('aria-current')}})}
 };
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensure,{once:true});else ensure();
 const observer=new MutationObserver(ensure);

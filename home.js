@@ -13,6 +13,7 @@
       .filter(item=>item.type===slot.type&&item.status==='published'&&!hubs.has(item.url)&&item.publishedAt&&item.publishedAt<=today)
       .sort((a,b)=>b.publishedAt.localeCompare(a.publishedAt))[0]||slot);
     render('home-reading',items);
+    return items;
   };
   const continueJourney=library=>{
     let state={};
@@ -37,27 +38,29 @@
   };
   const renderHome=()=>{
     const library=window.NLDG_CONTENT||[];
+    const reading=renderReading(library);
+    const usedUrls=new Set(reading.map(item=>item.url));
     const featured=[];
     const featuredSeries=new Set();
     for(const item of library.filter(item=>item.featured)){
-      if(item.series&&featuredSeries.has(item.series))continue;
+      if(usedUrls.has(item.url)||(item.series&&featuredSeries.has(item.series)))continue;
       featured.push(item);
+      usedUrls.add(item.url);
       if(item.series)featuredSeries.add(item.series);
       if(featured.length===3)break;
     }
-    const featuredKeys=new Set(featured.map(item=>item.id||item.url));
     const latestSource=window.NLDG_LIBRARY_API?.newest(library.length)||library;
     const latest=[];
     const usedSeries=new Set(featuredSeries);
     for(const item of latestSource){
-      if(featuredKeys.has(item.id||item.url)||(item.series&&usedSeries.has(item.series)))continue;
+      if(usedUrls.has(item.url)||(item.series&&usedSeries.has(item.series)))continue;
       latest.push(item);
+      usedUrls.add(item.url);
       if(item.series)usedSeries.add(item.series);
       if(latest.length===3)break;
     }
     render('home-featured',featured);
     render('home-latest',latest);
-    renderReading(library);
     continueJourney(library);
   };
   window.addEventListener('nldg-library-ready',renderHome);

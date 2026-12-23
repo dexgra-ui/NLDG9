@@ -26,6 +26,9 @@ jobs:
       - name: Run site audit
         run: node scripts/audit-site.mjs
 
+      - name: Verify newsletter publication and automatic homepage selection
+        run: node scripts/newsletter-publication-audit.mjs
+
       - name: Run Scripture link audit
         run: node scripts/scripture-link-audit.mjs
 

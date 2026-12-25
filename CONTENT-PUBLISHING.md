@@ -5,11 +5,19 @@ The shared content registry is the source of truth for ministry discovery. A pub
 ## Publishing rhythm and homepage reading
 
 - Devotionals publish every Monday.
-- Beyond the Label publishes on the first of each month.
+- Beyond the Label publishes on the first Monday of each month at 6 AM America/New_York.
 - Articles publish twice each month; specific dates are chosen during editorial planning.
 - Bible studies publish after review and approval.
 
 The homepage reading section selects the newest published Newsletter, Devotional, and Article by `publishedAt`, excluding collection hubs and future publication dates (America/New_York). It refreshes when the shared libraries finish loading. Keep each newsletter issue in the registry as well as the newsletter archive. Register articles and devotionals in their existing libraries. The homepage has working collection links if scripts cannot load or a category has no published entries.
+
+### Newsletter release and homepage sync
+
+Each approved newsletter release must include its complete issue page, its archive card in `newsletter.html`, and exactly one `Newsletter` entry in `content-library.js` in the same release PR. Use the approved release date for `publishedAt` and the issue's structured `datePublished`; keep its title, description, and URL consistent. Keep future-dated releases off the homepage until their date, and keep drafts out of published discovery.
+
+Run `node scripts/newsletter-publication-audit.mjs` before staging is marked ready. The Site Quality workflow also runs it on every PR and main-branch push. It rejects missing or duplicate issue entries, mismatched publication metadata, and a homepage that fails to advance to the newest released issue. No monthly edit to homepage markup is needed.
+
+After the production deployment, verify that the homepage Newsletter card shows the released issue's title and canonical link, and that search and the site map include it. Verify this before recording the newsletter as Published. Preserve the existing editorial approvals and release-time gates; a successful preview or merge alone does not verify a live release.
 
 ## Standard workflow
 

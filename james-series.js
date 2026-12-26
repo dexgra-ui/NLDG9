@@ -1,9 +1,14 @@
-(function(){
+(async function(){
  const s=window.NLDG_JAMES_SERIES,hero=document.getElementById('james-hero'),view=document.getElementById('james-view');
  if(!s||!hero||!view)return;
  const key='nldg-series-james';
- const state=()=>{try{return JSON.parse(localStorage.getItem(key)||'{"completed":[]}')}catch(e){return{completed:[]}}};
- const save=x=>{try{localStorage.setItem(key,JSON.stringify(x))}catch(e){}};
+ let progress={read:()=>({completed:[]}),save:async()=>{throw Error('Account progress unavailable');},
+   message:()=> 'Progress saving is unavailable; you can still read the study.',watch:()=>{},owner:null};
+ try{
+   const module=await import('./journey-study-progress.mjs?v=unified-20261128-1');
+   progress=await module.openStudyProgress(key);
+ }catch(error){console.error('James account progress unavailable',error);}
+ const state=()=>progress.read(),save=x=>progress.save(x);
  const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;');
  const list=(items,ordered=false)=>`<${ordered?'ol':'ul'}>${(items||[]).map(v=>`<li>${esc(v)}</li>`).join('')}</${ordered?'ol':'ul'}>`;
  const paras=items=>(items||[]).map(v=>`<p>${esc(v)}</p>`).join('');
@@ -18,7 +23,7 @@
   doNotMiss:'Do Not Miss This',discussion:'Discussion Questions',personalExamination:'Personal Examination',
   weeklyPractice:'Weekly Practice',leaderGuidance:'Leader Guidance',closingTakeaway:'Closing Takeaway',closingPrayer:'Closing Prayer',
   supportingScriptures:'Supporting Scriptures',keyTruth:'Key Truth',opening:'Opening',
-  lessonCompleted:'Lesson completed',finishedLesson:'Finished this lesson?',progressSaved:'Progress is saved on this device.',
+  lessonCompleted:'Lesson completed',finishedLesson:'Finished this lesson?',progressSaved:progress.message(),
   markIncomplete:'Mark Incomplete',markComplete:'Mark Complete',seriesComplete:'Series Complete',returnOverview:'Return to Overview',
   progressTemplate:'{done} of {total} completed',ntvBadge:''
  };
@@ -71,9 +76,24 @@
    <div class="complete-panel"><div><strong>${esc(done.has(x.week)?labels.lessonCompleted:labels.finishedLesson)}</strong><span>${esc(labels.progressSaved)}</span></div><button id="toggle" class="button primary">${esc(done.has(x.week)?labels.markIncomplete:labels.markComplete)}</button></div>
    <nav class="lesson-navigation lesson-nav">${prev?`<a href="${href(prev.week)}">← ${esc(labels.week)} ${prev.week}<strong>${esc(prev.title)}</strong></a>`:'<span></span>'}${next?`<a href="${href(next.week)}">${esc(labels.week)} ${next.week} →<strong>${esc(next.title)}</strong></a>`:`<a href="${esc(route)}">${esc(labels.seriesComplete)} →<strong>${esc(labels.returnOverview)}</strong></a>`}</nav>
   </article>`;
-  document.getElementById('toggle').onclick=()=>{const st=state(),set=new Set(st.completed||[]);set.has(x.week)?set.delete(x.week):set.add(x.week);st.completed=[...set].sort((a,b)=>a-b);save(st);location.reload()};
+  const completeButton=document.getElementById('toggle');
+  completeButton.disabled=!progress.owner;
+  completeButton.onclick=async()=>{
+    completeButton.disabled=true;
+    try{
+      const st=state(),set=new Set(st.completed||[]);
+      set.has(x.week)?set.delete(x.week):set.add(x.week);
+      st.completed=[...set].sort((a,b)=>a-b);
+      await save(st);location.reload();
+    }catch(error){
+      console.error('James completion did not save',error);
+      window.alert('Could not verify study progress. Refresh and try again.');
+      completeButton.disabled=!progress.owner;
+    }
+  };
  }
  lesson?detail(lesson):landing();
+ progress.watch();
  if(location.pathname==='/james-series.html'){
   const script=document.createElement('script');script.src='study-people-pilot.js?v=22';document.head.appendChild(script);
   const geographyScript=document.createElement('script');geographyScript.src='biblical-study-map-links.js?v=1.0.1';geographyScript.async=false;document.head.appendChild(geographyScript);

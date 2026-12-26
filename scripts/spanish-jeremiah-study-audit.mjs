@@ -75,7 +75,7 @@ if(!errors.length){
 
  const english=read(enPage),spanish=read(esPage),hub=read(hubPath),i18n=read(i18nPath);
  if(!english.includes('hreflang="es" href="https://nolabelsdesignedbygod.org/es/jeremias-estudio'+html+'"'))fail('English Jeremiah page must link Spanish alternate.');
- if(!english.includes('jeremiah-study-data'+js+'?v=1.1.0')||!english.includes('jeremiah-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=0.2.0'))fail('English Jeremiah page must load corrected study assets.');
+ if(!english.includes('jeremiah-study-data'+js+'?v=1.1.0')||!english.includes('jeremiah-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=unified-20261128-1'))fail('English Jeremiah page must load corrected study assets.');
  for(const marker of ['<html lang="es"','https://nolabelsdesignedbygod.org/es/jeremias-estudio'+html,'hreflang="en" href="https://nolabelsdesignedbygod.org/jeremiah-study'+html+'"','../jeremiah-study-data-es'+js+'?v=1.1.0','../book-study-series'+js+'?v=0.2.0','../book-study-series-es'+js+'?v=1.2.0','../nldg-i18n'+js+'?v=1.61.0'])if(!spanish.includes(marker))fail(`Spanish Jeremiah page missing ${marker}.`);
  if(!i18n.includes("'jeremiah-study"+html+"':'es/jeremias-estudio"+html+"'"))fail('Jeremiah bilingual route is missing.');
  if(!hub.includes('Sesenta y seis series completas y revisadas'))fail('Spanish library must describe all sixty-six series.');

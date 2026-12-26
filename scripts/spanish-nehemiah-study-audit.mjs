@@ -65,7 +65,7 @@ if(!errors.length){
 
  const english=read(enPage),spanish=read(esPage),hub=read(hubPath),i18n=read(i18nPath);
  if(!english.includes('hreflang="es" href="https://nolabelsdesignedbygod.org/es/nehemias-estudio'+html+'"'))fail('English Nehemiah page must link Spanish alternate.');
- if(!english.includes('nehemiah-study-data'+js+'?v=1.1.0')||!english.includes('nehemiah-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=0.2.0'))fail('English Nehemiah page must load corrected study assets.');
+ if(!english.includes('nehemiah-study-data'+js+'?v=1.1.0')||!english.includes('nehemiah-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=unified-20261128-1'))fail('English Nehemiah page must load corrected study assets.');
  for(const marker of ['<html lang="es"','https://nolabelsdesignedbygod.org/es/nehemias-estudio'+html,'hreflang="en" href="https://nolabelsdesignedbygod.org/nehemiah-study'+html+'"','../nehemiah-study-data-es'+js+'?v=1.1.0','../book-study-series'+js+'?v=0.2.0','../book-study-series-es'+js+'?v=1.2.0','../nldg-i18n'+js+'?v=1.53.0'])if(!spanish.includes(marker))fail(`Spanish Nehemiah page missing ${marker}.`);
  if(!i18n.includes("'nehemiah-study"+html+"':'es/nehemias-estudio"+html+"'"))fail('Nehemiah bilingual route is missing.');
  if(!hub.includes('href="libro-por-libro'+html+'"'))fail('Spanish Book-by-Book library link is missing.');

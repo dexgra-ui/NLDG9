@@ -67,7 +67,7 @@ if(!errors.length){
 
  const english=read(enPage),spanish=read(esPage),hub=read(hubPath),i18n=read(i18nPath);
  if(!english.includes('hreflang="es" href="https://nolabelsdesignedbygod.org/es/ester-estudio'+html+'"'))fail('English Esther page must link Spanish alternate.');
- if(!english.includes('esther-study-data'+js+'?v=1.1.0')||!english.includes('esther-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=0.2.0'))fail('English Esther page must load corrected study assets.');
+ if(!english.includes('esther-study-data'+js+'?v=1.1.0')||!english.includes('esther-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=unified-20261128-1'))fail('English Esther page must load corrected study assets.');
  for(const marker of ['<html lang="es"','https://nolabelsdesignedbygod.org/es/ester-estudio'+html,'hreflang="en" href="https://nolabelsdesignedbygod.org/esther-study'+html+'"','../esther-study-data-es'+js+'?v=1.1.0','../book-study-series'+js+'?v=0.2.0','../book-study-series-es'+js+'?v=1.2.0','../nldg-i18n'+js+'?v=1.54.0'])if(!spanish.includes(marker))fail(`Spanish Esther page missing ${marker}.`);
  if(!i18n.includes("'esther-study"+html+"':'es/ester-estudio"+html+"'"))fail('Esther bilingual route is missing.');
  if(!hub.includes('href="libro-por-libro'+html+'"'))fail('Spanish Book-by-Book library link is missing.');

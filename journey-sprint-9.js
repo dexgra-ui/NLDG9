@@ -4,6 +4,10 @@
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback));}catch{return fallback;}};
   const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
+  let account={mode:'loading',records:[]};
+  const cloud=()=>window.NLDG_UNIFIED_JOURNEY;
+  const privateItems=(category,key)=>account.mode==='account'?(cloud()?.getItems(category)||[]):
+    account.mode==='guest'?read(key,[]):[];
   const series=window.NLDG_CURRENT_EVENTS_SERIES;
   const mount=document.getElementById('sprint9-dashboard');
   if(!mount||!series)return;
@@ -12,23 +16,29 @@
   const LEGACY_SERIES_KEYS=['nldg-series-current-events'].filter(key=>key!==SERIES_KEY);
 
   function seriesState(){
-    const states=[read(SERIES_KEY,{completed:[]}),...LEGACY_SERIES_KEYS.map(key=>read(key,{completed:[]}))];
+    const states=[SERIES_KEY,...LEGACY_SERIES_KEYS].map(key=>
+      account.mode==='account'?cloud()?.getRecord('series_progress',key)?.payload||{completed:[]}:
+        account.mode==='guest'?read(key,{completed:[]}):{completed:[]});
     const completed=[...new Set(states.flatMap(state=>Array.isArray(state.completed)?state.completed:[]).map(Number).filter(Number.isFinite))].sort((a,b)=>a-b);
     const latest=states.slice().sort((a,b)=>Number(b.updated||0)-Number(a.updated||0))[0]||{};
     const merged={...latest,completed};
-    write(SERIES_KEY,merged);
+    if(account.mode==='guest')write(SERIES_KEY,merged);
     return merged;
   }
 
   function render(){
+    if(account.mode==='loading'||account.mode==='error'){
+      mount.innerHTML='<p class="journey-helper">Personal study progress is hidden until account access is verified.</p>';
+      return;
+    }
     const state=seriesState();
     const available=series.lessons.filter(x=>x.status==='complete');
     const complete=new Set((state.completed||[]).map(Number).filter(w=>available.some(x=>x.week===w)));
     const next=available.find(x=>!complete.has(x.week))||available[available.length-1];
     const last=available.find(x=>x.week===Number(state.lastWeek));
     const progress=series.lessons.length?Math.round((complete.size/series.lessons.length)*100):0;
-    const memory=read(MEMORY_KEY,[]);
-    const prayers=read(PRAYER_KEY,[]);
+    const memory=privateItems('memory',MEMORY_KEY);
+    const prayers=privateItems('prayer',PRAYER_KEY);
     const activePrayers=prayers.filter(x=>!x.answered);
 
     const achievements=[
@@ -54,11 +64,17 @@
       <section class="s9-section"><div class="section-heading"><p class="kicker">Achievements</p><h2>Faithful steps worth remembering</h2></div><div class="s9-achievements">${achievements.map(x=>`<article class="${x.earned?'earned':''}"><span>${x.earned?'✓':'○'}</span><div><strong>${x.title}</strong><small>${x.earned?'Earned':x.detail}</small></div></article>`).join('')}</div></section>`;
   }
 
+  document.addEventListener('nldg:unified-journey-state',event=>{
+    account=event.detail;
+    render();
+  });
   window.addEventListener('pageshow',render);
   window.addEventListener('focus',render);
   window.addEventListener('storage',event=>{
-    if(event.key===SERIES_KEY||LEGACY_SERIES_KEYS.includes(event.key)||event.key===MEMORY_KEY||event.key===PRAYER_KEY)render();
+    if(account.mode==='guest'&&(event.key===SERIES_KEY||LEGACY_SERIES_KEYS.includes(event.key)||event.key===MEMORY_KEY||event.key===PRAYER_KEY))render();
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
+  const initial=cloud()?.getState();
+  if(initial)account=initial;
   render();
 })();

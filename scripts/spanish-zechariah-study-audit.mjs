@@ -78,7 +78,7 @@ if(!errors.length){
 
  const english=read(enPage),spanish=read(esPage),hub=read(hubPath),i18n=read(i18nPath);
  if(!english.includes('hreflang="es" href="https://nolabelsdesignedbygod.org/es/zacarias-estudio'+html+'"'))fail('English Zechariah page must link Spanish alternate.');
- if(!english.includes('zechariah-study-data'+js+'?v=1.1.0')||!english.includes('zechariah-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=0.2.0')||!english.includes('nldg-i18n'+js+'?v=1.75.0'))fail('English Zechariah page must load corrected study assets.');
+ if(!english.includes('zechariah-study-data'+js+'?v=1.1.0')||!english.includes('zechariah-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=unified-20261128-1')||!english.includes('nldg-i18n'+js+'?v=1.75.0'))fail('English Zechariah page must load corrected study assets.');
  for(const marker of ['<html lang="es"','https://nolabelsdesignedbygod.org/es/zacarias-estudio'+html,'hreflang="en" href="https://nolabelsdesignedbygod.org/zechariah-study'+html+'"','../zechariah-study-data-es'+js+'?v=1.1.0','../book-study-series'+js+'?v=0.2.0','../book-study-series-es'+js+'?v=1.2.0','../nldg-i18n'+js+'?v=1.75.0'])if(!spanish.includes(marker))fail(`Spanish Zechariah page missing ${marker}.`);
  if(!i18n.includes("'zechariah-study"+html+"':'es/zacarias-estudio"+html+"'"))fail('Zechariah bilingual route is missing.');
  if(!hub.includes('Sesenta y seis series completas y revisadas'))fail('Spanish library must describe all sixty-six series.');

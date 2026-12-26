@@ -14,6 +14,17 @@
   // Do not read browser notes into My Journey until account access is resolved.
   let noteAccess={mode:'loading',notes:[],message:'Checking account notes…'};
   let localNotesVisible=false;
+  let unifiedAccess={mode:'loading',records:[]};
+  const unified=()=>window.NLDG_UNIFIED_JOURNEY;
+  const accountMode=()=>unifiedAccess.mode;
+  const accountItems=category=>accountMode()==='account'?(unified()?.getItems(category)||[]):[];
+  const accountRecord=(category,id)=>accountMode()==='account'?unified()?.getRecord(category,id):null;
+  const viewed=(category,guest)=>accountMode()==='account'?accountItems(category):
+    accountMode()==='guest'?guest():[];
+  const viewedIds=(category,guest)=>accountMode()==='account'?accountItems(category).map(x=>x.id):
+    accountMode()==='guest'?guest():[];
+  const showPrivate=()=>accountMode()==='account'||accountMode()==='guest';
+  const makeStatus=(id,message)=>announce(id,message);
   function renderNoteAccess(){
     const panel=document.getElementById('note-access-panel');
     const body=document.getElementById('note-private-area');
@@ -94,8 +105,10 @@
   function bookProgress(book){
     let completed=[];
     try{
-      const saved=JSON.parse(localStorage.getItem(book.key)||'{"completed":[]}');
-      completed=Array.isArray(saved.completed)?saved.completed:[];
+      const saved=accountMode()==='account'
+        ?accountRecord('series_progress',book.key)?.payload
+        :accountMode()==='guest'?JSON.parse(localStorage.getItem(book.key)||'{"completed":[]}'):{};
+      completed=Array.isArray(saved?.completed)?saved.completed:[];
     }catch(e){completed=[];}
     const valid=new Set(completed.map(Number).filter(value=>Number.isInteger(value)&&value>=1&&value<=book.lessons));
     let next=1;
@@ -138,21 +151,35 @@
   }
 
   function render(){
-    const profile=api.profile();
-    const favorites=api.favorites();
-    const history=api.history();
-    const completed=api.completed();
+    const profile=accountMode()==='account'
+      ?accountRecord('profile','nldg-profile-v2')?.payload||{}
+      :accountMode()==='guest'?api.profile():{};
+    const favorites=viewedIds('favorite',()=>api.favorites());
+    const history=viewed('history',()=>api.history());
+    const completed=viewedIds('completion',()=>api.completed());
     const notes=noteAccess.mode==='account'?noteAccess.notes:(noteAccess.mode==='guest'&&localNotesVisible?api.notes():[]);
-    const prayers=api.prayers();
-    const planState=api.planState();
-    document.getElementById('profile-name').value=profile.name||'';
-    document.getElementById('profile-interests').value=(profile.interests||[]).join(', ');
-    document.getElementById('profile-translation').value=profile.translation||'NIV';
-    document.getElementById('profile-theme').value=profile.theme||'system';
-    document.getElementById('profile-goal').value=profile.readingGoal||3;
+    const prayers=viewed('prayer',()=>api.prayers());
+    const planState=accountMode()==='account'
+      ?accountRecord('plan','nldg-plans-v1')?.payload||{active:null,completed:[]}
+      :accountMode()==='guest'?api.planState():{active:null,completed:[]};
+    const verified=showPrivate();
+    const profileForm=document.getElementById('profile-form');
+    profileForm.hidden=!verified;
+    document.getElementById('prayer-form').hidden=!verified;
+    if(!verified)document.getElementById('dashboard-greeting').textContent='Your journey with God.';
+    if(!profileForm.dataset.dirty){
+      document.getElementById('profile-name').value=profile.name||'';
+      document.getElementById('profile-interests').value=(profile.interests||[]).join(', ');
+      document.getElementById('profile-translation').value=profile.translation||'NIV';
+      document.getElementById('profile-theme').value=profile.theme||'system';
+      document.getElementById('profile-goal').value=profile.readingGoal||3;
+    }
     profilePhoto(profile);
-    document.getElementById('dashboard-greeting').textContent=profile.name?`Welcome back, ${profile.name}.`:'Your journey with God.';
-    document.getElementById('stat-streak').textContent=`${api.streak()} day${api.streak()===1?'':'s'}`;
+    document.getElementById('dashboard-greeting').textContent=verified&&profile.name?`Welcome back, ${profile.name}.`:'Your journey with God.';
+    const streakDays=accountMode()==='account'
+      ?accountRecord('streak','nldg-streak-v1')?.payload?.dates?.length||0
+      :accountMode()==='guest'?api.streak():0;
+    document.getElementById('stat-streak').textContent=verified?`${streakDays} day${streakDays===1?'':'s'}`:'—';
     document.getElementById('stat-completed').textContent=completed.length;
     document.getElementById('stat-notes').textContent=(noteAccess.mode==='account'||(noteAccess.mode==='guest'&&localNotesVisible))?notes.length:'—';
     document.getElementById('stat-prayers').textContent=prayers.filter(item=>!item.answered).length;
@@ -162,7 +189,9 @@
     document.getElementById('continue-grid').innerHTML=recent.length?recent.map(card).join(''):empty('Open a study or resource and it will appear here.');
     document.getElementById('favorites-grid').innerHTML=favorites.map(byId).filter(Boolean).map(card).join('')||empty('Save studies, articles, devotionals, podcasts, games, and resources.');
     document.getElementById('completed-grid').innerHTML=completed.map(byId).filter(Boolean).map(card).join('')||empty('Completed studies will appear here.');
-    document.getElementById('recommendations-grid').innerHTML=api.recommendations(4).map(card).join('');
+    document.getElementById('recommendations-grid').innerHTML=accountMode()==='guest'
+      ?api.recommendations(4).map(card).join('')
+      :empty('Explore studies at your own pace. <a href="study-library.html">Browse the Study Library →</a>');
     renderPlans(planState);
     renderNoteAccess();
     const submitNote=document.querySelector('#quick-note-form button[type="submit"]');
@@ -176,6 +205,9 @@
   function renderGrowth(){
     const tracker=document.getElementById('growth-tracker');
     if(!tracker||!api.growth)return;
+    if(accountMode()!=='guest'){
+      tracker.innerHTML='<p class="journey-helper">Engagement indicators are browser-only until unified activity tracking is connected. They are not a measure of faith.</p>';return;
+    }
     tracker.innerHTML=api.growth().map(area=>`<article><div><strong>${area.name}</strong><span>${area.value}% engaged</span></div><div class="growth-track" role="progressbar" aria-label="${area.name} engagement" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${area.value}"><span style="width:${area.value}%"></span></div></article>`).join('');
   }
   function renderPlans(state){
@@ -200,19 +232,51 @@
     document.getElementById('prayer-list').innerHTML=list.length?list.map(prayer=>`<article class="${prayer.answered?'answered':''}"><span>${escapeHtml(prayer.category)}${prayer.answered?' • Answered':''}</span><h3>${escapeHtml(prayer.title)}</h3>${prayer.details?`<p>${escapeHtml(prayer.details)}</p>`:''}${prayer.scripture?`<p><strong>Scripture:</strong> ${escapeHtml(prayer.scripture)}</p>`:''}${prayer.studyId&&byId(prayer.studyId)?`<a href="${escapeHtml(safeLocalHref(byId(prayer.studyId).url))}">Linked study: ${escapeHtml(byId(prayer.studyId).title)}</a>`:''}<div><button data-answer-prayer="${escapeHtml(prayer.id)}">${prayer.answered?'Mark Active':'Mark Answered'}</button><button data-delete-prayer="${escapeHtml(prayer.id)}">Delete</button></div></article>`).join(''):empty('Add prayer requests and mark them answered as God works.');
   }
   function renderAchievements(){
+    if(accountMode()!=='guest'){
+      document.getElementById('achievement-grid').innerHTML='<p class="journey-helper">Your study journey is about formation, not earning points. Achievements from this browser are not yet part of the account.</p>';return;
+    }
     const earned=new Set(api.achievements());
     document.getElementById('achievement-grid').innerHTML=badges.map(badge=>`<article class="${earned.has(badge)?'earned':''}"><span>${earned.has(badge)?'🏅':'🔒'}</span><h3>${badge}</h3><p>${earned.has(badge)?'Achievement earned.':'Keep growing to unlock this badge.'}</p></article>`).join('');
   }
 
-  document.getElementById('profile-form').addEventListener('submit',event=>{
+  const profileForm=document.getElementById('profile-form');
+  profileForm.addEventListener('input',()=>{profileForm.dataset.dirty='true';});
+  profileForm.addEventListener('change',()=>{profileForm.dataset.dirty='true';});
+  profileForm.addEventListener('submit',event=>{
     event.preventDefault();
-    const save=photo=>{
-      const result=api.saveProfile({name:document.getElementById('profile-name').value.trim(),photo:photo??api.profile().photo,interests:document.getElementById('profile-interests').value.split(',').map(value=>value.trim()).filter(Boolean),translation:document.getElementById('profile-translation').value,theme:document.getElementById('profile-theme').value,readingGoal:Number(document.getElementById('profile-goal').value)||3});
-      announce('profile-status',result?'Profile saved on this device.':'Unable to save your profile. Check browser storage and try again.');
-      if(result)render();
+    if(!showPrivate()){announce('profile-status','Account access is not verified. Your profile was not changed.');return;}
+    const form=event.target;
+    const button=form.querySelector('button[type="submit"]');
+    const save=async photo=>{
+      const existing=accountMode()==='account'
+        ?accountRecord('profile','nldg-profile-v2')?.payload||{}
+        :api.profile();
+      const value={...existing,name:document.getElementById('profile-name').value.trim(),
+        photo:photo??existing.photo??'',
+        interests:document.getElementById('profile-interests').value.split(',').map(v=>v.trim()).filter(Boolean),
+        translation:document.getElementById('profile-translation').value,
+        theme:document.getElementById('profile-theme').value,
+        readingGoal:Number(document.getElementById('profile-goal').value)||3,updatedAt:Date.now()};
+      button.disabled=true;
+      announce('profile-status',accountMode()==='account'?'Saving your profile to your account…':'Saving profile in this browser…');
+      try{
+        if(accountMode()==='account')await unified().saveRecord('profile','nldg-profile-v2',value);
+        else if(!api.saveProfile(value))throw Error('Browser profile save failed');
+        delete form.dataset.dirty;
+        render();
+        announce('profile-status','Profile saved '+(accountMode()==='account'?'to your account.':'in this browser only.'));
+      }catch(error){
+        console.error('My Journey profile save failed',error);
+        announce('profile-status','Could not verify profile save. Your entered information remains in the form. Oversized photos may require a smaller image.');
+      }finally{button.disabled=false;}
     };
     const file=document.getElementById('profile-photo').files[0];
-    if(file){const reader=new FileReader();reader.onload=()=>save(reader.result);reader.onerror=()=>announce('profile-status','Could not read that photo. Your profile was not changed.');reader.readAsDataURL(file);}else save();
+    if(file){
+      const reader=new FileReader();
+      reader.onload=()=>{void save(reader.result);};
+      reader.onerror=()=>announce('profile-status','Could not read that photo. Your profile was not changed.');
+      reader.readAsDataURL(file);
+    }else void save(null);
   });
   document.getElementById('quick-note-form').addEventListener('submit',async event=>{
     event.preventDefault();
@@ -238,11 +302,32 @@
       announce('note-save-status','Could not save this note to your account. Your text remains in the form; please try again.');
     }finally{if(button)button.disabled=false;}
   });
-  document.getElementById('prayer-form').addEventListener('submit',event=>{
+  document.getElementById('prayer-form').addEventListener('submit',async event=>{
     event.preventDefault();
-    const saved=api.addPrayer({title:document.getElementById('prayer-title').value,category:document.getElementById('prayer-category').value,scripture:document.getElementById('prayer-scripture').value,studyId:document.getElementById('prayer-study').value,details:document.getElementById('prayer-details').value});
-    announce('prayer-save-status',saved?'Prayer saved on this device.':'Could not save your prayer. Your text is still in the form; check browser storage and try again.');
-    if(saved){event.target.reset();render();}
+    if(!showPrivate()){announce('prayer-save-status','Account access is not verified. Nothing was saved.');return;}
+    const form=event.target;
+    const value={title:document.getElementById('prayer-title').value,
+      category:document.getElementById('prayer-category').value,
+      scripture:document.getElementById('prayer-scripture').value,
+      studyId:document.getElementById('prayer-study').value,
+      details:document.getElementById('prayer-details').value,
+      answered:false,createdAt:Date.now()};
+    const button=form.querySelector('button[type="submit"]');
+    button.disabled=true;
+    announce('prayer-save-status','Saving your prayer…');
+    try{
+      if(accountMode()==='account'){
+        const id='prayer-'+crypto.randomUUID();
+        await unified().saveRecord('prayer',id,{...value,id});
+      }else{
+        if(!api.addPrayer(value))throw Error('Browser prayer save failed');
+      }
+      form.reset();render();
+      announce('prayer-save-status',accountMode()==='account'?'Prayer saved to your account.':'Prayer saved in this browser only.');
+    }catch(error){
+      console.error('My Journey prayer save failed',error);
+      announce('prayer-save-status','Could not verify prayer save. Your text remains in the form.');
+    }finally{button.disabled=false;}
   });
   document.getElementById('export-notes').addEventListener('click',()=>{
     if(noteAccess.mode==='account')exportAccountNotes(noteAccess.notes);
@@ -264,10 +349,73 @@
       announce('note-save-status','Could not refresh account notes. Please try again.');
     }finally{button.disabled=false;}
   });
+  async function updateReadingPlan(action,value){
+    if(!showPrivate()){announce('plan-save-status','Account access is not ready; no plan was changed.');return;}
+    try{
+      if(accountMode()==='guest'){
+        const result=action==='start'?api.startPlan(value):api.markPlanDay(value);
+        if(!result)throw Error('Browser plan save failed');
+      }else{
+        const original=accountRecord('plan','nldg-plans-v1')?.payload||{active:null,completed:[]};
+        const state=structuredClone(original);
+        if(action==='start'){
+          const plan=api.plans().find(item=>item.id===value);
+          if(!plan)throw Error('Reading plan is unavailable');
+          state.active={id:plan.id,day:1,completedDays:[],startedAt:Date.now(),updatedAt:Date.now()};
+        }else{
+          if(!state.active)throw Error('There is no active reading plan');
+          const plan=api.plans().find(item=>item.id===state.active.id);
+          if(!plan)throw Error('Reading plan is unavailable');
+          const day=Number(value);
+          if(!Number.isInteger(day)||day<1||day>plan.days||day!==state.active.day)
+            throw Error('Reading progress changed; refresh and try again');
+          const days=new Set(state.active.completedDays||[]);
+          days.add(day);
+          state.active.completedDays=[...days].sort((a,b)=>a-b);
+          state.active.day=Math.min(day+1,plan.days);
+          state.active.updatedAt=Date.now();
+          if(days.size>=plan.days){
+            state.completed=[...(state.completed||[]),{...state.active,completedAt:Date.now()}];
+            state.active=null;
+          }
+        }
+        await unified().saveRecord('plan','nldg-plans-v1',state);
+      }
+      announce('plan-save-status','Reading plan saved '+(accountMode()==='account'?'to your account.':'in this browser only.'));
+      render();
+    }catch(error){
+      console.error('My Journey reading plan update failed',error);
+      announce('plan-save-status','Could not verify reading plan changes. Refresh the account before retrying.');
+    }
+  }
+  async function changePrayer(id,remove=false){
+    if(!showPrivate()){announce('prayer-save-status','Account access is not ready.');return;}
+    if(remove&&!window.confirm('Delete this prayer request?'))return;
+    try{
+      if(accountMode()==='account'){
+        const current=accountItems('prayer').find(x=>x.id===id);
+        if(!current)return;
+        if(remove)await unified().removeRecord('prayer',id);
+        else await unified().saveRecord('prayer',id,{
+          ...current,answered:!current.answered,
+          answeredAt:current.answered?null:Date.now()
+        });
+      }else{
+        const result=remove?api.removePrayer(id):api.togglePrayer(id);
+        if(!result)throw Error('Browser prayer change failed');
+      }
+      render();
+      announce('prayer-save-status',(remove?'Prayer deleted':'Prayer status updated')+
+        (accountMode()==='account'?' in your account.':' in this browser only.'));
+    }catch(error){
+      console.error('My Journey prayer change failed',error);
+      announce('prayer-save-status','Could not verify your prayer change. Refresh the account and try again.');
+    }
+  }
   document.addEventListener('click',event=>{
     const target=event.target;
-    if(target.matches('[data-start-plan]')){const result=api.startPlan(target.dataset.startPlan);announce('plan-save-status',result?'Reading plan started on this device.':'Could not save your reading plan. Please try again.');if(result)render();}
-    if(target.matches('[data-plan-day]')){const result=api.markPlanDay(target.dataset.planDay);announce('plan-save-status',result?'Reading day saved on this device.':'Could not save your reading progress. Please try again.');if(result)render();}
+    if(target.matches('[data-start-plan]')){void updateReadingPlan('start',target.dataset.startPlan);}
+    if(target.matches('[data-plan-day]')){void updateReadingPlan('day',target.dataset.planDay);}
     if(target.matches('[data-reveal-browser-notes]')&&noteAccess.mode==='guest'){localNotesVisible=true;render();return;}
     if(target.matches('[data-retry-account-notes]')){window.NLDG_ACCOUNT_NOTES?.refresh();return;}
     if(target.matches('[data-delete-note]')){
@@ -285,10 +433,50 @@
         if(ok)render();
       }
     }
-    if(target.matches('[data-answer-prayer]')){const ok=api.togglePrayer(target.dataset.answerPrayer);announce('prayer-save-status',ok?'Prayer status saved on this device.':'Could not update the prayer status. Please try again.');if(ok)render();}
-    if(target.matches('[data-delete-prayer]')){const ok=api.removePrayer(target.dataset.deletePrayer);announce('prayer-save-status',ok?'Prayer removed from this device.':'Could not remove the prayer. Please try again.');if(ok)render();}
+    if(target.matches('[data-answer-prayer]')){void changePrayer(target.dataset.answerPrayer);}
+    if(target.matches('[data-delete-prayer]')){void changePrayer(target.dataset.deletePrayer,true);}
   });
   ['favorites','completed','notes','prayers','plans','profile'].forEach(name=>document.addEventListener(`nldg:${name}-changed`,render));
+  document.addEventListener('nldg:unified-journey-state',event=>{
+    unifiedAccess=event.detail;
+    document.body.dataset.journeyAccount=unifiedAccess.mode;
+    render();
+    setTimeout(syncAccountCardButtons,0);
+  });
+  function syncAccountCardButtons(){
+    if(accountMode()!=='account')return;
+    for(const card of document.querySelectorAll('.unified-content-card')){
+      const id=card.dataset.contentId;
+      if(!id)continue;
+      const fav=card.querySelector('.favorite-toggle:not(.complete-toggle)');
+      const completed=card.querySelector('.complete-toggle');
+      if(fav){const label=accountItems('favorite').some(x=>x.id===id)?'★ Saved':'☆ Save';if(fav.textContent!==label)fav.textContent=label;}
+      if(completed){const label=accountItems('completion').some(x=>x.id===id)?'✓ Completed':'Mark Complete';if(completed.textContent!==label)completed.textContent=label;}
+    }
+  }
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('.unified-content-card .favorite-toggle');
+    if(!button||accountMode()==='guest')return;
+    // Capture before the legacy browser-only button listener fires.
+    event.preventDefault();event.stopImmediatePropagation();
+    if(accountMode()!=='account')return;
+    const card=button.closest('.unified-content-card');
+    const id=card?.dataset.contentId;
+    if(!id)return;
+    const category=button.classList.contains('complete-toggle')?'completion':'favorite';
+    button.disabled=true;
+    (async()=>{
+      try{
+        const entry=accountItems(category).find(x=>x.id===id);
+        if(entry)await unified().removeRecord(category,id);
+        else await unified().saveRecord(category,id,{id});
+        syncAccountCardButtons();
+      }catch(error){
+        console.error('Account library marker failed',error);
+        announce('profile-status','Could not verify that saved study change. Refresh your account and try again.');
+      }finally{button.disabled=false;}
+    })();
+  },true);
   document.addEventListener('nldg:account-notes-state',event=>{
     noteAccess=event.detail;
     if(noteAccess.mode!=='guest')localNotesVisible=false;
@@ -296,5 +484,13 @@
   });
   window.addEventListener('nldg-library-ready',render);
   window.addEventListener('storage',render);
+  const buttonObserver=new MutationObserver(()=>{if(accountMode()==='account')syncAccountCardButtons();});
+  buttonObserver.observe(document.body,{childList:true,subtree:true});
+  // Dynamic module import can resolve before a classic dashboard script loads.
+  const initialAccount=unified()?.getState();
+  if(initialAccount){
+    unifiedAccess=initialAccount;
+    document.body.dataset.journeyAccount=initialAccount.mode;
+  }
   render();
 })();

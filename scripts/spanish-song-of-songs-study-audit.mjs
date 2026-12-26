@@ -74,7 +74,7 @@ if(!errors.length){
 
  const english=read(enPage),spanish=read(esPage),hub=read(hubPath),i18n=read(i18nPath);
  if(!english.includes('hreflang="es" href="https://nolabelsdesignedbygod.org/es/cantares-estudio'+html+'"'))fail('English Song of Songs page must link Spanish alternate.');
- if(!english.includes('song-of-songs-study-data'+js+'?v=1.1.0')||!english.includes('song-of-songs-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=0.2.0'))fail('English Song of Songs page must load corrected study assets.');
+ if(!english.includes('song-of-songs-study-data'+js+'?v=1.1.0')||!english.includes('song-of-songs-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=unified-20261128-1'))fail('English Song of Songs page must load corrected study assets.');
  for(const marker of ['<html lang="es"','https://nolabelsdesignedbygod.org/es/cantares-estudio'+html,'hreflang="en" href="https://nolabelsdesignedbygod.org/song-of-songs-study'+html+'"','../song-of-songs-study-data-es'+js+'?v=1.1.0','../book-study-series'+js+'?v=0.2.0','../book-study-series-es'+js+'?v=1.2.0','../nldg-i18n'+js+'?v=1.59.0'])if(!spanish.includes(marker))fail(`Spanish Song of Songs page missing ${marker}.`);
  if(!i18n.includes("'song-of-songs-study"+html+"':'es/cantares-estudio"+html+"'"))fail('Song of Songs bilingual route is missing.');
  if(!hub.includes('href="libro-por-libro'+html+'"'))fail('Spanish Book-by-Book library link is missing.');

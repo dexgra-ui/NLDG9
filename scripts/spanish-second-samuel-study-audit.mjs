@@ -53,7 +53,7 @@ if(!errors.length){
  for(const phrase of ['No prometas confidencialidad absoluta','procedimientos aprobados de protección','obligaciones legales de denuncia','investigación independiente','acceso inseguro'])if(!all.includes(phrase))fail(`2 Samuel leader safeguard missing ${phrase}.`);
  const english=read(enPage),spanish=read(esPage),hub=read(hubPath),i18n=read(i18nPath);
  if(!english.includes('hreflang="es" href="https://nolabelsdesignedbygod.org/es/segunda-samuel-estudio'+html+'"'))fail('English 2 Samuel page must link Spanish alternate.');
- if(!english.includes('second-samuel-study-data'+js+'?v=1.1.0')||!english.includes('second-samuel-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=0.2.0'))fail('English 2 Samuel page must load corrected study assets.');
+ if(!english.includes('second-samuel-study-data'+js+'?v=1.1.0')||!english.includes('second-samuel-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=unified-20261128-1'))fail('English 2 Samuel page must load corrected study assets.');
  for(const marker of ['<html lang="es"','https://nolabelsdesignedbygod.org/es/segunda-samuel-estudio'+html,'hreflang="en" href="https://nolabelsdesignedbygod.org/second-samuel-study'+html+'"','../second-samuel-study-data-es'+js+'?v=1.1.0','../book-study-series'+js+'?v=0.2.0','../book-study-series-es'+js+'?v=1.2.0','../nldg-i18n'+js+'?v=1.47.0'])if(!spanish.includes(marker))fail(`Spanish 2 Samuel page missing ${marker}.`);
  if(!i18n.includes("'second-samuel-study"+html+"':'es/segunda-samuel-estudio"+html+"'"))fail('2 Samuel bilingual route is missing.');
  if(!hub.includes('href="libro-por-libro'+html+'"'))fail('Spanish Book-by-Book library link is missing.');

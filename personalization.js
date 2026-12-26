@@ -11,6 +11,11 @@
     streak:'nldg-streak-v1',
     studyState:'nldg-study-state'
   };
+  let accountMode='loading';
+  const unified=()=>window.NLDG_UNIFIED_JOURNEY;
+  const cloudItems=category=>accountMode==='account'?(unified()?.getItems(category)||[]):[];
+  const cloudSource=(category,id)=>accountMode==='account'?unified()?.getRecord(category,id)?.payload:null;
+  const browserAllowed=()=>accountMode==='guest';
   const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback));}catch{return fallback;}};
   const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}};
   const emit=name=>document.dispatchEvent(new CustomEvent(`nldg:${name}-changed`));
@@ -73,15 +78,26 @@
     {id:'family-devotions',title:'Family Devotions',days:30,topics:['family','devotional'],description:'Simple daily Scripture conversations for the whole family.'}
   ];
 
-  const profile=()=>read(K.profile,{name:'',photo:'',interests:[],translation:'NIV',theme:'system',readingGoal:3,createdAt:Date.now()});
-  const saveProfile=value=>{const next={...profile(),...value,updatedAt:Date.now()};if(!write(K.profile,next))return null;document.documentElement.dataset.theme=next.theme||'system';emit('profile');return next;};
-  const favorites=()=>unique([...read(K.favorites,[]),...flaggedStudies('favorite')]);
-  const history=()=>read(K.history,[]);
-  const collections=()=>read(K.collections,[{id:'saved-for-later',name:'Saved for Later',items:[]}]);
-  const completed=()=>unique([...read(K.completed,[]).filter(id=>!isSeriesManaged(id)),...flaggedStudies('completed').filter(id=>!isSeriesManaged(id)),...seriesCompleted()]);
-  const notes=()=>read(K.notes,[]);
-  const prayers=()=>read(K.prayers,[]);
-  const planState=()=>read(K.plans,{active:null,completed:[]});
+  const defaultProfile=()=>({name:'',photo:'',interests:[],translation:'NIV',theme:'system',readingGoal:3});
+  const profile=()=>accountMode==='account'?cloudSource('profile',K.profile)||defaultProfile():
+    browserAllowed()?read(K.profile,defaultProfile()):defaultProfile();
+  const saveProfile=value=>{if(!browserAllowed())return null;
+    const next={...profile(),...value,updatedAt:Date.now()};
+    if(!write(K.profile,next))return null;
+    document.documentElement.dataset.theme=next.theme||'system';emit('profile');return next;};
+  const favorites=()=>accountMode==='account'?cloudItems('favorite').map(x=>x.id):
+    browserAllowed()?unique([...read(K.favorites,[]),...flaggedStudies('favorite')]):[];
+  const history=()=>accountMode==='account'?cloudItems('history').sort((a,b)=>Number(b.visitedAt||0)-Number(a.visitedAt||0)):
+    browserAllowed()?read(K.history,[]):[];
+  const collections=()=>accountMode==='account'?cloudItems('collection'):
+    browserAllowed()?read(K.collections,[{id:'saved-for-later',name:'Saved for Later',items:[]}]):[];
+  const completed=()=>accountMode==='account'?cloudItems('completion').map(x=>x.id):
+    browserAllowed()?unique([...read(K.completed,[]).filter(id=>!isSeriesManaged(id)),...flaggedStudies('completed').filter(id=>!isSeriesManaged(id)),...seriesCompleted()]):[];
+  const notes=()=>browserAllowed()?read(K.notes,[]):[];
+  const prayers=()=>accountMode==='account'?cloudItems('prayer'):
+    browserAllowed()?read(K.prayers,[]):[];
+  const planState=()=>accountMode==='account'?cloudSource('plan',K.plans)||{active:null,completed:[]}:
+    browserAllowed()?read(K.plans,{active:null,completed:[]}):{active:null,completed:[]};
 
   function updateStudyState(id,updates){
     const state=studyState();
@@ -90,6 +106,7 @@
     write(K.studyState,state);
   }
   function toggleFavorite(id){
+    if(!browserAllowed())return favorites().includes(id);
     const next=!favorites().includes(id);
     const legacy=read(K.favorites,[]).filter(value=>value!==id);
     if(next)legacy.unshift(id);
@@ -100,12 +117,13 @@
     return next;
   }
   function addHistory(item){
-    if(!item)return;
+    if(!item||!browserAllowed())return;
     const entry={id:item.id,title:item.title,url:item.url,type:item.type,visitedAt:Date.now()};
     write(K.history,[entry,...history().filter(value=>value.id!==item.id)].slice(0,60));
     updateStreak();
   }
   function toggleCompleted(id){
+    if(!browserAllowed())return completed().includes(id);
     const next=!completed().includes(id);
     const legacy=read(K.completed,[]).filter(value=>value!==id);
     const item=lib().find(entry=>entry.id===id);
@@ -136,9 +154,78 @@
   function growth(){const items=history().map(value=>lib().find(item=>item.id===value.id)).filter(Boolean),allText=items.map(item=>[item.title,item.description,item.category,item.series,...(item.topics||[]),...(item.audience||[])].join(' ').toLowerCase());const count=words=>allText.filter(text=>words.some(word=>text.includes(word))).length;const cap=number=>Math.min(100,Math.round(number));const state=planState();const planDays=(state.active?.completedDays?.length||0)+(state.completed||[]).reduce((sum,plan)=>sum+(plan.completedDays?.length||0),0);return[{name:'Scripture',value:cap(history().length*8+completed().length*12+planDays*2)},{name:'Prayer',value:cap(prayers().length*12+prayers().filter(prayer=>prayer.answered).length*8+notes().filter(note=>note.prayer).length*6)},{name:'Discipleship',value:cap(completed().length*18+planDays*3+streak()*4)},{name:'Service',value:cap(count(['service','serve','leadership','ministry','mission'])*15+favorites().length*2)},{name:'Community',value:cap(count(['family','community','church','group','fellowship'])*15+collections().length*8)}];}
   function recommendations(limit=8){const person=profile(),done=new Set(completed()),favoriteItems=favorites().map(id=>lib().find(item=>item.id===id)).filter(Boolean),historyItems=history().map(value=>lib().find(item=>item.id===value.id)).filter(Boolean);const signals=[...(person.interests||[]),...favoriteItems.flatMap(item=>[...(item.topics||[]),...(item.audience||[]),item.type]),...historyItems.flatMap(item=>[...(item.topics||[]),item.book,...(item.scripture||[])])].map(value=>String(value).toLowerCase());return lib().map(item=>{const text=[item.type,item.category,item.series,item.book,...(item.scripture||[]),...(item.topics||[]),...(item.audience||[])].filter(Boolean).map(value=>String(value).toLowerCase());let score=text.filter(value=>signals.some(signal=>value.includes(signal)||signal.includes(value))).length;if(done.has(item.id))score-=5;return{item,score};}).sort((a,b)=>b.score-a.score||String(b.item.publishedAt||'').localeCompare(String(a.item.publishedAt||''))).map(value=>value.item).slice(0,limit);}
   function exportNotes(){const text=notes().map(note=>`${note.title}\nUpdated: ${new Date(note.updatedAt).toLocaleString()}\nJournal: ${note.journal}\nPrayer: ${note.prayer}\nQuestions: ${note.questions}\nScriptures: ${note.scriptures}\n`).join('\n---\n');const blob=new Blob([text||'No saved notes.'],{type:'text/plain'}),link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='no-labels-personal-notes.txt';link.click();URL.revokeObjectURL(link.href);}
-  function decorate(){document.querySelectorAll('.unified-content-card').forEach(card=>{const link=card.querySelector('a[href]');if(!link)return;const item=lib().find(value=>value.url===link.getAttribute('href'));if(!item)return;card.dataset.contentId=item.id;if(!card.querySelector('.favorite-toggle')){const button=document.createElement('button');button.type='button';button.className='favorite-toggle';button.textContent=favorites().includes(item.id)?'★ Saved':'☆ Save';button.addEventListener('click',()=>button.textContent=toggleFavorite(item.id)?'★ Saved':'☆ Save');card.appendChild(button);}if(item.type==='Study'&&!card.querySelector('.complete-toggle')){const button=document.createElement('button');button.type='button';button.className='favorite-toggle complete-toggle';button.textContent=completed().includes(item.id)?'✓ Completed':'Mark Complete';button.addEventListener('click',()=>button.textContent=toggleCompleted(item.id)?'✓ Completed':'Mark Complete');card.appendChild(button);}});}
+  async function applyCardChange(button,item,category){
+    if(accountMode!=='account'&&!browserAllowed())return;
+    button.disabled=true;
+    try{
+      if(accountMode==='account'){
+        const saved=cloudItems(category).some(x=>x.id===item.id);
+        if(saved)await unified().removeRecord(category,item.id);
+        else await unified().saveRecord(category,item.id,{id:item.id,title:item.title,url:item.url});
+      }else if(category==='favorite')toggleFavorite(item.id);
+      else toggleCompleted(item.id);
+    }catch(error){
+      console.error('My Journey study card change failed',error);
+      window.alert('Could not verify the account change. Refresh your study guide and try again.');
+    }finally{button.disabled=false;decorate();}
+  }
+  function decorate(){
+    document.querySelectorAll('.unified-content-card').forEach(card=>{
+      const link=card.querySelector('a[href]');if(!link)return;
+      const item=lib().find(value=>value.url===link.getAttribute('href'));if(!item)return;
+      card.dataset.contentId=item.id;
+      let favorite=card.querySelector('.favorite-toggle:not(.complete-toggle)');
+      if(!favorite){
+        favorite=document.createElement('button');favorite.type='button';favorite.className='favorite-toggle';
+        favorite.addEventListener('click',()=>{void applyCardChange(favorite,item,'favorite');});
+        card.appendChild(favorite);
+      }
+      const favText=accountMode==='loading'||accountMode==='error'?'Checking account…':
+        favorites().includes(item.id)?'★ Saved':'☆ Save';
+      if(favorite.textContent!==favText)favorite.textContent=favText;
+      favorite.disabled=accountMode==='loading'||accountMode==='error';
+      if(item.type!=='Study')return;
+      let complete=card.querySelector('.complete-toggle');
+      if(!complete){
+        complete=document.createElement('button');complete.type='button';complete.className='favorite-toggle complete-toggle';
+        complete.addEventListener('click',()=>{void applyCardChange(complete,item,'completion');});
+        card.appendChild(complete);
+      }
+      const completeText=accountMode==='loading'||accountMode==='error'?'Checking account…':
+        completed().includes(item.id)?'✓ Completed':'Mark Complete';
+      if(complete.textContent!==completeText)complete.textContent=completeText;
+      complete.disabled=accountMode==='loading'||accountMode==='error';
+    });
+  }
   function addNav(){const nav=document.querySelector('.site-header nav');if(nav&&!nav.querySelector('[href="dashboard.html"]')){const link=document.createElement('a');link.href='dashboard.html';link.textContent='My Journey';nav.insertBefore(link,nav.querySelector('.play-link'));}}
 
   window.NLDG_PERSONAL={profile,saveProfile,favorites,history,collections,completed,notes,prayers,plans:()=>PLANS,planState,toggleFavorite,toggleCompleted,saveNote,removeNote,addPrayer,togglePrayer,removePrayer,startPlan,markPlanDay,addToCollection,createCollection,recommendations,achievements,growth,streak,exportNotes,isFavorite:id=>favorites().includes(id)};
-  const item=current();if(item)addHistory(item);saveProfile({});addNav();decorate();new MutationObserver(decorate).observe(document.body,{childList:true,subtree:true});
+  const item=current();
+  let historyRecordedFor=null;
+  document.addEventListener('nldg:unified-journey-state',event=>{
+    accountMode=event.detail.mode;
+    document.body.dataset.journeyAccount=accountMode;
+    decorate();
+    if(item&&accountMode==='account'&&event.detail.userId){
+      const marker=event.detail.userId+'|'+pageWithQuery();
+      if(historyRecordedFor!==marker){
+        historyRecordedFor=marker;
+        void unified().saveRecord('history',item.id,{
+          id:item.id,title:item.title,url:pageWithQuery(),type:item.type,visitedAt:Date.now()
+        }).catch(error=>console.warn('Could not add this visit to account history',error));
+      }
+    }else if(item&&accountMode==='guest'&&historyRecordedFor!=='guest'){
+      historyRecordedFor='guest';
+      addHistory(item);
+      saveProfile({});
+    }
+  });
+  addNav();decorate();
+  new MutationObserver(decorate).observe(document.body,{childList:true,subtree:true});
+  import('./journey-unified-guide.mjs?v=unified-guide-20261128-10')
+    .then(()=>{
+      const currentState=unified()?.getState();
+      if(currentState)document.dispatchEvent(new CustomEvent('nldg:unified-journey-state',{detail:currentState}));
+    })
+    .catch(error=>{console.error('My Journey account library unavailable',error);accountMode='error';decorate();});
 })();

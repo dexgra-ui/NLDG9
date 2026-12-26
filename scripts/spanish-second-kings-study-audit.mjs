@@ -54,7 +54,7 @@ if(!errors.length){
  for(const phrase of ['No prometas confidencialidad absoluta','protección y denuncia aprobadas','ayuda calificada','proceso justo','revisión financiera independiente'])if(!all.includes(phrase))fail(`2 Kings leader safeguard missing ${phrase}.`);
  const english=read(enPage),spanish=read(esPage),hub=read(hubPath),i18n=read(i18nPath);
  if(!english.includes('hreflang="es" href="https://nolabelsdesignedbygod.org/es/segunda-reyes-estudio'+html+'"'))fail('English 2 Kings page must link Spanish alternate.');
- if(!english.includes('second-kings-study-data'+js+'?v=1.1.0')||!english.includes('second-kings-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=0.2.0'))fail('English 2 Kings page must load corrected study assets.');
+ if(!english.includes('second-kings-study-data'+js+'?v=1.1.0')||!english.includes('second-kings-study-guide'+js+'?v=1.1.0')||!english.includes('book-study-series'+js+'?v=unified-20261128-1'))fail('English 2 Kings page must load corrected study assets.');
  for(const marker of ['<html lang="es"','https://nolabelsdesignedbygod.org/es/segunda-reyes-estudio'+html,'hreflang="en" href="https://nolabelsdesignedbygod.org/second-kings-study'+html+'"','../second-kings-study-data-es'+js+'?v=1.1.0','../book-study-series'+js+'?v=0.2.0','../book-study-series-es'+js+'?v=1.2.0','../nldg-i18n'+js+'?v=1.49.0'])if(!spanish.includes(marker))fail(`Spanish 2 Kings page missing ${marker}.`);
  if(!i18n.includes("'second-kings-study"+html+"':'es/segunda-reyes-estudio"+html+"'"))fail('2 Kings bilingual route is missing.');
  if(!hub.includes('href="libro-por-libro'+html+'"'))fail('Spanish Book-by-Book library link is missing.');

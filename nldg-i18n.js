@@ -2,6 +2,7 @@
 if(window.NLDG_I18N_LOADED)return;window.NLDG_I18N_LOADED=true;
 const script=document.currentScript;const root=new URL('./',script?.src||location.href);
 const pairs={
+'devotionals/are-we-preparing-to-be-the-church.html':'es/nos-estamos-preparando-para-ser-la-iglesia.html',
 'devotionals/love-came-near.html':'es/el-amor-se-acerco.html',
 'devotionals/joy-that-makes-room-for-sorrow.html':'es/el-gozo-que-da-espacio-al-dolor.html',
 'devotionals/peace-has-come-near.html':'es/la-paz-se-ha-acercado.html',

@@ -62,6 +62,11 @@ details p{max-width:85ch;margin-top:10px}
 .single{grid-template-columns:1fr}
 .single #people{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
 @media(max-width:840px){.layout{grid-template-columns:1fr}header{margin:18px 0}.panel,aside{padding:14px}#plot{--label:116px;padding-right:6px}.grid{right:15px}.row{font-size:13px;min-height:40px}.controls{justify-content:center}#events{display:grid;width:100%;grid-template-columns:repeat(3,1fr)}#events:has(:nth-child(4)){grid-template-columns:repeat(2,1fr)}#events button{padding:6px;font-size:12px}nav{font-size:13px}.flex{gap:6px}}
+.origin-link{display:inline-block;margin-top:16px;color:var(--gold)}
+.time-studies{border-top:1px solid var(--edge);margin-top:12px;padding-top:14px}
+.time-studies a{display:block;font-weight:650;text-decoration:none;margin:0;padding:10px 0;border-bottom:1px solid var(--edge)}
+.time-studies a:hover{text-decoration:underline}
+.time-studies span{display:block;color:var(--light);font-size:13px;font-weight:400}
 </style>
 <nav><strong>NLDG</strong><div class="flex"><a href="resource-center.html">Resources</a> · <a href="biblical-people-genealogy.html">People</a> · <a href="biblical-maps.html">Maps</a></div></nav>
 <main>
@@ -89,6 +94,7 @@ details p{max-width:85ch;margin-top:10px}
 <p>Amos and Hosea have estimated ministry dates. Isaiah’s call is placed here around 742 BC, the year of Uzziah’s death in this chronology (Isaiah 6:1). Isaiah 1:1 and Micah 1:1 place both prophets in the reigns of Ahaz and Hezekiah. Their bands show historical context. We cannot establish that either spoke every year or that the two met.</p>
 <p>Compare <a href="https://www.ibiblio.org/freebiblecommentary/pdf/EN/BibleStudyCharts.pdf#page=18">Bible Study Charts, kings of Judah and Israel</a>, <a href="https://www.biblecharts.org/wp-content/uploads/2024/04/Chart-Some-Major-Prophets-in-the-Old-Testament.pdf">Isaiah and Micah estimates</a>, <a href="https://www.humblechurchofchrist.com/Humble%20CD%20Recordings/2020%20Bible%20Survey/BibleSurvey%20019010%2011pt.pdf#page=57">Amos and Hosea estimates</a>, <a href="https://www.metmuseum.org/ja/toah/hd/meru/hd_meru.htm">The Met’s Assyrian rulers</a> and <a href="https://www.britishmuseum.org/sites/default/files/2019-09/Arab_World_Resource_Web.pdf#page=27">the British Museum’s account of Lachish</a>.</p>
 </details></main>
+<script src="study-timeline.js?v=1"></script>
 <script>
 const el=id=>document.getElementById(id);
 const data=[
@@ -189,6 +195,7 @@ function render(){
  for(const other of people.filter(q=>q!==p&&includesYear(q))){
   const b=button(other.name,()=>{choose(other);info.focus()});b.innerHTML+='<span>'+other.group+'</span>';el('people').append(b);
  }
+ window.studyTimeline?.showTimeline(info,year,p?.name,snapshot);
  if(year<722)info.insertAdjacentHTML('beforeend','<p>Israel’s northern kingdom ended around 722 BC.</p>');
 }
 el('slider').oninput=e=>setYear(startYear-e.target.value);
@@ -196,5 +203,11 @@ el('earlier').onclick=()=>year===732?period(true,733):setYear(year+1);el('later'
 el('snapshot').onclick=()=>{snapshot=true;render()};el('timeline').onclick=()=>{snapshot=false;render()};
 el('early').onclick=()=>period(true,755);
 el('late').onclick=()=>period(false,701);
-period(false,701);
+const entry=new URLSearchParams(location.search);
+const requested=Number(entry.get('year'));
+const initial=Number.isInteger(requested)&&requested>=700&&requested<=760?requested:701;
+snapshot=entry.get('view')==='snapshot';
+period(initial>732,initial);
+const profile=people.find(p=>p.name===entry.get('person')&&includesYear(p));
+if(profile)choose(profile);
 </script></html>

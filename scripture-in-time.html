@@ -41,7 +41,7 @@ input{position:relative}
 #ticks span{position:absolute;transform:translateX(-50%)}
 .grid{top:54px;bottom:0;left:calc(var(--label) + 9px);right:23px;background:linear-gradient(90deg,#ffffff16 1px,transparent 1px) 0 0/25% 100%;border-right:1px solid #ffffff16;pointer-events:none}
 #line{position:absolute;top:0;bottom:0;width:2px;background:var(--gold);box-shadow:0 0 6px #06122d;z-index:2;pointer-events:none}
-.group{color:var(--tone);margin:9px 0 2px}
+.group{position:relative;z-index:3;width:fit-content;background:#0b1a3a;color:var(--tone);margin:9px 0 2px}
 .row{display:grid;grid-template-columns:var(--label) 1fr;text-align:left;align-items:center;width:100%;background:transparent;padding:0;border:1px solid transparent;border-radius:5px;min-height:35px}
 .track{margin:0 8px}
 .bar{display:block;min-width:4px;height:14px;border-radius:5px;background:var(--tone);opacity:.38}
@@ -61,13 +61,17 @@ details p{max-width:85ch;margin-top:10px}
 [hidden]{display:none!important}
 .single{grid-template-columns:1fr}
 .single #people{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
-@media(max-width:840px){.layout{grid-template-columns:1fr}header{margin:18px 0}.panel,aside{padding:14px}#plot{--label:116px;padding-right:6px}.grid{right:15px}.row{font-size:13px;min-height:40px}.controls{justify-content:center}#events{display:grid;width:100%;grid-template-columns:repeat(3,1fr)}#events button{padding:6px;font-size:12px}nav{font-size:13px}.flex{gap:6px}}
+@media(max-width:840px){.layout{grid-template-columns:1fr}header{margin:18px 0}.panel,aside{padding:14px}#plot{--label:116px;padding-right:6px}.grid{right:15px}.row{font-size:13px;min-height:40px}.controls{justify-content:center}#events{display:grid;width:100%;grid-template-columns:repeat(3,1fr)}#events:has(:nth-child(4)){grid-template-columns:repeat(2,1fr)}#events button{padding:6px;font-size:12px}nav{font-size:13px}.flex{gap:6px}}
 </style>
 <nav><strong>NLDG</strong><div class="flex"><a href="resource-center.html">Resources</a> · <a href="biblical-people-genealogy.html">People</a> · <a href="biblical-maps.html">Maps</a></div></nav>
 <main>
-<header><div><small>Divided kingdom &nbsp; / &nbsp; 732–700 BC</small>
+<header><div><small>Divided kingdom &nbsp; / &nbsp; 760–700 BC</small>
 <h1>Scripture in Time</h1><p>Who ruled and who spoke for God as Assyria advanced?</p></div>
 <div class="flex"><button id="timeline" aria-pressed="true">Timeline</button><button id="snapshot" aria-pressed="false">Snapshot</button></div></header>
+<div class="flex" id="periods" role="group" aria-label="Choose a period" style="margin-bottom:18px;justify-content:flex-start">
+<button id="early">760–732 BC · Before Samaria fell</button>
+<button id="late">732–700 BC · Assyria advances</button>
+</div>
 <div class="controls">
 <div class="flex"><button id="earlier" aria-label="One year earlier">←</button><output id="year" for="slider"></output><button id="later" aria-label="One year later">→</button></div>
 <div id="events"></div></div>
@@ -81,70 +85,104 @@ details p{max-width:85ch;margin-top:10px}
 <aside id="info" tabindex="-1" aria-label="Study details"></aside>
 </div>
 <details><summary>How to read the dates and sources</summary>
-<p>BC years count down as time moves forward. Bars show approximate reigns or broad ministry periods, clipped to this window. Both rulers can appear in a transition year. Some chronologies count shared rule differently, especially for Ahaz and Hezekiah. This view uses 715 BC for their transition and about 722 BC for Samaria’s fall.</p>
-<p>Isaiah 1:1 and Micah 1:1 place both prophets in the reigns of Ahaz and Hezekiah. Their bands show historical context. We cannot establish that either spoke every year or that the two met.</p>
-<p>Compare <a href="https://www.ibiblio.org/freebiblecommentary/pdf/EN/BibleStudyCharts.pdf#page=18">Bible Study Charts, kings of Judah and Israel</a>, <a href="https://www.biblecharts.org/wp-content/uploads/2024/04/Chart-Some-Major-Prophets-in-the-Old-Testament.pdf">prophetic ministry estimates</a> and <a href="https://www.britishmuseum.org/sites/default/files/2019-09/Arab_World_Resource_Web.pdf#page=27">the British Museum’s account of Lachish</a>.</p>
+<p>BC years count down as time moves forward. Bars show approximate reigns or broad ministry periods, clipped to this window. Two rulers can share a transition year. A short mark at a chart edge means the reign touches that period. Jotham governed alongside Uzziah from about 750 BC before ruling alone around 742 BC. In Israel, several kings changed in quick succession. A mark for Shallum represents just one month. The order comes from 2 Kings 15. Absolute dates follow the first column of the comparison chart for these earlier kings. Some chronologies count shared rule differently, especially for Ahaz and Hezekiah. This view uses 715 BC for their transition and about 722 BC for Samaria’s fall.</p>
+<p>Amos and Hosea have estimated ministry dates. Isaiah’s call is placed here around 742 BC, the year of Uzziah’s death in this chronology (Isaiah 6:1). Isaiah 1:1 and Micah 1:1 place both prophets in the reigns of Ahaz and Hezekiah. Their bands show historical context. We cannot establish that either spoke every year or that the two met.</p>
+<p>Compare <a href="https://www.ibiblio.org/freebiblecommentary/pdf/EN/BibleStudyCharts.pdf#page=18">Bible Study Charts, kings of Judah and Israel</a>, <a href="https://www.biblecharts.org/wp-content/uploads/2024/04/Chart-Some-Major-Prophets-in-the-Old-Testament.pdf">Isaiah and Micah estimates</a>, <a href="https://www.humblechurchofchrist.com/Humble%20CD%20Recordings/2020%20Bible%20Survey/BibleSurvey%20019010%2011pt.pdf#page=57">Amos and Hosea estimates</a>, <a href="https://www.metmuseum.org/ja/toah/hd/meru/hd_meru.htm">The Met’s Assyrian rulers</a> and <a href="https://www.britishmuseum.org/sites/default/files/2019-09/Arab_World_Resource_Web.pdf#page=27">the British Museum’s account of Lachish</a>.</p>
 </details></main>
 <script>
 const el=id=>document.getElementById(id);
 const data=[
  ['Judah','#85b6ff',[
+ ['Uzziah',783,742,'Kings calls him Azariah. While illness kept him apart, his son Jotham managed the palace and governed the people. Look for the two names that refer to the same king.','2 Kings 15:1-7','2 Chronicles 26:16-23'],
+ ['Jotham',750,735,'Jotham took on royal duties while his father was still alive. Their overlapping bars show why counting years on the throne can be complicated.','2 Kings 15:5','2 Chronicles 27:1-6'],
  ['Ahaz',735,715,'Facing an attack from Israel and Aram, Ahaz sent treasure to Assyria for help. Compare his choice with Isaiah’s invitation to trust God.','2 Kings 16:5-9','Isaiah 7:1-9'],
  ['Hezekiah',715,687,'When the Assyrian king’s letter reached Hezekiah, he spread it before the Lord. What does his prayer reveal about his fears?','2 Kings 19:14-19']]],
  ['Israel · northern kingdom','#ffad77',[
+ ['Jeroboam II',786,746,'Israel regained territory under Jeroboam. At Bethel, Amos challenged a society where the poor could be denied justice. What might prosperity have hidden from the king?','2 Kings 14:23-27','Amos 5:10-15','Amos 7:10-17'],
+ ['Zechariah',746,745,'This king of Israel was the son of Jeroboam II. His six months on the throne ended when Shallum killed him, bringing the dynasty of Jehu to a close.','2 Kings 15:8-12'],
+ ['Shallum',745,745,'After killing Zechariah, Shallum ruled for only one month before Menahem killed him. Notice how much can happen within a single mark on the timeline.','2 Kings 15:13-15'],
+ ['Menahem',745,738,'Menahem paid the king of Assyria to help secure his throne. Who had to pay for the king’s security?','2 Kings 15:17-22'],
+ ['Pekahiah',738,737,'Menahem’s son inherited the throne. His own officer Pekah led a conspiracy against him inside the royal palace.','2 Kings 15:23-26'],
+ ['Pekah',737,732,'Pekah joined Rezin of Damascus against Judah. Read the account from Jerusalem’s perspective and notice how Isaiah describes the people’s fear.','2 Kings 15:27-31','Isaiah 7:1-9'],
  ['Hoshea',732,722,'Israel’s last king sought help from Egypt and withheld tribute from Assyria. The siege of Samaria followed.','2 Kings 17:1-6']]],
  ['Prophets','#68dbc1',[
- ['Isaiah',732,700,'Isaiah spoke to both Ahaz and Hezekiah in times of danger. Compare what each king did when he received a warning.','Isaiah 7:1-9','Isaiah 37:1-7'],
- ['Micah',732,700,'Micah challenged leaders who used power for personal gain. Generations later, elders remembered how Hezekiah responded to his warning.','Micah 3:9-12','Jeremiah 26:17-19']]],
+ ['Amos',760,750,'A shepherd from Tekoa spoke at Bethel in the northern kingdom. Why would God reject the songs of people who gathered to worship?','Amos 1:1','Amos 5:21-24','Amos 7:10-15'],
+ ['Hosea',755,725,'Hosea describes God teaching Israel to walk and bending down to feed a child. Read those images beside the warning about Assyria. What does God grieve?','Hosea 1:1','Hosea 11:1-9'],
+ ['Isaiah',742,700,'Isaiah spoke to both Ahaz and Hezekiah in times of danger. Compare what each king did when he received a warning.','Isaiah 7:1-9','Isaiah 37:1-7'],
+ ['Micah',735,700,'Micah challenged leaders who used power for personal gain. Generations later, elders remembered how Hezekiah responded to his warning.','Micah 3:9-12','Jeremiah 26:17-19']]],
  ['Assyria','#c2a4ff',[
+ ['Ashur-dan III',772,755,'This Assyrian reign overlaps the prosperity described under Jeroboam II. Read the Israelite account for context. It does not name this Assyrian ruler.','2 Kings 14:23-27'],
+ ['Ashur-nirari V',754,745,'During this Assyrian reign, the dynasty of Jehu came to an end in Israel. Kings describes the succession in Samaria without naming this Assyrian ruler.','2 Kings 15:8-12'],
  ['Tiglath-Pileser III',745,727,'Ahaz appealed to this Assyrian king, who captured Damascus. What did that alliance cost Judah?','2 Kings 16:7-9'],
  ['Shalmaneser V',727,722,'He marched against Hoshea. Kings describes a three-year siege of Samaria as Assyrian power closed in.','2 Kings 17:3-6'],
  ['Sargon II',722,705,'Isaiah names Sargon when describing the capture of Ashdod. The prophet warned against relying on Egypt and Cush.','Isaiah 20'],
  ['Sennacherib',705,681,'From Lachish, Sennacherib sent officials to Jerusalem. Listen for the ways his spokesman tried to undermine the people’s trust.','Isaiah 36:1-20']]]];
 const events=[
+ [760,'Amos','Amos speaks to Israel','Around this time, Amos spoke during the reigns of Uzziah and Jeroboam II. As Israel gained territory, who was losing out at the city gate?','Amos 1:1','Amos 5:10-15','2 Kings 14:25-27'],
+ [745,'Samaria','Three kings in one year','In this reconstruction, Zechariah, Shallum and Menahem held the throne in succession. Their bars meet in one year, though they did not rule together.','2 Kings 15:8-17'],
+ [735,'Jerusalem','Jerusalem under threat','Around this time, Israel and Aram threatened Jerusalem. Isaiah met Ahaz by the water supply. What did the prophet ask the frightened king to do?','Isaiah 7:1-9','2 Kings 16:5-9'],
  [732,'Damascus','Damascus falls','Ahaz turned to Assyria for help. The Assyrian king captured Damascus, and Hoshea replaced Pekah in Israel.','2 Kings 16:5-9','2 Kings 15:29-30'],
  [722,'Samaria','Samaria falls','After a long siege, Assyria captured Israel’s capital and deported Israelites. Judah continued under its own kings.','2 Kings 17:1-6'],
  [701,'Judah','Assyria invades Judah','Sennacherib took fortified towns in Judah. From Lachish he sent a delegation to Jerusalem. Hezekiah turned to Isaiah. Micah also ministered in this era, but this account does not name him.','2 Kings 18:13-19:7','Isaiah 36-37']];
 const people=data.flatMap(([group,color,list])=>list.map(([name,start,end,story,...refs])=>({group,color,name,start,end,story,refs})));
 let year=701,selected=null,snapshot=false;
+let startYear=732,endYear=700,span=32;
 const includesYear=p=>year<=p.start&&year>=p.end;
 const scripture=ref=>'<a href="https://www.biblegateway.com/passage/?search='+encodeURIComponent(ref)+'&amp;version=NRSVUE">'+ref+'</a>';
 const button=(label,action)=>{const b=document.createElement('button');b.textContent=label;b.onclick=action;return b};
-events.forEach(([y,title])=>el('events').append(button(y+' BC · '+title,()=>setYear(y))));
-for(let i=0;i<=4;i++)el('ticks').innerHTML+='<span style="left:'+25*i+'%">'+(732-i*8)+'</span>';
 function choose(p){
  year=Math.max(p.end,Math.min(year,p.start));selected=p;render();
  if(snapshot||matchMedia('(max-width:840px)').matches)el('info').focus();
 }
-let group;
+function period(early,focusYear){
+ startYear=early?760:732;
+ endYear=early?732:700;
+ span=startYear-endYear;
+ el('slider').max=span;
+ el('early').setAttribute('aria-pressed',early);
+ el('late').setAttribute('aria-pressed',!early);
+ el('events').replaceChildren();
+ events.filter(([y])=>y<=startYear&&y>=endYear).forEach(([y,title])=>{
+  const b=button(y+' BC · '+title,()=>setYear(y));
+  b.dataset.year=y;el('events').append(b);
+ });
+ el('ticks').replaceChildren();
+ for(let i=0;i<=4;i++)el('ticks').innerHTML+='<span style="left:'+25*i+'%">'+(startYear-i*span/4)+'</span>';
+ el('rows').replaceChildren();
+ let group;
 people.forEach(p=>{
+ p.row=null;
+ if(p.start<endYear||p.end>startYear)return;
  if(group!==p.group){
   group=p.group;const h=document.createElement('div');h.className='group';h.textContent=group;
   h.style.setProperty('--tone',p.color);el('rows').append(h);
  }
  const b=button('',()=>choose(p));p.row=b;b.className='row';b.style.setProperty('--tone',p.color);
- const left=Math.max(0,732-p.start),right=Math.min(32,732-p.end);
- p.dates=p.group==='Prophets'?'Ministry in this era':'c. '+p.start+'–'+p.end+' BC';
- b.innerHTML='<span class="name">'+p.name+'</span><span class="track"><span class="bar" style="margin-left:'+left*100/32+'%;width:'+(right-left)*100/32+'%"></span></span>';
+ const left=Math.max(0,startYear-p.start),right=Math.min(span,startYear-p.end);
+ p.dates=['Isaiah','Micah'].includes(p.name)?'Ministry in this era':'c. '+p.start+'–'+p.end+' BC';
+ b.innerHTML='<span class="name">'+p.name+'</span><span class="track"><span class="bar" style="margin-left:'+left*100/span+'%;width:'+(right-left)*100/span+'%"></span></span>';
  b.title=p.dates;el('rows').append(b);
 });
-function setYear(y){year=Math.min(732,Math.max(700,y));selected=null;render()}
+ setYear(focusYear);
+}
+function setYear(y){year=Math.min(startYear,Math.max(endYear,y));selected=null;render()}
 function render(){
- el('year').value=year+' BC';el('slider').value=732-year;
+ el('year').value=year+' BC';el('slider').value=startYear-year;
  el('slider').setAttribute('aria-valuetext',year+' BC');
- el('earlier').disabled=year===732;el('later').disabled=year===700;
- el('line').style.left=(732-year)*100/32+'%';
+ el('earlier').disabled=year===760;el('later').disabled=year===700;
+ el('line').style.left=(startYear-year)*100/span+'%';
  el('chart').hidden=snapshot;el('layout').classList.toggle('single',snapshot);
  el('snapshot').setAttribute('aria-pressed',snapshot);el('timeline').setAttribute('aria-pressed',!snapshot);
- Array.from(el('events').children).forEach((b,i)=>b.setAttribute('aria-pressed',year===events[i][0]));
+ Array.from(el('events').children).forEach((b,i)=>b.setAttribute('aria-pressed',year===Number(b.dataset.year)));
  for(const p of people){
+  if(!p.row)continue;
   p.row.classList.toggle('active',includesYear(p));p.row.classList.toggle('chosen',selected===p);
   p.row.setAttribute('aria-label',p.name+', '+p.dates+(includesYear(p)?', overlaps selected year':''));
  }
  const info=el('info'),event=events.find(e=>e[0]===year);
- const [,,title,story,...refs]=event||[year,'','Between events',year<722?'Samaria has fallen. Judah still has a king. How might the northern kingdom’s fate shape the way Judah hears its prophets?':'Israel and Judah have separate kings. Assyria is expanding. Compare what each kingdom does under pressure.','2 Kings 17-18'];
+ const [,,title,story,...refs]=event||[year,'','Between events',year>746?'Uzziah rules Judah and Jeroboam II rules Israel. Read the account of Israel’s recovery alongside the warnings of Amos.':year>735?'Compare the succession of kings in Samaria with Jotham’s years of leadership in Judah.':year<722?'Samaria has fallen. Judah still has a king. How might the northern kingdom’s fate shape the way Judah hears its prophets?':'Israel and Judah have separate kings. Assyria is expanding. Compare what each kingdom does under pressure.',year>746?'2 Kings 14:23-29':year>735?'2 Kings 15':'2 Kings 17-18'];
  const p=selected;
- info.innerHTML='<small>'+(p?p.group+' · '+p.dates:year+' BC · '+(event?'Key event':'Historical context'))+'</small><h2>'+(p?p.name:title)+'</h2><p>'+(p?p.story:story)+'</p>'+(p?p.refs:refs).map(scripture).join(' ')+
+ info.innerHTML='<small>'+(p?p.group+' · '+p.dates:(year===760||year===735?'c. ':'')+year+' BC · '+(event?'Key event':'Historical context'))+'</small><h2>'+(p?p.name:title)+'</h2><p>'+(p?p.story:story)+'</p>'+(p?p.refs:refs).map(scripture).join(' ')+
  (p?'<p><a href="biblical-people-genealogy.html?q='+encodeURIComponent(p.name)+'">Find in Biblical People →</a></p>':'')+
  '<p><small>'+(p?'Also in ':'In the picture · ')+year+' BC</small></p><div id="people"></div>';
  if(p)info.prepend(button('← Back to '+year+' BC',()=>{setYear(year);info.focus()}),document.createElement('br'));
@@ -153,8 +191,10 @@ function render(){
  }
  if(year<722)info.insertAdjacentHTML('beforeend','<p>Israel’s northern kingdom ended around 722 BC.</p>');
 }
-el('slider').oninput=e=>setYear(732-e.target.value);
-el('earlier').onclick=()=>setYear(year+1);el('later').onclick=()=>setYear(year-1);
+el('slider').oninput=e=>setYear(startYear-e.target.value);
+el('earlier').onclick=()=>year===732?period(true,733):setYear(year+1);el('later').onclick=()=>year===732?period(false,731):setYear(year-1);
 el('snapshot').onclick=()=>{snapshot=true;render()};el('timeline').onclick=()=>{snapshot=false;render()};
-render();
+el('early').onclick=()=>period(true,755);
+el('late').onclick=()=>period(false,701);
+period(false,701);
 </script></html>

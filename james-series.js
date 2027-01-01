@@ -95,6 +95,11 @@
  lesson?detail(lesson):landing();
  progress.watch();
  if(location.pathname==='/james-series.html'){
+  if(lesson){
+   const timeline=document.createElement('script');
+   timeline.src='study-timeline.js?v=13';
+   document.head.appendChild(timeline);
+  }
   const script=document.createElement('script');script.src='study-people-pilot.js?v=22';document.head.appendChild(script);
   const geographyScript=document.createElement('script');geographyScript.src='biblical-study-map-links.js?v=1.0.1';geographyScript.async=false;document.head.appendChild(geographyScript);
  }

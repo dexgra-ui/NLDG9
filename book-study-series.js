@@ -90,9 +90,9 @@
   };
  }
  lesson?render(lesson):landing();
- if(lesson&&!isSpanish&&['acts','romans','first-corinthians','second-corinthians','galatians','philippians','first-thessalonians','ephesians','philemon','matthew','mark','luke','john','genesis','exodus','leviticus','numbers','deuteronomy','joshua','judges','ruth','first-samuel','second-samuel','first-chronicles','psalms','first-kings','second-kings','second-chronicles','isaiah','amos','hosea','micah','jeremiah','ezekiel','zephaniah','nahum','habakkuk','lamentations','daniel','ezra','nehemiah','esther','haggai','zechariah','malachi'].some(book=>s.slug===book+'-study')){
+ if(lesson&&!isSpanish&&["acts", "romans", "first-corinthians", "second-corinthians", "galatians", "ephesians", "philippians", "colossians", "first-thessalonians", "second-thessalonians", "first-timothy", "second-timothy", "titus", "philemon", "hebrews", "james", "first-peter", "second-peter", "first-john", "second-john", "third-john", "jude", "revelation",'matthew','mark','luke','john','genesis','exodus','leviticus','numbers','deuteronomy','joshua','judges','ruth','first-samuel','second-samuel','first-chronicles','psalms','first-kings','second-kings','second-chronicles','isaiah','amos','hosea','micah','jeremiah','ezekiel','zephaniah','nahum','habakkuk','lamentations','daniel','ezra','nehemiah','esther','haggai','zechariah','malachi'].some(book=>s.slug===book+'-study')){
   const timeline=document.createElement('script');
-  timeline.src='study-timeline.js?v=12';
+  timeline.src='study-timeline.js?v=13';
   document.head.appendChild(timeline);
  }
  progress.watch();

@@ -1,6 +1,6 @@
 // Shared by the timeline and English lessons. Years are viewing points, not dates of composition.
 (()=>{
- const books={'second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah',jeremiah:'Jeremiah',ezekiel:'Ezekiel',zephaniah:'Zephaniah',nahum:'Nahum',habakkuk:'Habakkuk',lamentations:'Lamentations'};
+ const books={'second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah',jeremiah:'Jeremiah',ezekiel:'Ezekiel',zephaniah:'Zephaniah',nahum:'Nahum',habakkuk:'Habakkuk',lamentations:'Lamentations',daniel:'Daniel',ezra:'Ezra',nehemiah:'Nehemiah',esther:'Esther',haggai:'Haggai',zechariah:'Zechariah',malachi:'Malachi'};
  const links=[];
  function add(book,number,passage,year,label,kind,names){
   links.push({book,number,passage,year,label,kind,names:names.split('|'),key:book+'-'+number,
@@ -50,6 +50,40 @@
  add('jeremiah',7,'39',586,'Jeremiah and the fall of Jerusalem',direct,'Jeremiah|Zedekiah');
  add('lamentations',1,'1',586,'Hear Jerusalem’s grief',background,'');
  add('lamentations',3,'3:1–39',586,'What does hope sound like in grief?',background,'');
+ const narrative='Narrative setting';
+ add('daniel',1,'1',605,'Learning to live at a foreign court',narrative,'Daniel|Nebuchadnezzar II');
+ add('ezekiel',6,'37:1–14',586,'What hope remains after the city falls?',background,'Ezekiel');
+ add('ezekiel',8,'40–48',573,'A vision of restoration in exile',direct,'Ezekiel');
+ add('second-kings',8,'25:27–30',561,'Jehoiachin leaves prison',direct,'Jehoiachin|Amel-Marduk');
+ add('jeremiah',8,'52:31–34',561,'A place at the king’s table',direct,'Jehoiachin|Amel-Marduk');
+ add('daniel',5,'5',539,'The writing on the wall',narrative,'Daniel|Belshazzar');
+ add('daniel',6,'6',539,'Faithfulness under a new government',narrative,'Daniel');
+ add('isaiah',4,'44:24–45:7',539,'Why does Isaiah name Cyrus?',background,'Cyrus II');
+ add('ezra',1,'1–2',538,'Permission to return and rebuild',direct,'Cyrus II|Zerubbabel|Jeshua');
+ add('second-chronicles',8,'36:22–23',538,'Where Chronicles ends and Ezra begins',direct,'Cyrus II');
+ add('ezra',2,'3',538,'The altar and the foundation after the return',background,'Zerubbabel|Jeshua');
+ add('ezra',4,'5:1–5',520,'The work begins again',direct,'Haggai|Zechariah|Zerubbabel|Jeshua|Darius I');
+ add('haggai',1,'1',520,'Whose house comes first?',direct,'Haggai|Zerubbabel|Jeshua');
+ add('haggai',2,'2:1–9',520,'Those who remember the first temple',direct,'Haggai|Zerubbabel|Jeshua');
+ add('zechariah',1,'1:1–6',520,'A call to return to God',direct,'Zechariah');
+ add('zechariah',3,'3',519,'A vision of the high priest',narrative,'Zechariah|Jeshua');
+ add('zechariah',4,'4',519,'What will sustain Zerubbabel?',narrative,'Zechariah|Zerubbabel');
+ add('zechariah',5,'7–8',518,'Should the community keep fasting?',direct,'Zechariah');
+ add('ezra',4,'6:13–22',515,'The rebuilt temple is dedicated',direct,'Darius I');
+ add('esther',1,'1',483,'A royal banquet in Susa',narrative,'Xerxes I');
+ add('esther',2,'2',479,'Esther becomes queen',narrative,'Esther|Mordecai|Xerxes I');
+ add('esther',3,'3',474,'Haman’s decree',narrative,'Haman|Mordecai');
+ add('esther',4,'4',474,'Esther chooses to speak',narrative,'Esther|Mordecai');
+ add('esther',9,'9:20–32',473,'Remembering deliverance through Purim',narrative,'Esther|Mordecai');
+ add('ezra',5,'7–8',458,'Ezra’s journey to Jerusalem',direct,'Ezra|Artaxerxes I');
+ add('malachi',2,'1:6–2:9',450,'Worship in the rebuilt temple',background,'');
+ add('malachi',4,'2:17–3:12',450,'Justice and faithfulness after the return',background,'');
+ add('nehemiah',1,'1',445,'News from Jerusalem reaches Susa',background,'Nehemiah');
+ add('nehemiah',2,'2',445,'Nehemiah asks to rebuild the city',direct,'Nehemiah|Artaxerxes I');
+ add('nehemiah',5,'5',445,'Debt and hunger among the builders',background,'Nehemiah');
+ add('nehemiah',6,'6:15–19',445,'The wall is finished',direct,'Nehemiah');
+ add('nehemiah',7,'8',445,'Ezra reads and the people respond',background,'Ezra|Nehemiah');
+ add('nehemiah',8,'13:4–14',432,'Nehemiah returns to the royal court',direct,'Nehemiah|Artaxerxes I');
  const params=new URLSearchParams(location.search);
  const origin=links.find(x=>x.key===params.get('from'));
  const makeLink=(href,text)=>{
@@ -78,7 +112,7 @@
   const box=document.createElement('details');box.id='time-context';box.className='lesson-panel';
   const summary=document.createElement('summary');summary.textContent='Explore the historical context · Scripture in Time';
   box.append(summary);
-  const note=document.createElement('p');note.textContent='Choose a point on the timeline. Ministry and background links show the wider setting. Dates are approximate.';
+  const note=document.createElement('p');note.textContent='Choose a point on the timeline. Ministry and background links show the wider setting. Narrative dates place a story in its biblical setting. Dates are approximate.';
   box.append(note);
   for(const x of rows){
    const a=makeLink(timelineURL(x.year,x),x.year+' BC · '+x.label+' →');
@@ -88,7 +122,7 @@
   }
   context.after(box);
   const year=Number(params.get('timeline'));
-  if(Number.isInteger(year)&&year>=586&&year<=760){
+  if(Number.isInteger(year)&&year>=432&&year<=760){
    const a=makeLink(timelineURL(year,origin,params.get('person'),params.get('view')==='snapshot'),'← Back to Scripture in Time · '+year+' BC');
    a.className='time-return';document.getElementById('book-hero').prepend(a);
   }

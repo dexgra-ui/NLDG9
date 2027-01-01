@@ -1,16 +1,16 @@
 // Shared by the timeline and English lessons. Years are viewing points, not dates of composition.
 (()=>{
- const books={"acts": "Acts", "romans": "Romans", "first-corinthians": "1 Corinthians", "second-corinthians": "2 Corinthians", "galatians": "Galatians", "philippians": "Philippians", "first-thessalonians": "1 Thessalonians", "ephesians": "Ephesians", "philemon": "Philemon",matthew:'Matthew',mark:'Mark',luke:'Luke',john:'John',genesis:'Genesis',exodus:'Exodus',leviticus:'Leviticus',numbers:'Numbers',deuteronomy:'Deuteronomy',joshua:'Joshua',judges:'Judges',ruth:'Ruth','first-samuel':'1 Samuel','second-samuel':'2 Samuel','first-chronicles':'1 Chronicles',psalms:'Psalms','first-kings':'1 Kings','second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah',jeremiah:'Jeremiah',ezekiel:'Ezekiel',zephaniah:'Zephaniah',nahum:'Nahum',habakkuk:'Habakkuk',lamentations:'Lamentations',daniel:'Daniel',ezra:'Ezra',nehemiah:'Nehemiah',esther:'Esther',haggai:'Haggai',zechariah:'Zechariah',malachi:'Malachi'};
+ const books={"acts": "Acts", "romans": "Romans", "first-corinthians": "1 Corinthians", "second-corinthians": "2 Corinthians", "galatians": "Galatians", "ephesians": "Ephesians", "philippians": "Philippians", "colossians": "Colossians", "first-thessalonians": "1 Thessalonians", "second-thessalonians": "2 Thessalonians", "first-timothy": "1 Timothy", "second-timothy": "2 Timothy", "titus": "Titus", "philemon": "Philemon", "hebrews": "Hebrews", "james": "James", "first-peter": "1 Peter", "second-peter": "2 Peter", "first-john": "1 John", "second-john": "2 John", "third-john": "3 John", "jude": "Jude", "revelation": "Revelation",matthew:'Matthew',mark:'Mark',luke:'Luke',john:'John',genesis:'Genesis',exodus:'Exodus',leviticus:'Leviticus',numbers:'Numbers',deuteronomy:'Deuteronomy',joshua:'Joshua',judges:'Judges',ruth:'Ruth','first-samuel':'1 Samuel','second-samuel':'2 Samuel','first-chronicles':'1 Chronicles',psalms:'Psalms','first-kings':'1 Kings','second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah',jeremiah:'Jeremiah',ezekiel:'Ezekiel',zephaniah:'Zephaniah',nahum:'Nahum',habakkuk:'Habakkuk',lamentations:'Lamentations',daniel:'Daniel',ezra:'Ezra',nehemiah:'Nehemiah',esther:'Esther',haggai:'Haggai',zechariah:'Zechariah',malachi:'Malachi'};
  const links=[];
  function add(book,number,passage,year,label,kind,names){
   links.push({book,number,passage,year,label,kind,names:names.split('|'),key:book+'-'+number,
-   title:books[book]+' · Lesson '+number,href:`${book}-study.html?lesson=${number}`});
+   title:books[book]+(book==='james'?' · Week ':' · Lesson ')+number,href:book==='james'?'james-series.html?week='+number:`${book}-study.html?lesson=${number}`});
  }
  const direct='Direct account',era='Contemporary ministry',background='Historical background';
  // The early story markers locate readings within a reign. Only the reign is shown for undated episodes.
  const readingPeriod=y=>y===1050?'Saul’s accession':y>1010?'Saul’s reign':y>970?'David’s reign':y>930?'Solomon’s reign':'';
  const mosesBooks=['exodus','leviticus','numbers','deuteronomy'];
- const readingDate=y=>actsFor(y)?"Acts":gospelFor(y)?'Life of Jesus':episodeFor(y)?.[1]==='genesis'?'Genesis':mosesBooks.includes(episodeFor(y)?.[1])?'Moses · Egypt to Moab':episodeFor(y)?'Before Saul':readingPeriod(y)||y+' BC';
+ const readingDate=y=>letterById.get(y)?.bookName||(actsFor(y)?"Acts":gospelFor(y)?'Life of Jesus':episodeFor(y)?.[1]==='genesis'?'Genesis':mosesBooks.includes(episodeFor(y)?.[1])?'Moses · Egypt to Moab':episodeFor(y)?'Before Saul':readingPeriod(y)||y+' BC');
  add('first-samuel',3,'8–10',1050,'Israel asks for a king',direct,'Samuel|Saul');
  add('first-samuel',4,'11–15',1040,'Who holds the king accountable?',direct,'Samuel|Saul|Jonathan');
  add('first-samuel',5,'16–17',1025,'David is anointed while Saul still rules',direct,'Samuel|Saul|David');
@@ -307,7 +307,155 @@
   return {id,label,place,passage,title,prompt,letter:books[book],ref,question};
  });
  const actsFor=id=>actsScenes.find(s=>s.id===id);
- const isStory=id=>episodeFor(id)||gospelFor(id)||actsFor(id);
+ // Passage order, with one stop per English lesson. Names and groups are selected for comparison.
+ const letters=[
+  ["romans", 1, "1:1–32", "Good news", "Paul,Jesus"],
+  ["romans", 2, "2:1–3:20", "No boasting", "Jews,Gentiles"],
+  ["romans", 3, "3:21–5:21", "Faith", "Abraham,David,Jesus"],
+  ["romans", 4, "6:1–7:25", "New life", "Jesus"],
+  ["romans", 5, "8:1–39", "The Spirit", "Jesus,Believers"],
+  ["romans", 6, "9:1–11:36", "Mercy", "Israel,Gentiles"],
+  ["romans", 7, "12:1–13:14", "Living sacrifice", "Believers"],
+  ["romans", 8, "14:1–16:27", "Welcome", "Paul,Phoebe,Priscilla,Aquila"],
+  ["first-corinthians", 1, "1:1–4:21", "Divisions", "Paul,Apollos"],
+  ["first-corinthians", 2, "5:1–6:20", "Belonging", "Believers"],
+  ["first-corinthians", 3, "7:1–40", "Marriage", "Paul,Spouses"],
+  ["first-corinthians", 4, "8:1–11:1", "Freedom", "Paul,Believers"],
+  ["first-corinthians", 5, "11:2–34", "The meal", "Jesus,Believers"],
+  ["first-corinthians", 6, "12:1–31", "One body", "Believers"],
+  ["first-corinthians", 7, "13:1–14:40", "Love", "Believers"],
+  ["first-corinthians", 8, "15:1–16:24", "Resurrection", "Jesus,Paul,Peter"],
+  ["second-corinthians", 1, "1:1–2:17", "Comfort", "Paul,Timothy"],
+  ["second-corinthians", 2, "3:1–4:18", "Clay jars", "Paul,Moses"],
+  ["second-corinthians", 3, "5:1–21", "Reconciliation", "Jesus,Paul"],
+  ["second-corinthians", 4, "6:1–7:16", "Restored trust", "Paul,Titus"],
+  ["second-corinthians", 5, "8:1–9:15", "Generosity", "Titus,Macedonians"],
+  ["second-corinthians", 6, "10:1–13:14", "Weakness", "Paul,Jesus"],
+  ["galatians", 1, "1:1–10", "One gospel", "Paul,Jesus"],
+  ["galatians", 2, "1:11–2:10", "Paul’s call", "Paul,Barnabas,Titus,Peter"],
+  ["galatians", 3, "2:11–21", "The table", "Paul,Peter,Barnabas"],
+  ["galatians", 4, "3:1–29", "The promise", "Abraham,Jesus"],
+  ["galatians", 5, "4:1–31", "Inheritance", "Paul,Abraham,Sarah,Hagar"],
+  ["galatians", 6, "5:1–15", "Freedom", "Paul,Believers"],
+  ["galatians", 7, "5:16–26", "Spirit and flesh", "Believers"],
+  ["galatians", 8, "6:1–18", "Bear burdens", "Paul,Believers"],
+  ["ephesians", 1, "1:1–14", "Blessing", "Paul,Jesus"],
+  ["ephesians", 2, "1:15–23", "Open eyes", "Jesus,Believers"],
+  ["ephesians", 3, "2:1–10", "Grace", "Jesus,Believers"],
+  ["ephesians", 4, "2:11–22", "Peace", "Jews,Gentiles,Jesus"],
+  ["ephesians", 5, "3:1–21", "The mystery", "Paul,Gentiles"],
+  ["ephesians", 6, "4:1–16", "One body", "Believers"],
+  ["ephesians", 7, "4:17–5:20", "New habits", "Believers"],
+  ["ephesians", 8, "5:21–6:9", "Households", "Spouses,Children,Parents"],
+  ["ephesians", 9, "6:10–24", "Stand firm", "Paul,Tychicus"],
+  ["philippians", 1, "1:1–11", "Partnership", "Paul,Timothy"],
+  ["philippians", 2, "1:12–30", "In chains", "Paul,Jesus"],
+  ["philippians", 3, "2:1–18", "Humility", "Jesus,Believers"],
+  ["philippians", 4, "2:19–3:11", "Coworkers", "Paul,Timothy,Epaphroditus"],
+  ["philippians", 5, "3:12–4:9", "Press onward", "Paul,Euodia,Syntyche"],
+  ["philippians", 6, "4:10–23", "Contentment", "Paul,Epaphroditus"],
+  ["colossians", 1, "1:1–14", "Fruit", "Paul,Timothy,Epaphras"],
+  ["colossians", 2, "1:15–23", "Christ first", "Jesus"],
+  ["colossians", 3, "1:24–2:5", "Hope", "Paul,Jesus"],
+  ["colossians", 4, "2:6–23", "Roots", "Believers,Jesus"],
+  ["colossians", 5, "3:1–17", "New clothes", "Believers"],
+  ["colossians", 6, "3:18–4:18", "Shared work", "Paul,Tychicus,Onesimus"],
+  ["first-thessalonians", 1, "1:1–10", "A witness", "Paul,Silas,Timothy"],
+  ["first-thessalonians", 2, "2:1–16", "Gentle care", "Paul,Believers"],
+  ["first-thessalonians", 3, "2:17–3:13", "A visit", "Paul,Timothy"],
+  ["first-thessalonians", 4, "4:1–12", "Daily life", "Believers"],
+  ["first-thessalonians", 5, "4:13–18", "Grief and hope", "Jesus,Believers"],
+  ["first-thessalonians", 6, "5:1–28", "Stay awake", "Believers"],
+  ["second-thessalonians", 1, "1:1–12", "Endurance", "Paul,Silas,Timothy"],
+  ["second-thessalonians", 2, "2:1–12", "Alarm", "Believers,Jesus"],
+  ["second-thessalonians", 3, "2:13–17", "Stand firm", "Believers"],
+  ["second-thessalonians", 4, "3:1–12", "Work", "Believers"],
+  ["second-thessalonians", 5, "3:13–18", "Correction", "Paul,Believers"],
+  ["first-timothy", 1, "1:1–20", "Mercy", "Paul,Timothy"],
+  ["first-timothy", 2, "2:1–15", "Prayer", "Jesus,Believers"],
+  ["first-timothy", 3, "3:1–16", "Character", "Overseers,Deacons"],
+  ["first-timothy", 4, "4:1–16", "Training", "Timothy,Believers"],
+  ["first-timothy", 5, "5:1–16", "Care", "Widows,Families"],
+  ["first-timothy", 6, "5:17–6:2", "Fairness", "Elders,Enslaved people"],
+  ["first-timothy", 7, "6:3–21", "Generosity", "Timothy,The wealthy"],
+  ["second-timothy", 1, "1:1–18", "A gift", "Paul,Timothy,Lois,Eunice"],
+  ["second-timothy", 2, "2:1–13", "Entrust", "Timothy,Jesus"],
+  ["second-timothy", 3, "2:14–26", "Gentleness", "Timothy,Teachers"],
+  ["second-timothy", 4, "3:1–17", "Scripture", "Paul,Timothy"],
+  ["second-timothy", 5, "4:1–8", "The race", "Paul,Timothy"],
+  ["second-timothy", 6, "4:9–22", "Last requests", "Paul,Timothy,Luke,Mark"],
+  ["titus", 1, "1:1–9", "Leadership", "Paul,Titus,Elders"],
+  ["titus", 2, "1:10–16", "Deception", "Teachers"],
+  ["titus", 3, "2:1–10", "Example", "Titus,Households"],
+  ["titus", 4, "2:11–3:8", "Grace", "Believers,Jesus"],
+  ["titus", 5, "3:9–15", "Urgent needs", "Titus,Apollos,Zenas"],
+  ["philemon", 1, "1–7", "Refreshment", "Paul,Philemon,Apphia"],
+  ["philemon", 2, "8–16", "A brother", "Paul,Philemon,Onesimus"],
+  ["philemon", 3, "17–25", "A debt", "Paul,Philemon,Onesimus"],
+  ["hebrews", 1, "1:1–2:18", "The Son", "Jesus,Angels"],
+  ["hebrews", 2, "3:1–4:16", "Rest", "Jesus,Moses"],
+  ["hebrews", 3, "5:1–6:20", "Maturity", "Abraham,Jesus"],
+  ["hebrews", 4, "7:1–8:13", "Priesthood", "Jesus,Melchizedek"],
+  ["hebrews", 5, "9:1–10:18", "Sacrifice", "Jesus,Priests"],
+  ["hebrews", 6, "10:19–39", "Draw near", "Jesus,Believers"],
+  ["hebrews", 7, "11:1–40", "Witnesses", "Abraham,Sarah,Moses,Rahab"],
+  ["hebrews", 8, "12:1–13:25", "Endurance", "Jesus,Believers"],
+  ["james", 1, "1:1–4", "Trials", "James,Believers"],
+  ["james", 2, "1:5–11", "Wisdom", "The poor,The wealthy"],
+  ["james", 3, "1:12–18", "Temptation", "Believers"],
+  ["james", 4, "1:19–27", "Do the word", "Widows,Orphans"],
+  ["james", 5, "2:1–13", "Favoritism", "The poor,The wealthy"],
+  ["james", 6, "2:14–26", "Active faith", "Abraham,Rahab"],
+  ["james", 7, "3:1–12", "Speech", "Teachers"],
+  ["james", 8, "3:13–18", "Peacemaking", "Peacemakers"],
+  ["james", 9, "4:1–17", "Humility", "Merchants,Believers"],
+  ["james", 10, "5:1–20", "Prayer", "The wealthy,Workers,Elijah"],
+  ["first-peter", 1, "1:1–12", "Living hope", "Peter,Prophets"],
+  ["first-peter", 2, "1:13–2:3", "Holiness", "Believers,Jesus"],
+  ["first-peter", 3, "2:4–12", "Living stones", "Believers,Jesus"],
+  ["first-peter", 4, "2:13–25", "Injustice", "Enslaved people,Jesus"],
+  ["first-peter", 5, "3:1–12", "Relationships", "Spouses,Sarah"],
+  ["first-peter", 6, "3:13–4:6", "Suffering", "Jesus,Noah"],
+  ["first-peter", 7, "4:7–19", "Service", "Believers"],
+  ["first-peter", 8, "5:1–14", "Shepherds", "Elders,Silvanus,Mark"],
+  ["second-peter", 1, "1:1–11", "Growth", "Peter,Jesus"],
+  ["second-peter", 2, "1:12–21", "Eyewitnesses", "Peter,Jesus"],
+  ["second-peter", 3, "2:1–22", "False teachers", "Teachers,Noah,Lot"],
+  ["second-peter", 4, "3:1–13", "Patience", "Scoffers,Believers"],
+  ["second-peter", 5, "3:14–18", "Grace", "Paul,Believers"],
+  ["first-john", 1, "1:1–4", "Witness", "Witnesses,Jesus"],
+  ["first-john", 2, "1:5–2:2", "Light", "Jesus,Believers"],
+  ["first-john", 3, "2:3–17", "Obedience", "Believers"],
+  ["first-john", 4, "2:18–29", "Remain", "Believers"],
+  ["first-john", 5, "3:1–24", "God’s children", "Cain,Believers"],
+  ["first-john", 6, "4:1–21", "Test the spirits", "Jesus,Believers"],
+  ["first-john", 7, "5:1–21", "Faith", "Jesus,Believers"],
+  ["second-john", 1, "1–6", "Truth and love", "The elder,Chosen lady"],
+  ["second-john", 2, "7–9", "Teaching", "Deceivers,Jesus"],
+  ["second-john", 3, "10–13", "Boundaries", "Visitors,Children"],
+  ["third-john", 1, "1–8", "Hospitality", "The elder,Gaius"],
+  ["third-john", 2, "9–10", "Power", "Diotrephes,Visitors"],
+  ["third-john", 3, "11–15", "Example", "Demetrius,Gaius"],
+  ["jude", 1, "1–4", "Contend", "Jude,Believers"],
+  ["jude", 2, "5–16", "Influence", "Cain,Balaam,Korah"],
+  ["jude", 3, "17–19", "Remember", "Apostles,Believers"],
+  ["jude", 4, "20–25", "Mercy", "Believers,Jesus"],
+  ["revelation", 1, "1–2", "Lampstands", "John,Jesus,Churches"],
+  ["revelation", 2, "3–4", "The throne", "John,Churches,Elders"],
+  ["revelation", 3, "5–7", "The Lamb", "Lamb,Elders,Multitude"],
+  ["revelation", 4, "8–11", "Trumpets", "Angels,Two witnesses"],
+  ["revelation", 5, "12–14", "The dragon", "Woman,Dragon,Lamb"],
+  ["revelation", 6, "15–18", "Babylon", "Angels,Merchants"],
+  ["revelation", 7, "19–20", "The rider", "Rider,Dragon"],
+  ["revelation", 8, "21–22", "New creation", "John,Lamb,Peoples"]
+ ].map(([book,number,passage,label,names])=>{
+  const key=book+'-'+number,id='nt-'+key;
+  add(book,number,passage,id,label,book==='revelation'?'Vision':'Letter','');
+  const companions=links.filter(x=>x.key===key&&actsFor(x.year)).map(x=>actsFor(x.year));
+  return {key,id,book,number,passage,label,names:names.split(','),bookName:books[book],companions};
+ });
+ const letterById=new Map(letters.map(x=>[x.id,x]));
+ const isStory=id=>letterById.has(id)||episodeFor(id)||gospelFor(id)||actsFor(id);
  const params=new URLSearchParams(location.search);
  const origin=links.find(x=>x.key===params.get('from'));
  const makeLink=(href,text)=>{
@@ -327,9 +475,10 @@
   });
  }
  function showLesson(){
-  const s=window.NLDG_BOOK_STUDY;
-  const rows=links.filter(x=>x.book+'-study'===s.slug&&x.number===Number(params.get('lesson')));
-  const context=document.querySelector('#book-view .scripture-panel');
+  const james=!!window.NLDG_JAMES_SERIES;
+  const s=james?{slug:'james-study'}:window.NLDG_BOOK_STUDY;
+  const rows=links.filter(x=>x.book+'-study'===s.slug&&x.number===Number(params.get(james?'week':'lesson')));
+  const context=document.querySelector(james?'#james-view .lesson-panel':'#book-view .scripture-panel');
   if(!rows.length||!context||document.getElementById('time-context'))return;
   const css=document.createElement('style');
   css.textContent='#time-context summary{cursor:pointer;font-weight:700;padding:.55rem 0}#time-context a,.time-return{display:block;padding:.7rem 0;line-height:1.5;text-decoration:underline;text-underline-offset:3px}#time-context{scroll-margin-top:8rem}@media print{#time-context,.time-return{display:none!important}}';
@@ -338,7 +487,10 @@
   const summary=document.createElement('summary');summary.textContent='Explore the historical context · Scripture in Time';
   box.append(summary);
   const note=document.createElement('p');note.textContent='Choose a point on the timeline. Ministry and background links show the wider setting. Narrative dates place a story in its biblical setting. Dates are approximate.';
-  if(rows.some(x=>actsFor(x.year)))note.textContent='Follow Acts in passage order. Each letter connects by theme. The pairing does not date the letter.';
+  if(rows.some(x=>letterById.has(x.year))){
+   summary.textContent='Follow this reading · Scripture in Time';
+   note.textContent=rows[0].book==='revelation'?'The chart follows the visions in reading order. It does not predict dates.':'Follow the letter in passage order. Related Acts readings connect by theme.';
+  }else if(rows.some(x=>actsFor(x.year)))note.textContent='Follow Acts in passage order. Each letter connects by theme. The pairing does not date the letter.';
   else if(gospelBooks.includes(rows[0].book))note.textContent='Compare the Gospel passages or follow one book in chapter order. BC dates give earlier historical background.';
   else if(rows[0].book==='genesis')note.textContent='Explore Genesis from creation to Joseph. The slider follows the eight lessons in reading order.';
   else if(mosesBooks.includes(rows[0].book))note.textContent='Follow the lessons from Egypt to Moab. Each bar represents a reading. Some lessons bring related passages together.';
@@ -355,8 +507,8 @@
   const target=params.get('timeline');
   const year=isStory(target)?target:Number(target);
   if(isStory(year)||(Number.isInteger(year)&&year>=4&&year<=1050)){
-   const a=makeLink(timelineURL(year,origin,params.get('person'),params.get('view')==='snapshot'),'← Back to Scripture in Time · '+(actsFor(year)?.label||gospelFor(year)?.label||episodeFor(year)?.[4]||year+' BC'));
-   a.className='time-return';document.getElementById('book-hero').prepend(a);
+   const a=makeLink(timelineURL(year,origin,params.get('person'),params.get('view')==='snapshot'),'← Back to Scripture in Time · '+(letterById.get(year)?.label||actsFor(year)?.label||gospelFor(year)?.label||episodeFor(year)?.[4]||year+' BC'));
+   a.className='time-return';document.getElementById(james?'james-hero':'book-hero').prepend(a);
   }
   const returning=rows.find(x=>location.hash==='#time-'+x.year);
   if(returning){
@@ -396,11 +548,11 @@
    sub.textContent=(person?(readingPeriod(x.year)||'c. '+x.year+' BC')+' · ':'')+x.kind+' · '+books[x.book]+' '+x.passage;
    a.append(sub);group.append(a);
   }
-  if(gospelFor(year)||actsFor(year))info.append(group);
+  if(gospelFor(year)||actsFor(year)||letterById.has(year))info.append(group);
   else info.querySelector('#people').previousElementSibling.before(group);
  }
- if(window.NLDG_BOOK_STUDY){showLesson();return}
- window.studyTimeline={showTimeline,episodes,gospelScenes,actsScenes};
+ if(window.NLDG_BOOK_STUDY||window.NLDG_JAMES_SERIES){showLesson();return}
+ window.studyTimeline={showTimeline,episodes,gospelScenes,actsScenes,letters};
  if(origin){
   const point=links.find(x=>x.key===origin.key&&String(x.year)===(params.get('start')||params.get('story')||params.get('year')))||origin;
   const a=makeLink(origin.href+'#time-'+point.year,'← Return to '+origin.title);

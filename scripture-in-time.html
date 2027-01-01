@@ -108,10 +108,11 @@ details p{max-width:85ch;margin-top:10px}
 </style>
 <nav><strong>NLDG</strong><div class="flex"><a href="resource-center.html">Resources</a> · <a href="biblical-people-genealogy.html">People</a> · <a href="biblical-maps.html">Maps</a></div></nav>
 <main>
-<header><div><small>Moses · Joshua · Judges · Kings · Exile and return</small>
-<h1>Scripture in Time</h1><p>Follow the story from Moses to Samuel by passage, then explore the years from about 1050 to 432 BC.</p></div>
+<header><div><small>From creation to exile and return</small>
+<h1>Scripture in Time</h1><p>Follow the story from creation to Samuel by passage, then explore the years from about 1050 to 432 BC.</p></div>
 <div class="flex"><button id="timeline" aria-pressed="true">Timeline</button><button id="snapshot" aria-pressed="false">Snapshot</button></div></header>
 <div class="flex" id="periods" role="group" aria-label="Choose a period" style="margin-bottom:18px;justify-content:flex-start">
+<button id="genesis">Genesis · Creation to Joseph</button>
 <button id="moses">Moses · Egypt to Moab</button>
 <button id="before">Before Saul · Joshua to Samuel</button>
 <button id="saul">1050–1010 BC · Saul</button>
@@ -155,6 +156,7 @@ details p{max-width:85ch;margin-top:10px}
 <aside id="info" tabindex="-1" aria-label="Study details"></aside>
 </div>
 <details><summary>How to read the dates and sources</summary>
+<p>Genesis follows the eight lessons from creation to Joseph. Each bar marks one lesson, regardless of how many generations the passage covers.</p>
 <p>Exodus through Deuteronomy follows the study lessons. Bar lengths do not measure the time spent at a location. No calendar year is assigned to the Exodus. Joshua follows the order of the book. Compare Joshua 11:23 with 13:1 and Judges 1 for different perspectives on the land. The approximate range for the judges follows Enter the Bible. Estimates vary, and the transition to kingship overlaps this range. Before Saul, the slider follows passages in each book. Bar lengths do not measure years. Judges 10:7 mentions Philistine and Ammonite pressure together. That leaves room for regional overlap without establishing that Jephthah and Samson met. Ruth 1:1 gives the era. Eli and Samuel appear together in 1 Samuel 3. See <a href="https://enterthebible.org/time-period/period-of-the-judges/">the period of the judges</a> and <a href="https://bible.usccb.org/bible/ruth/1">Ruth 1</a>.</p>
 <p>BC years count down as time moves forward. Bars show approximate reigns or broad ministry periods, clipped to this window. Two rulers can share a transition year. A short mark at a chart edge means the reign touches that period. Jotham governed alongside Uzziah from about 750 BC before ruling alone around 742 BC. In Israel, several kings changed in quick succession. A mark for Shallum represents just one month. The order comes from 2 Kings 15. The dates for Israel’s rapid succession after Jeroboam II follow the first column of the comparison chart. Some chronologies count shared rule differently, especially for Ahaz and Hezekiah. This view uses 715 BC for their transition and about 722 BC for Samaria’s fall.</p>
 <p><strong>Saul, David and Solomon.</strong> We use a traditional reading of forty years for Saul (Acts 13:21), followed by David around 1010 BC and Solomon around 970 BC. The Hebrew text of 1 Samuel 13:1 leaves Saul’s dates uncertain. Other reconstructions place his reign later. Compare <a href="https://enterthebible.org/passage/1-samuel-131-sauls-regnal-formula/">Saul’s regnal formula</a> and <a href="https://enterthebible.org/time-period/united-monarchy/">the united monarchy</a>.</p>
@@ -168,7 +170,7 @@ details p{max-width:85ch;margin-top:10px}
 <p>For further reading see <a href="https://enterthebible.org/time-period/exile/">Enter the Bible on the exile</a>, <a href="https://enterthebible.org/courses/jeremiah/lessons/background-of-jeremiah/">Jeremiah’s historical setting</a> and <a href="https://www.britishmuseum.org/sites/default/files/2019-10/Babylon_Teachers_Resource.pdf#page=4">the British Museum’s history of Babylon</a>.</p>
 <p>Compare <a href="https://www.ibiblio.org/freebiblecommentary/pdf/EN/BibleStudyCharts.pdf#page=18">Bible Study Charts, kings of Judah and Israel</a>, <a href="https://www.biblecharts.org/wp-content/uploads/2024/04/Chart-Some-Major-Prophets-in-the-Old-Testament.pdf">Isaiah and Micah estimates</a>, <a href="https://www.humblechurchofchrist.com/Humble%20CD%20Recordings/2020%20Bible%20Survey/BibleSurvey%20019010%2011pt.pdf#page=57">Amos and Hosea estimates</a>, <a href="https://www.metmuseum.org/ja/toah/hd/meru/hd_meru.htm">The Met’s Assyrian rulers</a> and <a href="https://www.britishmuseum.org/sites/default/files/2019-09/Arab_World_Resource_Web.pdf#page=27">the British Museum’s account of Lachish</a>.</p>
 </details></main>
-<script src="study-timeline.js?v=8"></script>
+<script src="study-timeline.js?v=9"></script>
 <script>
 const el=id=>document.getElementById(id);
 const data=[
@@ -374,11 +376,15 @@ const mosesNotes={
  numbers:'Sinai to Moab · Follow the journey across two generations.',
  deuteronomy:'In Moab · Moses looks back on the journey and prepares Israel for life across the Jordan.'
 };
-const labels={...mosesLabels,joshua:'Joshua',judges:'Judges',ruth:'Ruth','first-samuel':'1 Samuel'};
+const readingStarts={genesis:'creation',moses:'midwives',before:'courage'};
+const readingPeriodFor=book=>book==='genesis'?'genesis':book in mosesLabels?'moses':'before';
+const labels={genesis:'Genesis',...mosesLabels,joshua:'Joshua',judges:'Judges',ruth:'Ruth','first-samuel':'1 Samuel'};
 const readingList=document.createElement('div');
 readingList.id='reading-list';
 el('chart').append(readingList);
 const shortNames={
+ creation:'Creation',garden:'The garden',cain:'Cain and Abel',noah:'Noah',
+ babel:'Babel',abraham:'Abraham',jacob:'Jacob and Esau',joseph:'Joseph',
  'midwives':'Midwives','bush':'The bush','bricks':'Pharaoh','passover':'Passover',
  'manna':'Manna','sinai':'Sinai','calf':'Golden calf','tent':'Tabernacle',
  'offerings':'Offerings','priests':'Priests','cleansing':'Cleansing','atonement':'Atonement',
@@ -402,11 +408,11 @@ storyRange.oninput=()=>displayReading(readings.filter(x=>x[1]===currentReading[1
 function drawStories(group,item){
  const [id,book,,passage,title,place]=item;
  const index=group.indexOf(item);
- el('story-era').textContent=book in mosesLabels?'Moses · Egypt to Moab':book==='joshua'?'After Moses · Before the judges':'Before Saul · c. 13th–11th centuries BC';
+ el('story-era').textContent=book==='genesis'?'Genesis · Creation to Joseph':book in mosesLabels?'Moses · Egypt to Moab':book==='joshua'?'After Moses · Before the judges':'Before Saul · c. 13th–11th centuries BC';
  el('story-title').textContent=labels[book]+' '+passage;
  el('story-place').textContent=title+' · '+place;
  el('path-label').textContent=labels[book]+' · Passage '+(index+1)+' of '+group.length;
- el('path-note').textContent='Slide through the lessons. '+(mosesNotes[book] || (book==='joshua'
+ el('path-note').textContent=book==='genesis'?'Slide through Genesis in reading order. Each bar represents one lesson. The time between stories varies.':'Slide through the lessons. '+(mosesNotes[book] || (book==='joshua'
   ?'Each bar marks a reading in Joshua. The dates and duration of the campaigns are debated.'
   :book==='judges'
   ?'Faded ends show a possible overlap in different regions. The dates of Jephthah and Samson are uncertain.'
@@ -444,9 +450,8 @@ function drawStories(group,item){
  for(const parent of [buttons,bars])Array.from(parent.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
 }
 function readingMode(active){
- const isMoses=active && currentReading[1] in mosesLabels;
- el('moses').setAttribute('aria-pressed',isMoses);
- el('before').setAttribute('aria-pressed',active&&!isMoses);
+ const selected=active?readingPeriodFor(currentReading[1]):null;
+ for(const key of Object.keys(readingStarts))el(key).setAttribute('aria-pressed',key===selected);
  el('prelude').hidden=!active;
  document.querySelector('.controls').hidden=active;
  el('plot').hidden=el('hint').hidden=active;
@@ -457,20 +462,21 @@ function displayReading(item){
  currentReading=item;
  const [id,book,n,passage,title,place,names,story,...refs]=item;
  readingMode(true);
- const isMoses=book in mosesLabels;
- el('period-menu').value=isMoses?'moses':'before';
- el('story-books').classList.toggle('moses-books',isMoses);
+ const section=readingPeriodFor(book);
+ el('period-menu').value=section;
+ el('story-books').hidden=section==='genesis';
+ el('story-books').classList.toggle('moses-books',section==='moses');
  el('story-note').hidden=true;
  periods.forEach(([key])=>el(key).setAttribute('aria-pressed',false));
  el('story-books').replaceChildren();
  for(const key of Object.keys(labels)){
-  if((key in mosesLabels)!==isMoses)continue;
+  if(readingPeriodFor(key)!==section)continue;
   const b=button(labels[key],()=>displayReading(readings.find(x=>x[1]===key)));
   b.setAttribute('aria-pressed',key===book);
   el('story-books').append(b);
  }
  const group=readings.filter(x=>x[1]===book);
- el('passages').replaceChildren(...group.map(x=>new Option((isMoses?'Lesson '+x[2]:x[3])+' · '+shortNames[x[0]],x[0])));
+ el('passages').replaceChildren(...group.map(x=>new Option((section==='genesis'?x[2]:section==='moses'?'Lesson '+x[2]:x[3])+' · '+shortNames[x[0]],x[0])));
  el('passages').value=id;
  el('prev-story').disabled=item===readings[0];
  el('next-story').setAttribute('aria-label',item===readings.at(-1)?'Continue to Saul':'Next reading');
@@ -485,6 +491,7 @@ function displayReading(item){
  info.innerHTML='<small>'+labels[book]+' '+passage+' · '+place+'</small><h2>'+title+'</h2><p>'+story+'</p>'+refs.map(scripture).join(' ')+'<p><small>People in this reading</small></p><div id="people"></div>';
  // Use the passage for unnamed people and names shared with other figures.
  const passagesByPerson=new Map([
+  ['Humankind','Genesis 1:26-28'],
   ['Joash','Judges 6:25-32'],['Abimelech','Judges 9:1-6'],['Jotham','Judges 9:5-21'],
   ['Jephthah’s daughter','Judges 11:34-40'],['Manoah’s wife','Judges 13:2-24'],
   ['Micah of Ephraim','Judges 17:1-6'],['The Levite’s concubine','Judges 19:1-3'],
@@ -499,6 +506,8 @@ function displayReading(item){
  }
  window.studyTimeline.showTimeline(info,id,null,snapshot);
  const connect=(text,action)=>info.append(button(text,()=>{action();info.focus()}));
+ if(id==='joseph')connect('Continue to Exodus →',()=>openReading('midwives'));
+ if(id==='midwives')connect('Return to Joseph →',()=>openReading('joseph'));
  if(id==='tent')connect('Continue to Leviticus →',()=>openReading('offerings'));
  if(id==='remembered')connect('Continue to Numbers →',()=>openReading('camp'));
  if(id==='daughters')connect('Continue to Deuteronomy →',()=>openReading('retelling'));
@@ -512,20 +521,19 @@ function displayReading(item){
  if(id==='deborah')connect('Explore Ruth in this era →',()=>openReading('ruth'));
 }
 function openReading(id){displayReading(readings.find(x=>x[0]===id)||readings[0])}
-el('moses').onclick=()=>openReading('midwives');
-el('before').onclick=()=>openReading('courage');
 el('passages').onchange=e=>openReading(e.target.value);
 el('prev-story').onclick=()=>displayReading(readings[readings.indexOf(currentReading)-1]);
 el('next-story').onclick=()=>{
  const next=readings[readings.indexOf(currentReading)+1];
  if(next)displayReading(next);else period(0,1050);
 };
-for(const [key,start] of [['moses','midwives'],['before','courage']]){
+for(const [key,start] of Object.entries(readingStarts)){
+ el(key).onclick=()=>openReading(start);
  if(readings.some(row=>row[0]===start))el('period-menu').add(new Option(el(key).textContent,key));
  else el(key).hidden=true;
 }
 periods.forEach(([id],i)=>el('period-menu').add(new Option(el(id).textContent,i)));
-el('period-menu').onchange=e=>{if(e.target.value==='moses')return openReading('midwives');if(e.target.value==='before')return openReading('courage');const i=Number(e.target.value);period(i,periods[i][3])};
+el('period-menu').onchange=e=>{if(readingStarts[e.target.value])return openReading(readingStarts[e.target.value]);const i=Number(e.target.value);period(i,periods[i][3])};
 function period(index,focusYear){
  currentReading=null;readingMode(false);
  el('period-menu').value=index;

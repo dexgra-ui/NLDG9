@@ -1,6 +1,6 @@
 // Shared by the timeline and English lessons. Years are viewing points, not dates of composition.
 (()=>{
- const books={exodus:'Exodus',leviticus:'Leviticus',numbers:'Numbers',deuteronomy:'Deuteronomy',joshua:'Joshua',judges:'Judges',ruth:'Ruth','first-samuel':'1 Samuel','second-samuel':'2 Samuel','first-chronicles':'1 Chronicles',psalms:'Psalms','first-kings':'1 Kings','second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah',jeremiah:'Jeremiah',ezekiel:'Ezekiel',zephaniah:'Zephaniah',nahum:'Nahum',habakkuk:'Habakkuk',lamentations:'Lamentations',daniel:'Daniel',ezra:'Ezra',nehemiah:'Nehemiah',esther:'Esther',haggai:'Haggai',zechariah:'Zechariah',malachi:'Malachi'};
+ const books={genesis:'Genesis',exodus:'Exodus',leviticus:'Leviticus',numbers:'Numbers',deuteronomy:'Deuteronomy',joshua:'Joshua',judges:'Judges',ruth:'Ruth','first-samuel':'1 Samuel','second-samuel':'2 Samuel','first-chronicles':'1 Chronicles',psalms:'Psalms','first-kings':'1 Kings','second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah',jeremiah:'Jeremiah',ezekiel:'Ezekiel',zephaniah:'Zephaniah',nahum:'Nahum',habakkuk:'Habakkuk',lamentations:'Lamentations',daniel:'Daniel',ezra:'Ezra',nehemiah:'Nehemiah',esther:'Esther',haggai:'Haggai',zechariah:'Zechariah',malachi:'Malachi'};
  const links=[];
  function add(book,number,passage,year,label,kind,names){
   links.push({book,number,passage,year,label,kind,names:names.split('|'),key:book+'-'+number,
@@ -10,7 +10,7 @@
  // The early story markers locate readings within a reign. Only the reign is shown for undated episodes.
  const readingPeriod=y=>y===1050?'Saul’s accession':y>1010?'Saul’s reign':y>970?'David’s reign':y>930?'Solomon’s reign':'';
  const mosesBooks=['exodus','leviticus','numbers','deuteronomy'];
- const readingDate=y=>mosesBooks.includes(episodeFor(y)?.[1])?'Moses · Egypt to Moab':episodeFor(y)?'Before Saul':readingPeriod(y)||y+' BC';
+ const readingDate=y=>episodeFor(y)?.[1]==='genesis'?'Genesis':mosesBooks.includes(episodeFor(y)?.[1])?'Moses · Egypt to Moab':episodeFor(y)?'Before Saul':readingPeriod(y)||y+' BC';
  add('first-samuel',3,'8–10',1050,'Israel asks for a king',direct,'Samuel|Saul');
  add('first-samuel',4,'11–15',1040,'Who holds the king accountable?',direct,'Samuel|Saul|Jonathan');
  add('first-samuel',5,'16–17',1025,'David is anointed while Saul still rules',direct,'Samuel|Saul|David');
@@ -152,6 +152,14 @@
  add('nehemiah',8,'13:4–14',432,'Nehemiah returns to the royal court',direct,'Nehemiah|Artaxerxes I');
  // These episodes are identified by passages, without an assumed BC year.
  const episodes=[
+  ['creation','genesis',1,'1:1–2:3','Who bears God’s image?','Heavens and earth','Humankind','Listen for the rhythm of evening and morning. On the sixth day, God gives both women and men the work of caring for creation. On the seventh, God rests. How might that rhythm change what we expect from the people who work alongside us?','Genesis 1:26-31','Genesis 2:1-3'],
+  ['garden','genesis',2,'2:4–3:24','Where are you?','Eden','Adam|Eve','The man and woman once stood together without shame. Now they hide among the trees. Listen to their answers when God calls. Where does blame enter the conversation, and what does God do for them before they leave the garden?','Genesis 2:18-25','Genesis 3:8-13','Genesis 3:20-24'],
+  ['cain','genesis',3,'4:1–6:8','Where is your brother?','East of Eden','Cain|Abel','God speaks to Cain before he harms Abel and again afterward. Read the two conversations together. Whose voice does God hear when Abel can no longer speak? What does God do to keep the killing from continuing?','Genesis 4:3-16','Genesis 4:23-24'],
+  ['noah','genesis',4,'6:9–9:29','A covenant with every living creature','The ark and the earth','Noah|Shem|Ham|Japheth','The flood account opens with an earth filled with violence. After the waters recede, God speaks to Noah and his family. Count the times God includes other living creatures in the promise. How wide is the circle of God’s care?','Genesis 6:9-13','Genesis 8:15-22','Genesis 9:8-17'],
+  ['babel','genesis',5,'10:1–12:9','Who will make a name?','Shinar, Haran and Canaan','Abraham|Sarah|Lot','The builders at Babel want to make a name for themselves and stay together. God calls Abram to leave home and promises to make his name great. Who is meant to benefit from the blessing Abram receives?','Genesis 11:1-9','Genesis 12:1-9'],
+  ['abraham','genesis',6,'12:10–25:18','A promise and a family in pain','Canaan and the wilderness of Beersheba','Abraham|Sarah|Hagar|Ishmael|Isaac','Sarah laughs when Isaac is born. Soon Hagar weeps in the wilderness, afraid her son will die. Read both scenes in the same chapter. What does God hear, and what future does God promise for each child?','Genesis 17:18-21','Genesis 21:1-7','Genesis 21:14-21'],
+  ['jacob','genesis',7,'25:19–36:43','The brother Jacob fears','The Jabbok and the road to Esau','Jacob|Esau|Rebekah|Leah|Rachel','Jacob hears that Esau is coming with four hundred men. After a night of wrestling, he limps toward the brother he wronged. Compare what Jacob feared with what Esau actually does. What do you notice about who runs and who bows?','Genesis 32:6-12','Genesis 32:22-32','Genesis 33:1-11'],
+  ['joseph','genesis',8,'37–50','What will Joseph do now?','Canaan and Egypt','Joseph|Judah|Benjamin|Jacob','After Jacob dies, the brothers fear Joseph will finally take revenge. Joseph names the harm they intended and promises to feed their children. Before he dies, he asks the family to carry his bones out of Egypt. What future does he expect them to have?','Genesis 45:1-11','Genesis 50:15-26','Exodus 13:19'],
   ['midwives','exodus',1,'1:1–2:25','Two midwives defy Pharaoh','Egypt','Shiphrah|Puah|Moses','Pharaoh wants the midwives to decide which babies live. They fear God and let the boys live. Why do you think the storyteller gives us the names of the midwives while calling the king simply Pharaoh?','Exodus 1:15-22','Exodus 2:23-25'],
   ['bush','exodus',2,'3:1–4:31','God calls Moses by name','Horeb','Moses|Aaron','God says he has heard the cries of the enslaved. Moses hears that he will be the one sent to Pharaoh. How does God answer when Moses asks who he is to do this?','Exodus 3:1-12','Exodus 4:10-16'],
   ['bricks','exodus',3,'5:1–11:10','More bricks, less straw','Egypt','Moses|Aaron','The first meeting with Pharaoh makes life harder for the workers. Listen to the foremen confronting Moses and Aaron. Where does Moses take their anger, and what does he dare to ask?','Exodus 5:6-23','Exodus 6:1-9'],
@@ -240,7 +248,8 @@
   const summary=document.createElement('summary');summary.textContent='Explore the historical context · Scripture in Time';
   box.append(summary);
   const note=document.createElement('p');note.textContent='Choose a point on the timeline. Ministry and background links show the wider setting. Narrative dates place a story in its biblical setting. Dates are approximate.';
-  if(mosesBooks.includes(rows[0].book))note.textContent='Follow the lessons from Egypt to Moab. Each bar represents a reading. Some lessons bring related passages together.';
+  if(rows[0].book==='genesis')note.textContent='Explore Genesis from creation to Joseph. The slider follows the eight lessons in reading order.';
+  else if(mosesBooks.includes(rows[0].book))note.textContent='Follow the lessons from Egypt to Moab. Each bar represents a reading. Some lessons bring related passages together.';
   else if(s.slug==='joshua-study')note.textContent='Follow Joshua in passage order. The dates of the events are debated.';
   else if(rows.some(x=>episodeFor(x.year)))note.textContent='Explore these stories by passage. The exact years and overlaps of individual judges remain uncertain.';
   box.append(note);

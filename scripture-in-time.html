@@ -103,15 +103,15 @@ details p{max-width:85ch;margin-top:10px}
 #story-bars button[aria-pressed=true] i.possible{color:var(--gold)}
 #era-link{text-align:left;border-style:dashed;color:#cfdeff;margin-top:6px}
 @media(max-width:470px){#story-buttons{grid-template-columns:1fr 1fr}#reading-list{--label:96px}}
-@media(max-width:470px){#story-books button{font-size:13px;padding:7px}#story-steps button{padding:8px}#passages{font-size:13px}}
+@media(max-width:470px){#story-books{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#story-books button{font-size:12px;padding:6px 1px}#story-steps button{padding:8px}#passages{font-size:13px}}
 </style>
 <nav><strong>NLDG</strong><div class="flex"><a href="resource-center.html">Resources</a> · <a href="biblical-people-genealogy.html">People</a> · <a href="biblical-maps.html">Maps</a></div></nav>
 <main>
-<header><div><small>Judges · Kings · Exile and return</small>
-<h1>Scripture in Time</h1><p>Explore the days of the judges and the dated timeline from about 1050 to 432 BC.</p></div>
+<header><div><small>Joshua · Judges · Kings · Exile and return</small>
+<h1>Scripture in Time</h1><p>Follow Joshua through 1 Samuel by passage, then explore the years from about 1050 to 432 BC.</p></div>
 <div class="flex"><button id="timeline" aria-pressed="true">Timeline</button><button id="snapshot" aria-pressed="false">Snapshot</button></div></header>
 <div class="flex" id="periods" role="group" aria-label="Choose a period" style="margin-bottom:18px;justify-content:flex-start">
-<button id="before">Before Saul · Judges and Ruth</button>
+<button id="before">Before Saul · Joshua to Samuel</button>
 <button id="saul">1050–1010 BC · Saul</button>
 <button id="david">1010–970 BC · David</button>
 <button id="solomon">970–930 BC · Solomon</button>
@@ -131,7 +131,7 @@ details p{max-width:85ch;margin-top:10px}
 </div>
 <select id="period-menu" aria-label="Choose a period"></select>
 <section id="prelude" class="panel" hidden aria-label="Before Saul">
-<small>Before Saul · c. 13th–11th centuries BC</small>
+<small id="story-era"></small>
 <h2><span id="story-title"></span></h2>
 <p><span id="story-place"></span></p>
 <div class="flex" id="story-books"></div>
@@ -153,7 +153,7 @@ details p{max-width:85ch;margin-top:10px}
 <aside id="info" tabindex="-1" aria-label="Study details"></aside>
 </div>
 <details><summary>How to read the dates and sources</summary>
-<p>The broad period follows Enter the Bible. Estimates vary, and the transition to kingship overlaps this range. Before Saul, the slider follows passages in each book. Bar lengths do not measure years. Judges 10:7 mentions Philistine and Ammonite pressure together. That leaves room for regional overlap without establishing that Jephthah and Samson met. Ruth 1:1 gives the era. Eli and Samuel appear together in 1 Samuel 3. See <a href="https://enterthebible.org/time-period/period-of-the-judges/">the period of the judges</a> and <a href="https://bible.usccb.org/bible/ruth/1">Ruth 1</a>.</p>
+<p>Joshua follows the order of the book. Compare Joshua 11:23 with 13:1 and Judges 1 for different perspectives on the land. The approximate range for the judges follows Enter the Bible. Estimates vary, and the transition to kingship overlaps this range. Before Saul, the slider follows passages in each book. Bar lengths do not measure years. Judges 10:7 mentions Philistine and Ammonite pressure together. That leaves room for regional overlap without establishing that Jephthah and Samson met. Ruth 1:1 gives the era. Eli and Samuel appear together in 1 Samuel 3. See <a href="https://enterthebible.org/time-period/period-of-the-judges/">the period of the judges</a> and <a href="https://bible.usccb.org/bible/ruth/1">Ruth 1</a>.</p>
 <p>BC years count down as time moves forward. Bars show approximate reigns or broad ministry periods, clipped to this window. Two rulers can share a transition year. A short mark at a chart edge means the reign touches that period. Jotham governed alongside Uzziah from about 750 BC before ruling alone around 742 BC. In Israel, several kings changed in quick succession. A mark for Shallum represents just one month. The order comes from 2 Kings 15. The dates for Israel’s rapid succession after Jeroboam II follow the first column of the comparison chart. Some chronologies count shared rule differently, especially for Ahaz and Hezekiah. This view uses 715 BC for their transition and about 722 BC for Samaria’s fall.</p>
 <p><strong>Saul, David and Solomon.</strong> We use a traditional reading of forty years for Saul (Acts 13:21), followed by David around 1010 BC and Solomon around 970 BC. The Hebrew text of 1 Samuel 13:1 leaves Saul’s dates uncertain. Other reconstructions place his reign later. Compare <a href="https://enterthebible.org/passage/1-samuel-131-sauls-regnal-formula/">Saul’s regnal formula</a> and <a href="https://enterthebible.org/time-period/united-monarchy/">the united monarchy</a>.</p>
 <p>David ruled Judah from Hebron before ruling all Israel (2 Samuel 5:1–5). His earlier appearances belong to Saul’s reign. The temple dates follow the fourth and eleventh years of Solomon’s reign in <a href="https://bible.usccb.org/bible/1kings/6">1 Kings 6</a>. Other stories have reading positions within the reign. The heading of <a href="https://bible.usccb.org/bible/psalms/51">Psalm 51</a> links it to Nathan’s confrontation with David. It gives no year of composition.</p>
@@ -166,7 +166,7 @@ details p{max-width:85ch;margin-top:10px}
 <p>For further reading see <a href="https://enterthebible.org/time-period/exile/">Enter the Bible on the exile</a>, <a href="https://enterthebible.org/courses/jeremiah/lessons/background-of-jeremiah/">Jeremiah’s historical setting</a> and <a href="https://www.britishmuseum.org/sites/default/files/2019-10/Babylon_Teachers_Resource.pdf#page=4">the British Museum’s history of Babylon</a>.</p>
 <p>Compare <a href="https://www.ibiblio.org/freebiblecommentary/pdf/EN/BibleStudyCharts.pdf#page=18">Bible Study Charts, kings of Judah and Israel</a>, <a href="https://www.biblecharts.org/wp-content/uploads/2024/04/Chart-Some-Major-Prophets-in-the-Old-Testament.pdf">Isaiah and Micah estimates</a>, <a href="https://www.humblechurchofchrist.com/Humble%20CD%20Recordings/2020%20Bible%20Survey/BibleSurvey%20019010%2011pt.pdf#page=57">Amos and Hosea estimates</a>, <a href="https://www.metmuseum.org/ja/toah/hd/meru/hd_meru.htm">The Met’s Assyrian rulers</a> and <a href="https://www.britishmuseum.org/sites/default/files/2019-09/Arab_World_Resource_Web.pdf#page=27">the British Museum’s account of Lachish</a>.</p>
 </details></main>
-<script src="study-timeline.js?v=6"></script>
+<script src="study-timeline.js?v=7"></script>
 <script>
 const el=id=>document.getElementById(id);
 const data=[
@@ -365,11 +365,13 @@ function choose(p){
 const periods=[['saul',1050,1010,1020],['david',1010,970,990],['solomon',970,930,966],['split',930,885,930],['carmel',885,841,853],['jehu',841,796,835],['recovery',796,760,791],['early',760,732,755],['late',732,700,701],['judah',700,640,687],['reform',640,609,622],['exile',609,586,586],['babylon',586,539,573],['temple',539,515,520],['susa',515,465,474],['walls',465,432,445]];
 const readings=window.studyTimeline?.episodes||[];
 let currentReading=null;
-const labels={judges:'Judges',ruth:'Ruth','first-samuel':'1 Samuel'};
+const labels={joshua:'Joshua',judges:'Judges',ruth:'Ruth','first-samuel':'1 Samuel'};
 const readingList=document.createElement('div');
 readingList.id='reading-list';
 el('chart').append(readingList);
-const shortNames={cycle:'After Joshua',deliverers:'Deliverers',deborah:'Deborah',gideon:'Gideon',
+const shortNames={courage:'Courage',rahab:'Rahab',jordan:'The Jordan',jericho:'Jericho',
+ gibeon:'Gibeon',campaigns:'Campaigns',inheritance:'Inheritance',shechem:'Shechem',
+ cycle:'After Joshua',deliverers:'Deliverers',deborah:'Deborah',gideon:'Gideon',
  abimelech:'Abimelech',jephthah:'Jephthah',samson:'Samson',fracture:'Civil war',
  ruth:'Ruth & Naomi',gleaning:'Gleaning',threshing:'The request',gate:'At the gate',obed:'Obed',
  shiloh:'Shiloh',mizpah:'Mizpah'};
@@ -382,10 +384,13 @@ storyRange.oninput=()=>displayReading(readings.filter(x=>x[1]===currentReading[1
 function drawStories(group,item){
  const [id,book,,passage,title,place]=item;
  const index=group.indexOf(item);
+ el('story-era').textContent=book==='joshua'?'After Moses · Before the judges':'Before Saul · c. 13th–11th centuries BC';
  el('story-title').textContent=labels[book]+' '+passage;
  el('story-place').textContent=title+' · '+place;
  el('path-label').textContent=labels[book]+' · Passage '+(index+1)+' of '+group.length;
- el('path-note').textContent='Slide through passages in reading order. '+(book==='judges'
+ el('path-note').textContent='Slide through passages in reading order. '+(book==='joshua'
+  ?'Each bar marks a reading in Joshua. The dates and duration of the campaigns are debated.'
+  :book==='judges'
   ?'Faded ends show a possible overlap in different regions. The dates of Jephthah and Samson are uncertain.'
   :book==='ruth'?'Ruth 1:1 places this family in the days of the judges without naming a judge.'
   :'Follow Samuel from Shiloh to Mizpah before Israel asks for a king.');
@@ -442,7 +447,7 @@ function displayReading(item){
   el('story-books').append(b);
  }
  const group=readings.filter(x=>x[1]===book);
- el('passages').replaceChildren(...group.map(x=>new Option(x[3]+' · '+x[4],x[0])));
+ el('passages').replaceChildren(...group.map(x=>new Option(x[3]+' · '+shortNames[x[0]],x[0])));
  el('passages').value=id;
  el('prev-story').disabled=item===readings[0];
  el('next-story').setAttribute('aria-label',item===readings.at(-1)?'Continue to Saul':'Next reading');
@@ -471,13 +476,15 @@ function displayReading(item){
  }
  window.studyTimeline.showTimeline(info,id,null,snapshot);
  const connect=(text,action)=>info.append(button(text,()=>{action();info.focus()}));
+ if(id==='shechem')connect('Continue to Judges →',()=>openReading('cycle'));
+ if(id==='cycle')connect('Return to Joshua’s farewell →',()=>openReading('shechem'));
  if(id==='obed')connect('Follow David’s family →',()=>period(0,1025));
  if(id==='mizpah')connect('Continue to Saul →',()=>period(0,1050));
  if(id==='samson'||id==='jephthah')connect(id==='samson'?'Compare Jephthah →':'Compare Samson →',()=>openReading(id==='samson'?'jephthah':'samson'));
  if(id==='deborah')connect('Explore Ruth in this era →',()=>openReading('ruth'));
 }
-function openReading(id){displayReading(readings.find(x=>x[0]===id)||readings[2])}
-el('before').onclick=()=>openReading('deborah');
+function openReading(id){displayReading(readings.find(x=>x[0]===id)||readings[0])}
+el('before').onclick=()=>openReading('courage');
 el('passages').onchange=e=>openReading(e.target.value);
 el('prev-story').onclick=()=>displayReading(readings[readings.indexOf(currentReading)-1]);
 el('next-story').onclick=()=>{
@@ -487,7 +494,7 @@ el('next-story').onclick=()=>{
 if(readings.length)el('period-menu').add(new Option(el('before').textContent,'before'));
 else el('before').hidden=true;
 periods.forEach(([id],i)=>el('period-menu').add(new Option(el(id).textContent,i)));
-el('period-menu').onchange=e=>{if(e.target.value==='before')return openReading('deborah');const i=Number(e.target.value);period(i,periods[i][3])};
+el('period-menu').onchange=e=>{if(e.target.value==='before')return openReading('courage');const i=Number(e.target.value);period(i,periods[i][3])};
 function period(index,focusYear){
  currentReading=null;readingMode(false);
  el('period-menu').value=index;

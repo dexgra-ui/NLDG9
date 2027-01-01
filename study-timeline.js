@@ -1,6 +1,6 @@
 // Shared by the timeline and English lessons. Years are viewing points, not dates of composition.
 (()=>{
- const books={matthew:'Matthew',mark:'Mark',luke:'Luke',john:'John',genesis:'Genesis',exodus:'Exodus',leviticus:'Leviticus',numbers:'Numbers',deuteronomy:'Deuteronomy',joshua:'Joshua',judges:'Judges',ruth:'Ruth','first-samuel':'1 Samuel','second-samuel':'2 Samuel','first-chronicles':'1 Chronicles',psalms:'Psalms','first-kings':'1 Kings','second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah',jeremiah:'Jeremiah',ezekiel:'Ezekiel',zephaniah:'Zephaniah',nahum:'Nahum',habakkuk:'Habakkuk',lamentations:'Lamentations',daniel:'Daniel',ezra:'Ezra',nehemiah:'Nehemiah',esther:'Esther',haggai:'Haggai',zechariah:'Zechariah',malachi:'Malachi'};
+ const books={"acts": "Acts", "romans": "Romans", "first-corinthians": "1 Corinthians", "second-corinthians": "2 Corinthians", "galatians": "Galatians", "philippians": "Philippians", "first-thessalonians": "1 Thessalonians", "ephesians": "Ephesians", "philemon": "Philemon",matthew:'Matthew',mark:'Mark',luke:'Luke',john:'John',genesis:'Genesis',exodus:'Exodus',leviticus:'Leviticus',numbers:'Numbers',deuteronomy:'Deuteronomy',joshua:'Joshua',judges:'Judges',ruth:'Ruth','first-samuel':'1 Samuel','second-samuel':'2 Samuel','first-chronicles':'1 Chronicles',psalms:'Psalms','first-kings':'1 Kings','second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah',jeremiah:'Jeremiah',ezekiel:'Ezekiel',zephaniah:'Zephaniah',nahum:'Nahum',habakkuk:'Habakkuk',lamentations:'Lamentations',daniel:'Daniel',ezra:'Ezra',nehemiah:'Nehemiah',esther:'Esther',haggai:'Haggai',zechariah:'Zechariah',malachi:'Malachi'};
  const links=[];
  function add(book,number,passage,year,label,kind,names){
   links.push({book,number,passage,year,label,kind,names:names.split('|'),key:book+'-'+number,
@@ -10,7 +10,7 @@
  // The early story markers locate readings within a reign. Only the reign is shown for undated episodes.
  const readingPeriod=y=>y===1050?'Saul’s accession':y>1010?'Saul’s reign':y>970?'David’s reign':y>930?'Solomon’s reign':'';
  const mosesBooks=['exodus','leviticus','numbers','deuteronomy'];
- const readingDate=y=>gospelFor(y)?'Life of Jesus':episodeFor(y)?.[1]==='genesis'?'Genesis':mosesBooks.includes(episodeFor(y)?.[1])?'Moses · Egypt to Moab':episodeFor(y)?'Before Saul':readingPeriod(y)||y+' BC';
+ const readingDate=y=>actsFor(y)?"Acts":gospelFor(y)?'Life of Jesus':episodeFor(y)?.[1]==='genesis'?'Genesis':mosesBooks.includes(episodeFor(y)?.[1])?'Moses · Egypt to Moab':episodeFor(y)?'Before Saul':readingPeriod(y)||y+' BC';
  add('first-samuel',3,'8–10',1050,'Israel asks for a king',direct,'Samuel|Saul');
  add('first-samuel',4,'11–15',1040,'Who holds the king accountable?',direct,'Samuel|Saul|Jonathan');
  add('first-samuel',5,'16–17',1025,'David is anointed while Saul still rules',direct,'Samuel|Saul|David');
@@ -268,7 +268,46 @@
   return {id,label,title,prompt,refs};
  });
  const gospelFor=id=>gospelScenes.find(s=>s.id===id);
- const isStory=id=>episodeFor(id)||gospelFor(id);
+ // Reading order in Acts. Letter pairings are thematic.
+ const actsScenes=[
+  ["witness", "Waiting together", "Jerusalem", "1", "1:1-14", "What do we do while we wait?", "The disciples ask about the kingdom. Jesus answers with a promise and names places where they will bear witness. Look at who stays to pray together.", "ephesians", "6", "4:1-6", "What can a group practice together before it knows where it will be sent?"],
+  ["pentecost", "Pentecost", "Jerusalem", "1", "2:1-21", "Who hears in their own language?", "People from many places recognize the sounds of home in a crowded city. Some are amazed. Others dismiss what they hear. Listen for the people Peter names when he explains who can speak.", "first-corinthians", "6", "12:4-13", "How does Paul’s picture of many gifts given for the common good help us hear the crowd at Pentecost?"],
+  ["bread", "Breaking bread", "Jerusalem", "1", "2:37-47", "Who has enough at the table?", "Follow the movement from Peter’s public invitation to meals in ordinary homes. What would people need to know about one another to recognize a need and share what they have?", "first-corinthians", "5", "11:17-22", "In Corinth one person goes hungry while another has plenty. What could a congregation learn by looking closely at its meals?"],
+  ["gate", "At the gate", "Jerusalem", "2", "3:1-16", "Who stops to look?", "Peter and John are on their way to pray. They stop, make eye contact and take a man by the hand. When a crowd gathers, Peter redirects its attention. Whose power does he name?", "romans", "7", "12:9-16", "Which of these practices could change how we respond to someone we pass every week?"],
+  ["widows", "Overlooked widows", "Jerusalem", "3", "6:1-7", "Whose complaint changes the church?", "Greek-speaking believers report that their widows are being missed in the daily distribution. Trace who speaks, who listens and who chooses the seven. What changes in the way food reaches people?", "first-corinthians", "6", "12:21-26", "How could a church discover that members it depends on are being overlooked?"],
+  ["stephen", "Stephen", "Jerusalem", "3", "7:54-8:4", "What does Stephen ask for?", "Stephen prays for the people killing him. Friends bury him and grieve deeply. Stay with their loss before following the scattered believers into the next chapter.", "romans", "7", "12:14-21", "How can we take grief seriously while refusing revenge?"],
+  ["philip", "On the road", "Road toward Gaza", "3", "8:26-40", "Who asks the first question?", "Philip hears a traveler reading Isaiah. He asks a question and waits for an invitation to sit beside him. By the water, the traveler has a question of his own.", "romans", "8", "15:7-13", "What does welcome look like when the person we meet helps set the direction of the conversation?"],
+  ["damascus", "Ananias and Saul", "Damascus", "4", "9:1-22", "Who will go to Saul?", "Ananias knows what Saul has done to believers. He voices his concern before entering the house. Notice what he calls Saul when he lays hands on him.", "galatians", "2", "1:13-24", "What does Paul emphasize when he tells his own story, and what do we learn from seeing Ananias in Acts?"],
+  ["cornelius", "Cornelius", "Caesarea", "4", "10:24-48", "Who is learning in this house?", "Cornelius gathers friends and relatives. Peter begins by describing what God has shown him. Before he finishes speaking, the Spirit interrupts. Whose thinking has to change?", "ephesians", "4", "2:13-22", "What would it mean for the people in that room to think of one another as members of one household?"],
+  ["antioch", "A church takes root", "Antioch in Syria", "5", "11:19-30", "What does Barnabas see?", "Some of the people who carry the news to Antioch go unnamed. Barnabas sees grace at work and goes to find Saul. Later the disciples send relief to Judea according to their means.", "second-corinthians", "5", "8:10-15", "What makes giving fair when households have different resources?"],
+  ["sending", "Sent from Antioch", "Antioch in Syria", "5", "13:1-5", "Who sends the travelers?", "A group of prophets and teachers worships and fasts together. The Spirit calls Barnabas and Saul, and the community lays hands on them. What does the church release when it sends two of its leaders?", "philippians", "1", "1:3-6", "How can people who stay home share in the work of those who travel?"],
+  ["cyprus", "Across Cyprus", "Salamis to Paphos", "5", "13:4-12", "What catches the governor’s attention?", "At Paphos a governor wants to hear the word of God. A man in his circle tries to turn him away. Read the final verse carefully. What does Luke say astonishes the governor?", "first-corinthians", "1", "2:1-5", "What does Paul want his listeners to place their confidence in?"],
+  ["pisidia", "A second Sabbath", "Antioch in Pisidia", "5", "13:42-52", "Who comes back to hear more?", "This Antioch is in Pisidia, across the sea from the sending church. Follow the growing audience from one Sabbath to the next. Notice the different responses within the same city.", "romans", "1", "1:14-17", "Whom does Paul expect the good news to reach?"],
+  ["lystra", "A crowd changes", "Lystra and Derbe", "6", "14:8-23", "Why go back?", "A crowd mistakes Paul and Barnabas for gods. Later Paul is stoned and left outside the city. After going on to Derbe, the two return to strengthen the disciples. What might those new communities need to hear?", "second-corinthians", "2", "4:7-12", "What does the image of a fragile clay jar add to the story of a wounded messenger?"],
+  ["council", "The council", "Jerusalem", "6", "15:1-29", "What should newcomers carry?", "A dispute about circumcision brings people to Jerusalem. Listen for testimony, Scripture and the voices involved in sending a decision. What burden do the leaders decide against imposing?", "galatians", "2", "2:1-10", "Compare Paul’s account of Titus with the debate in Acts. What is at stake in each passage? The comparison leaves open whether these accounts describe the same visit."],
+  ["philippi", "Lydia and the jailer", "Philippi", "6", "16:11-40", "Who opens a door?", "Lydia invites the travelers home. Later a jailer washes their wounds and serves a meal. Between these scenes, an enslaved girl’s owners lose an income. What do we know about her future, and what does the story leave unanswered?", "philippians", "6", "4:14-18", "How does the church’s later generosity echo the welcome offered in Philippi?"],
+  ["thessalonica", "Jason’s house", "Thessalonica", "7", "17:1-9", "Who pays the price of hospitality?", "A crowd goes looking for Paul and Silas. When the travelers cannot be found, Jason and other believers are taken before the authorities. What risks fall on the hosts?", "first-thessalonians", "2", "2:1-8", "How does Paul describe the relationship behind the public preaching?"],
+  ["berea", "Searching together", "Berea", "7", "17:10-15", "Can eagerness and questions coexist?", "The Bereans welcome the message and examine the Scriptures daily. Watch who helps Paul leave when opponents arrive and who remains behind.", "first-thessalonians", "6", "5:19-22", "What practice would help a group test what it hears without shutting down honest questions?"],
+  ["athens", "At the Areopagus", "Athens", "7", "17:16-34", "Where does Paul begin?", "Paul is troubled by what he sees in the city. Yet his speech begins with an observation about the people and an inscription he has read. Where does he find common ground, and where do his listeners disagree?", "first-corinthians", "4", "9:19-23", "How does Paul describe the effort to meet people where they are?"],
+  ["corinth", "Work and welcome", "Corinth", "7", "18:1-18", "What happens between Sabbaths?", "Paul shares a trade with Priscilla and Aquila. The workshop, synagogue and a neighboring house all become part of the story. Where do working relationships open a door for ministry?", "romans", "8", "16:3-5", "How does Paul remember this couple and the community in their home?"],
+  ["apollos", "Teaching a teacher", "Ephesus", "7", "18:23-28", "How do you correct a gifted speaker?", "Priscilla and Aquila hear Apollos speak boldly. They take him aside and explain the way of God more fully. When he leaves, believers help him find a welcome in Achaia.", "first-corinthians", "1", "3:4-9", "What does Paul’s picture of planting and watering say to people competing over teachers?"],
+  ["ephesus", "A public change", "Ephesus", "7", "19:8-20", "What changes in public?", "The story moves from a synagogue to a lecture hall and then to a public reckoning over costly possessions. Who chooses to give something up, and why does that distinction matter?", "ephesians", "7", "4:22-32", "Which ordinary habits does the letter ask its readers to replace, and what takes their place?"],
+  ["theater", "The theater", "Ephesus", "7", "19:23-41", "What is Demetrius afraid of losing?", "A silversmith brings his colleagues together. Listen for the shift from income to civic pride. Many people in the theater do not even know why they gathered. Who helps quiet the crowd?", "first-corinthians", "8", "16:5-9", "Paul describes opportunity and opposition in Ephesus. What can we compare without assuming he is referring to this particular disturbance?"],
+  ["troas", "A meal upstairs", "Troas", "7", "20:1-12", "What brings comfort after a frightening night?", "The group meets to break bread before Paul leaves. A young man falls from a window, and the gathering stops. Read the last line from the perspective of the people who take him home.", "second-corinthians", "1", "1:3-7", "When have you experienced comfort through the presence of a community?"],
+  ["miletus", "A farewell", "Miletus", "7", "20:17-38", "What will the elders remember?", "Paul calls the elders from Ephesus. He reminds them of tears, work and care for the weak. At the end they kneel together. What does their grief tell us about the relationship?", "first-thessalonians", "2", "2:9-12", "Compare the memories of work and care Paul shares with another church."],
+  ["arrested", "Paul is seized", "Jerusalem", "8", "21:27-40", "What did the crowd actually see?", "An assumption about who entered the temple spreads through the city. The commander hears conflicting reports. Separate what witnesses saw from what they concluded.", "ephesians", "7", "4:25-32", "How might a commitment to truthful speech change the course of a rumor?"],
+  ["appeal", "The appeal", "Caesarea", "8", "25:1-12", "Who gets to decide the venue?", "Festus asks whether Paul is willing to go to Jerusalem. Paul claims his right to appeal to Caesar. What does he say he is willing to face, and what does he refuse?", "philippians", "2", "1:12-20", "How does Paul describe witness under confinement? The letter does not name this hearing."],
+  ["storm", "A storm at sea", "Mediterranean Sea", "8", "27:13-38", "Who gets fed in a crisis?", "A prisoner speaks up when hope is gone. Paul urges everyone aboard to eat and gives thanks in front of them. What practical steps accompany his words of reassurance?", "second-corinthians", "6", "11:23-28", "Read Paul’s list of dangers as a separate account of hardship. Which burdens would a list of travel stops miss?"],
+  ["malta", "A fire in the rain", "Malta", "8", "28:1-10", "Who welcomes the survivors?", "The islanders build a fire for strangers arriving wet and cold. Later Paul prays for a sick man, and the islanders provide supplies for the voyage. Trace the care moving in both directions.", "romans", "7", "12:9-16", "What does hospitality look like when the first people to offer it are strangers?"],
+  ["rome", "An open door", "Rome", "8", "28:11-31", "Why end the story here?", "Believers travel out to meet Paul. In Rome he lives under guard and welcomes visitors. Acts closes with the message still going out. What is left unresolved about Paul, and what is clear about the work?", "philemon", "2", "8-16", "Read a prisoner’s appeal for Onesimus. What would it cost to receive someone as a brother? The place of writing is left open here."]
+ ].map(([key,label,place,lesson,passage,title,prompt,book,number,ref,question])=>{
+  const id='acts-'+key;
+  add('acts',Number(lesson),passage,id,label,direct,'');
+  add(book,Number(number),ref,id,label,'Companion reading','');
+  return {id,label,place,passage,title,prompt,letter:books[book],ref,question};
+ });
+ const actsFor=id=>actsScenes.find(s=>s.id===id);
+ const isStory=id=>episodeFor(id)||gospelFor(id)||actsFor(id);
  const params=new URLSearchParams(location.search);
  const origin=links.find(x=>x.key===params.get('from'));
  const makeLink=(href,text)=>{
@@ -299,7 +338,8 @@
   const summary=document.createElement('summary');summary.textContent='Explore the historical context · Scripture in Time';
   box.append(summary);
   const note=document.createElement('p');note.textContent='Choose a point on the timeline. Ministry and background links show the wider setting. Narrative dates place a story in its biblical setting. Dates are approximate.';
-  if(gospelBooks.includes(rows[0].book))note.textContent='Compare the Gospel passages or follow one book in chapter order. BC dates give earlier historical background.';
+  if(rows.some(x=>actsFor(x.year)))note.textContent='Follow Acts in passage order. Each letter connects by theme. The pairing does not date the letter.';
+  else if(gospelBooks.includes(rows[0].book))note.textContent='Compare the Gospel passages or follow one book in chapter order. BC dates give earlier historical background.';
   else if(rows[0].book==='genesis')note.textContent='Explore Genesis from creation to Joseph. The slider follows the eight lessons in reading order.';
   else if(mosesBooks.includes(rows[0].book))note.textContent='Follow the lessons from Egypt to Moab. Each bar represents a reading. Some lessons bring related passages together.';
   else if(s.slug==='joshua-study')note.textContent='Follow Joshua in passage order. The dates of the events are debated.';
@@ -315,7 +355,7 @@
   const target=params.get('timeline');
   const year=isStory(target)?target:Number(target);
   if(isStory(year)||(Number.isInteger(year)&&year>=4&&year<=1050)){
-   const a=makeLink(timelineURL(year,origin,params.get('person'),params.get('view')==='snapshot'),'← Back to Scripture in Time · '+(gospelFor(year)?.label||episodeFor(year)?.[4]||year+' BC'));
+   const a=makeLink(timelineURL(year,origin,params.get('person'),params.get('view')==='snapshot'),'← Back to Scripture in Time · '+(actsFor(year)?.label||gospelFor(year)?.label||episodeFor(year)?.[4]||year+' BC'));
    a.className='time-return';document.getElementById('book-hero').prepend(a);
   }
   const returning=rows.find(x=>location.hash==='#time-'+x.year);
@@ -356,11 +396,11 @@
    sub.textContent=(person?(readingPeriod(x.year)||'c. '+x.year+' BC')+' · ':'')+x.kind+' · '+books[x.book]+' '+x.passage;
    a.append(sub);group.append(a);
   }
-  if(gospelFor(year))info.append(group);
+  if(gospelFor(year)||actsFor(year))info.append(group);
   else info.querySelector('#people').previousElementSibling.before(group);
  }
  if(window.NLDG_BOOK_STUDY){showLesson();return}
- window.studyTimeline={showTimeline,episodes,gospelScenes};
+ window.studyTimeline={showTimeline,episodes,gospelScenes,actsScenes};
  if(origin){
   const point=links.find(x=>x.key===origin.key&&String(x.year)===(params.get('start')||params.get('story')||params.get('year')))||origin;
   const a=makeLink(origin.href+'#time-'+point.year,'← Return to '+origin.title);

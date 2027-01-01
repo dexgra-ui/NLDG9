@@ -28,7 +28,9 @@
 <script>
 const map=L.map('paul-map',{scrollWheelZoom:false});
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
-const j1=L.layerGroup().addTo(map), j2=L.layerGroup(), j3=L.layerGroup(), rome=L.layerGroup(), sites=L.layerGroup().addTo(map);
+const j1=L.layerGroup(), j2=L.layerGroup(), j3=L.layerGroup(), rome=L.layerGroup(), sites=L.layerGroup().addTo(map);
+const journey=new URLSearchParams(location.search).get('journey');
+(new Map([['j1',j1],['j2',j2],['j3',j3],['rome',rome]]).get(journey)||j1).addTo(map);
 const p={
 antioch:[36.226691,36.171743], salamis:[35.17,33.91], paphos:[34.755667,32.404167], perga:[36.960353,30.853686], attalia:[36.884,30.704], pisidian:[38.306111,31.189167], iconium:[37.8715,32.4846], lystra:[37.601700,32.338400], derbe:[37.348569,33.361453],
 troas:[39.751944,26.158611], philippi:[41.012072,24.284576], thess:[40.637771,22.945767], berea:[40.5244,22.2024], athens:[37.971851,23.726738], corinth:[37.905785,22.878741], ephesus:[37.939125,27.340700],

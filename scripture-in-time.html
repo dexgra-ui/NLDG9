@@ -87,22 +87,35 @@ details p{max-width:85ch;margin-top:10px}
 #passages{min-width:0;flex:1;padding:12px 6px;color:white;background:#152d55;border:1px solid var(--edge);border-radius:9px;font:600 15px system-ui}
 #story-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-top:12px}
 #story-buttons button{font-size:13px;padding:7px 3px}
-#reading-list{--label:110px;display:grid;gap:6px}
-#reading-list p,#prelude p{font-size:14px}
-#story-rail{margin-left:var(--label);background:linear-gradient(#627799,#627799) center/100% 2px no-repeat;display:flex}
-#story-range{height:44px}
-#story-bars{position:relative}
-#story-bars:after{content:"";position:absolute;inset:0 auto 0 calc(var(--label) + 9px + (100% - var(--label) - 18px)*var(--position));width:2px;background:var(--gold);pointer-events:none}
-#story-bars button{width:100%;display:grid;grid-template-columns:var(--label) 1fr;align-items:center;text-align:left;background:transparent;border-color:transparent;padding:0;border-radius:5px;font-size:13px}
-#story-bars button:hover{border-color:#adcfff}
-#story-bars button[aria-pressed=true]{color:var(--gold);background:#ffd34f10}
-#story-bars i{height:12px;border-radius:8px;background:#8ebcff}
-#story-bars button[aria-pressed=true] i{background:var(--gold)}
-#story-bars i.possible{background:linear-gradient(to right,transparent,currentColor 45%);color:#8ebcff}
-#story-bars i.possible.end{transform:scaleX(-1)}
-#story-bars button[aria-pressed=true] i.possible{color:var(--gold)}
+#reading-list{display:grid;gap:6px}
+#reading-list p,#prelude p,#acts-chart p{font-size:14px}
+#reading-list,#acts-chart{--label:145px;--events:#8ebcff;--names:#75dbc6}
+#story-rail,#acts-rail{margin-left:var(--label);background:linear-gradient(#627799,#627799) center/100% 2px no-repeat;display:flex}
+#story-range,#acts-range{height:44px}
+.passage-grid{position:relative;isolation:isolate}
+.passage-grid:after,.passage-grid:before{content:"";position:absolute;pointer-events:none;top:24px;bottom:0;left:calc(var(--label) + 9px);right:9px}
+.passage-grid:before{background:linear-gradient(90deg,#ffffff18 1px,transparent 1px) 0 0/var(--step) 100%;box-shadow:1px 0 #ffffff18;z-index:-1}
+.passage-grid:after{left:calc(var(--label) + 9px + (100% - var(--label) - 18px)*var(--position));width:2px;background:var(--gold)}
+.passage-grid small{display:block;color:var(--events);margin:10px 0 3px}
+.passage-grid small.people-label{color:var(--names)}
+.passage-axis{margin:0 9px 0 calc(var(--label) + 9px);height:22px;position:relative;color:var(--light);font-size:12px}
+.passage-axis span{position:absolute;transform:translateX(-50%)}
+.passage-axis .current{color:var(--gold);font-weight:700}
+.passage-grid button{width:100%;display:grid;grid-template-columns:var(--label) 1fr;align-items:center;text-align:left;background:transparent;border:0;padding:0;border-radius:5px;font-size:13px;min-height:42px}
+.passage-grid button:hover{box-shadow:inset 0 0 0 1px #adcfff}
+.passage-grid button[aria-pressed=true]{color:var(--gold);background:#ffd34f10}
+.passage-grid strong{padding-right:6px;overflow-wrap:anywhere}
+.passage-grid .marks{margin:0 9px;position:relative;height:14px}
+.marks i{position:absolute;height:100%;border-radius:6px;background:var(--events);opacity:.48}
+.marks i.lit{opacity:1}
+.marks i.possible{background:linear-gradient(to right,transparent,var(--events) 50%)}
+.marks i.end{transform:scaleX(-1)}
+.passage-grid .person i{background:var(--names)}
+.passage-grid .person{color:var(--light)}
+.passage-grid .person.present{color:white}
+@media(max-width:840px){#reading-list,#acts-chart{--label:116px}}
 #era-link{text-align:left;border-style:dashed;color:#cfdeff;margin-top:6px}
-@media(max-width:470px){#story-buttons{grid-template-columns:1fr 1fr}#reading-list{--label:96px}}
+@media(max-width:470px){#story-buttons{grid-template-columns:1fr 1fr}#reading-list,#acts-chart{--label:100px}}
 @media(max-width:470px){#story-books{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#story-books button{font-size:12px;padding:6px 1px}#story-steps button{padding:8px}#passages{font-size:13px}}
 @media(max-width:540px){#story-books.moses-books{display:grid;grid-template-columns:1fr 1fr;gap:6px}}
 #acts-panel,#gospel-panel{margin-bottom:16px}
@@ -114,7 +127,7 @@ details p{max-width:85ch;margin-top:10px}
 #acts-panel button,#gospel-panel button{padding:7px;font-size:13px;min-height:44px}
 #gospel-chart{--label:86px}
 #gospel-chart p{margin:6px 0}
-#acts-rail,#gospel-rail{display:flex;background:linear-gradient(#61799c,#61799c) center/100% 2px no-repeat}
+#gospel-rail{display:flex;background:linear-gradient(#61799c,#61799c) center/100% 2px no-repeat}
 #gospel-range{height:44px}
 .gospel-row{display:grid;grid-template-columns:var(--label) repeat(6,minmax(0,1fr));align-items:center}
 .gospel-row strong{font-size:14px;color:var(--tone)}
@@ -137,13 +150,8 @@ details p{max-width:85ch;margin-top:10px}
 @media(max-width:500px){#acts-groups,#gospel-scenes{grid-template-columns:1fr 1fr}#gospel-chart{--label:70px}.gospel-row strong{font-size:12px}#acts-panel select,#gospel-panel select{font-size:13px}}
 #acts-steps{margin-top:12px}
 #acts-steps button{min-width:44px;font-size:17px}
-#acts-range{height:44px}
-#chart:has(#acts-chart:not([hidden])){align-self:start}
-#acts-route{display:grid;gap:10px;margin-top:14px;background:linear-gradient(var(--edge),var(--edge)) 21px center/2px 90% no-repeat}
-#acts-route button{display:grid;grid-template-columns:42px 1fr;align-items:center;text-align:left;padding:9px 6px 9px 0}
-#acts-route b{text-align:center;font-size:18px}
-#acts-route span{font-size:14px}
-#acts-route em{display:block;font:400 13px/1.5 system-ui}
+#acts-chart p{margin-top:6px}
+#chart:has(#acts-chart:not([hidden])),#chart:has(#reading-list:not([hidden])){align-self:start}
 #info .acts-map{display:block;margin:14px 0}
 </style>
 <nav><strong>NLDG</strong><div class="flex"><a href="resource-center.html">Resources</a> · <a href="biblical-people-genealogy.html">People</a> · <a href="biblical-maps.html">Maps</a></div></nav>
@@ -187,7 +195,6 @@ details p{max-width:85ch;margin-top:10px}
   <select id="acts-select" aria-label="Choose an Acts reading"></select>
   <button id="acts-next" aria-label="Next Acts reading">→</button>
  </div>
- <div id="acts-rail"><input id="acts-range" type="range" min="0" aria-label="Acts reading"></div>
 </section>
 <section id="gospel-panel" class="panel" hidden aria-label="Life and ministry of Jesus">
  <small id="gospel-stage"></small>
@@ -220,7 +227,9 @@ details p{max-width:85ch;margin-top:10px}
 <section class="panel" id="chart" aria-label="Overlapping reigns and ministries">
 <div id="acts-chart" hidden>
  <small id="acts-heading"></small>
- <div id="acts-route" role="group" aria-label="Readings in this section"></div>
+ <p id="acts-note">Follow the numbered readings in passage order. Blue bars mark events. Green bars show where selected people appear. Tap a name to follow that person.</p>
+ <div id="acts-rail"><input id="acts-range" type="range" min="0" aria-label="Acts reading in this section" aria-describedby="acts-note"></div>
+ <div id="acts-route" class="passage-grid" role="group" aria-label="Readings in this section"></div>
 </div>
 <div id="gospel-chart" hidden>
  <small>Compare the accounts</small>
@@ -531,7 +540,7 @@ const shortNames={
  shiloh:'Shiloh',mizpah:'Mizpah'};
 readingList.innerHTML='<small id="path-label"></small><p id="path-note"></p>'+
  '<div id="story-rail"><input type="range" min="0" id="story-range" aria-label="Passage in reading order" aria-describedby="path-note"></div>'+
- '<div id="story-bars"></div><button id="era-link">◇ Ruth · During the judges, exact time unknown →</button>';
+ '<div id="story-bars" class="passage-grid"></div><button id="era-link">◇ Ruth · During the judges, exact time unknown →</button>';
 el('era-link').onclick=()=>{openReading('ruth');el('story-range').focus()};
 const storyRange=el('story-range');
 storyRange.oninput=()=>displayReading(readings.filter(x=>x[1]===currentReading[1])[storyRange.value]);
@@ -548,36 +557,89 @@ function drawStories(group,item){
   ?'Faded ends show a possible overlap in different regions. The dates of Jephthah and Samson are uncertain.'
   :book==='ruth'?'Ruth 1:1 places this family in the days of the judges without naming a judge.'
   :'Follow Samuel from Shiloh to Mizpah before Israel asks for a king.'));
+ el('path-note').textContent+=' Green bars trace selected people across readings. Tap a name to follow that person.';
  el('era-link').hidden=book!=='judges';
  storyRange.max=group.length-1;
  storyRange.value=index;
  storyRange.setAttribute('aria-valuetext',labels[book]+' '+passage+' '+title);
- const bars=el('story-bars'),buttons=el('story-buttons');
- bars.style.setProperty('--position',index/(group.length-1));
- if(bars.dataset.book!==book){
-  bars.dataset.book=book;
-  bars.replaceChildren();
-  buttons.replaceChildren();
-  group.forEach((x,i)=>{
-   const step=100/(group.length-1);
-   const start=Math.max(0,(i-(x[0]==='samson' ? 0.8 : 0.42))*step);
-   const end=Math.min(100,(i+(x[0]==='jephthah' ? 0.8 : 0.42))*step);
-   for(const parent of [buttons,bars]){
-    const b=button(shortNames[x[0]],()=>displayReading(x));
-    b.setAttribute('aria-label',shortNames[x[0]]+', '+labels[book]+' '+x[3]+', '+x[4]);
-    if(parent===bars){
-     const bar=document.createElement('i');
-     if(x[0]==='jephthah')bar.className='possible end';
-     if(x[0]==='samson')bar.className='possible';
-     bar.style.marginLeft=start+'%';
-     bar.style.width=(end-start)+'%';
-     b.append(bar);
-    }
-    parent.append(b);
+ const buttons=el('story-buttons');
+ if(buttons.dataset.book!==book){
+  buttons.dataset.book=book;
+  buttons.replaceChildren(...group.map(x=>button(shortNames[x[0]],()=>displayReading(x))));
+ }
+ Array.from(buttons.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+ drawPassages(el('story-bars'),book,index,group.map(x=>({
+  id:x[0],label:shortNames[x[0]],ref:labels[book]+' '+x[3],names:x[6].split('|'),open:()=>displayReading(x)
+ })));
+}
+// Positions represent readings, never elapsed years or lifespans.
+function drawPassages(grid,key,index,items,offset=0){
+ const step=100/(items.length-1);
+ grid.style.setProperty('--position',index/(items.length-1));
+ if(grid.dataset.section!==key){
+  grid.dataset.section=key;
+  grid.style.setProperty('--step',step+'%');
+  const axis=document.createElement('div');
+  axis.className='passage-axis';
+  axis.setAttribute('aria-hidden','true');
+  grid.replaceChildren(axis);
+  const heading=(text,style)=>{
+   const h=document.createElement('small');
+   h.className=style;
+   h.textContent=text;
+   grid.append(h);
+  };
+  const people=new Map();
+  function row(label,indices,person){
+   const b=button('',()=>{
+    const at=Number(grid.dataset.index);
+    const next=indices.find(i=>i>at)??indices[0];
+    items[next].open();
+   });
+   b.className=person?'person':'event';
+   const name=document.createElement('strong'),marks=document.createElement('span');
+   name.textContent=label;
+   marks.className='marks';
+   b.append(name,marks);
+   for(const i of indices){
+    const id=items[i].id;
+    const start=Math.max(0,i-(!person&&id==='samson' ? .8 : .4));
+    const end=Math.min(items.length-1,i+(!person&&id==='jephthah' ? .8 : .4));
+    const mark=document.createElement('i');
+    mark.dataset.at=i;
+    mark.style.left=start*step+'%';
+    mark.style.width=(end-start)*step+'%';
+    if(!person&&id==='jephthah')mark.className='possible end';
+    if(!person&&id==='samson')mark.className='possible';
+    marks.append(mark);
+   }
+   b.title=label+' · '+indices.map(i=>items[i].ref).join(', ');
+   b.setAttribute('aria-label',b.title);
+   grid.append(b);
+  }
+  heading('Events','events-label');
+  items.forEach((item,i)=>{
+   const tick=document.createElement('span');
+   tick.style.left=step*i+'%';
+   tick.textContent=offset+i+1;
+   axis.append(tick);
+   row(item.label,[i],false);
+   for(const name of item.names){
+    if(!people.has(name))people.set(name,[]);
+    people.get(name).push(i);
    }
   });
+  heading('People','people-label');
+  for(const [name,indices] of people)row(name,indices,true);
  }
- for(const parent of [buttons,bars])Array.from(parent.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+ grid.dataset.index=index;
+ grid.querySelectorAll('.passage-axis span').forEach((tick,i)=>tick.classList.toggle('current',i===index));
+ grid.querySelectorAll('button').forEach(b=>{
+  const selected=!!b.querySelector('[data-at="'+index+'"]');
+  if(b.classList.contains('person'))b.classList.toggle('present',selected);
+  else b.setAttribute('aria-pressed',selected);
+  b.querySelectorAll('i').forEach(mark=>mark.classList.toggle('lit',selected));
+ });
 }
 let currentActs=null;
 function readingMode(active){
@@ -793,6 +855,14 @@ el('gospel-back').onclick=()=>displayGospel(gospelPath[gospelPath.indexOf(curren
 el('gospel-next').onclick=()=>displayGospel(gospelPath[gospelPath.indexOf(currentGospel)+1]);
 const actsScenes=window.studyTimeline?.actsScenes||[];
 const actsMenu=el('acts-select'),actsRange=el('acts-range');
+const actsPeople={
+ witness:'Jesus|Peter|Mary',pentecost:'Peter',bread:'Peter',gate:'Peter|John',widows:'Stephen|Philip',
+ stephen:'Stephen|Saul',philip:'Philip|Ethiopian official',damascus:'Saul|Ananias',cornelius:'Peter|Cornelius',antioch:'Barnabas|Saul',
+ sending:'Barnabas|Paul|John Mark',cyprus:'Barnabas|Paul|Sergius Paulus',pisidia:'Paul|Barnabas',lystra:'Paul|Barnabas',council:'Paul|Barnabas|Peter|James',
+ philippi:'Paul|Silas|Lydia|Jailer',thessalonica:'Paul|Silas|Jason',berea:'Paul|Silas|Timothy',athens:'Paul|Dionysius|Damaris',corinth:'Paul|Priscilla|Aquila|Silas|Timothy',
+ apollos:'Paul|Apollos|Priscilla|Aquila',ephesus:'Paul',theater:'Paul|Demetrius|Gaius|Aristarchus',troas:'Paul|Eutychus|Aristarchus',miletus:'Paul|Ephesian elders',
+ arrested:'Paul',appeal:'Paul|Festus',storm:'Paul',malta:'Paul|Publius',rome:'Paul'
+};
 const actsStages=[
  ['Jerusalem','The church in Jerusalem'],
  ['Beyond Jerusalem','Scattered witnesses'],
@@ -810,26 +880,21 @@ function displayActs(scene){
  const index=actsScenes.indexOf(scene),stage=Math.floor(index/5);
  const [label,heading,journey]=actsStages[stage];
  el('acts-stage').textContent='Acts '+scene.passage+' · '+(index+1)+' of '+actsScenes.length;
- el('acts-title').textContent=scene.label;
+ el('acts-title').textContent=scene.label+' · '+scene.place;
  el('acts-heading').textContent=heading;
  el('acts-back').disabled=index===0;
  el('acts-next').disabled=index===actsScenes.length-1;
  actsMenu.value=scene.id;
- actsRange.value=index;
  actsRange.setAttribute('aria-valuetext',el('acts-stage').textContent+' · '+scene.label);
  el('jump').textContent='Read Acts '+scene.passage+' ↓';
  Array.from(el('acts-groups').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===stage));
- const route=el('acts-route');
- if(route.dataset.stage!==String(stage)){
-  route.dataset.stage=stage;
-  route.replaceChildren();
-  actsScenes.slice(stage*5,stage*5+5).forEach((s,i)=>{
-   const stop=button('',()=>displayActs(s));
-   stop.innerHTML='<b>'+(stage*5+i+1)+'</b><span>'+s.label+'<em>'+s.place+' · Acts '+s.passage+'</em></span>';
-   route.append(stop);
-  });
- }
- Array.from(route.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index%5));
+ const section=actsScenes.slice(stage*5,stage*5+5);
+ actsRange.min=stage*5;
+ actsRange.max=stage*5+section.length-1;
+ actsRange.value=index;
+ drawPassages(el('acts-route'),heading,index%5,section.map(s=>({
+  id:s.id,label:s.label,ref:'Acts '+s.passage,names:actsPeople[s.id.slice(5)].split('|'),open:()=>displayActs(s)
+ })),stage*5);
  const info=el('info');
  const companion=scene.letter+' '+(scene.letter==='Philemon'?'1:':'')+scene.ref;
  info.innerHTML='<small>'+scene.place+'</small><h2>'+scene.title+'</h2><p>'+scripture('Acts '+scene.passage)+'</p><p>'+scene.prompt+'</p>'+
@@ -861,7 +926,6 @@ if(actsScenes.length){
  el('period-menu').add(new Option(el('acts').textContent,'acts'));
  actsStages.forEach(([label],i)=>el('acts-groups').append(button(label,()=>displayActs(actsScenes[i*5]))));
  actsScenes.forEach(s=>actsMenu.add(new Option(s.label,s.id)));
- actsRange.max=actsScenes.length-1;
  actsRange.oninput=()=>displayActs(actsScenes[actsRange.value]);
  actsMenu.onchange=()=>displayActs(actsScenes[actsMenu.selectedIndex]);
  el('acts-back').onclick=()=>displayActs(actsScenes[actsMenu.selectedIndex-1]);

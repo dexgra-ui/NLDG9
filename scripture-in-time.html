@@ -192,6 +192,20 @@ details p{max-width:85ch;margin-top:10px}
 <button id="letters" hidden>Letters · Revelation</button>
 </div>
 <select id="period-menu" aria-label="Choose a period"></select>
+<section id="wisdom-context" class="panel" hidden aria-label="Related wisdom and prophetic readings">
+ <h2 style="font-size:1rem;margin:0 0 6px">Wisdom &amp; Prophets · Related readings</h2>
+ <p id="wisdom-context-note" style="margin:0 0 8px"></p>
+ <div id="wisdom-context-links" class="flex" style="justify-content:flex-start;gap:12px;flex-wrap:wrap"></div>
+ <p style="margin:8px 0 0"><a href="timeline-wisdom-prophets.html">Explore all seven books →</a></p>
+</section>
+<script>
+function showWisdomContext(items,note){
+ const panel=document.getElementById('wisdom-context'),links=document.getElementById('wisdom-context-links');
+ panel.hidden=!items.length;links.replaceChildren();
+ document.getElementById('wisdom-context-note').textContent=note||'Related readings, not fixed dates of composition.';
+ for(const [slug,label] of items){const a=document.createElement('a');a.href='timeline-wisdom-prophets.html#'+slug;a.textContent=label+' →';links.append(a);}
+}
+</script>
 <section id="letters-panel" class="panel" hidden aria-label="New Testament letters and Revelation">
  <small id="letters-stage"></small>
  <h2 id="letters-title" aria-live="polite"></h2>
@@ -690,6 +704,7 @@ function displayReading(item){
  const [id,book,n,passage,title,place,names,story,...refs]=item;
  readingMode(true);
  const section=readingPeriodFor(book);
+ showWisdomContext(section==='genesis'?[['job','Job'],['song-of-songs','Song of Songs · thematic connection']]:[],'Thematic connections; Job’s historical setting and date are uncertain.');
  el('period-menu').value=section;
  el('story-books').hidden=section==='genesis';
  el('story-books').classList.toggle('moses-books',section==='moses');
@@ -775,6 +790,7 @@ function setGospelOrder(order){
  gospelRange.max=gospelPath.length-1;
 }
 function storyMode(mode,prefix,description){
+ showWisdomContext([]);
  currentReading=null;
  currentGospel=null;
  readingMode(false);
@@ -905,6 +921,7 @@ function displayActs(scene){
  const focused=document.activeElement;
  storyMode('acts','acts','Readings in Acts');
  currentActs=scene;
+ if(scene.id==='acts-pentecost')showWisdomContext([['joel','Joel 2 · Peter’s quotation']],'Acts 2:16–21 connects Pentecost to Joel’s prophecy.');
  const index=actsScenes.indexOf(scene),stage=Math.floor(index/5);
  const [label,heading,journey]=actsStages[stage];
  el('acts-stage').textContent='Acts '+scene.passage+' · '+(index+1)+' of '+actsScenes.length;
@@ -969,6 +986,7 @@ function displayLetter(scene){
  const focused=document.activeElement;
  storyMode('letters','letters','Passage order in '+scene.bookName);
  currentLetter=scene;
+ if(scene.book==='james'&&scene.number===10)showWisdomContext([['job','Job · endurance']],'James 5:11 recalls Job’s endurance.');
  const group=byBook.get(scene.book),index=scene.number-1;
  const vision=scene.book==='revelation';
  const singleChapter=['philemon','second-john','third-john','jude'].includes(scene.book);
@@ -1028,6 +1046,8 @@ if(letters.length){
 
 el('period-menu').onchange=e=>{if(e.target.value==='letters')return displayLetter(letters[0]);if(e.target.value==='acts')return beginActs();if(e.target.value==='gospels')return beginGospels();if(readingStarts[e.target.value])return openReading(readingStarts[e.target.value]);const i=Number(e.target.value);period(i,periods[i][3])};
 function period(index,focusYear){
+ const wisdomByPeriod={solomon:[['proverbs','Proverbs'],['ecclesiastes','Ecclesiastes'],['song-of-songs','Song of Songs']],recovery:[['jonah','Jonah']],early:[['jonah','Jonah']],late:[['proverbs','Proverbs · Hezekiah’s scribes']],exile:[['obadiah','Obadiah']],babylon:[['obadiah','Obadiah']],temple:[['joel','Joel · possible postexilic setting']],walls:[['joel','Joel · possible postexilic setting']]};
+ showWisdomContext(wisdomByPeriod[periods[index][0]]||[]);
  currentGospel=null;currentReading=null;readingMode(false);
  el('period-menu').value=index;
  [,startYear,endYear]=periods[index];

@@ -1,6 +1,6 @@
 // Shared by the timeline and English lessons. Years are viewing points, not dates of composition.
 (()=>{
- const books={genesis:'Genesis',exodus:'Exodus',leviticus:'Leviticus',numbers:'Numbers',deuteronomy:'Deuteronomy',joshua:'Joshua',judges:'Judges',ruth:'Ruth','first-samuel':'1 Samuel','second-samuel':'2 Samuel','first-chronicles':'1 Chronicles',psalms:'Psalms','first-kings':'1 Kings','second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah',jeremiah:'Jeremiah',ezekiel:'Ezekiel',zephaniah:'Zephaniah',nahum:'Nahum',habakkuk:'Habakkuk',lamentations:'Lamentations',daniel:'Daniel',ezra:'Ezra',nehemiah:'Nehemiah',esther:'Esther',haggai:'Haggai',zechariah:'Zechariah',malachi:'Malachi'};
+ const books={matthew:'Matthew',luke:'Luke',john:'John',genesis:'Genesis',exodus:'Exodus',leviticus:'Leviticus',numbers:'Numbers',deuteronomy:'Deuteronomy',joshua:'Joshua',judges:'Judges',ruth:'Ruth','first-samuel':'1 Samuel','second-samuel':'2 Samuel','first-chronicles':'1 Chronicles',psalms:'Psalms','first-kings':'1 Kings','second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah',jeremiah:'Jeremiah',ezekiel:'Ezekiel',zephaniah:'Zephaniah',nahum:'Nahum',habakkuk:'Habakkuk',lamentations:'Lamentations',daniel:'Daniel',ezra:'Ezra',nehemiah:'Nehemiah',esther:'Esther',haggai:'Haggai',zechariah:'Zechariah',malachi:'Malachi'};
  const links=[];
  function add(book,number,passage,year,label,kind,names){
   links.push({book,number,passage,year,label,kind,names:names.split('|'),key:book+'-'+number,
@@ -150,6 +150,11 @@
  add('nehemiah',6,'6:15–19',445,'The wall is finished',direct,'Nehemiah');
  add('nehemiah',7,'8',445,'Ezra reads and the people respond',background,'Ezra|Nehemiah');
  add('nehemiah',8,'13:4–14',432,'Nehemiah returns to the royal court',direct,'Nehemiah|Artaxerxes I');
+ // The years locate historical background, not dates of Gospel scenes.
+ add('john',4,'10:22–30',164,'Why the Festival of Dedication matters',background,'Maccabean revolt');
+ add('matthew',1,'2:1–8',37,'Herod takes Jerusalem',background,'Herod the Great|Roman power');
+ add('luke',1,'1:5–13',37,'The reign named in Luke’s opening',background,'Herod the Great');
+ add('john',1,'2:18–22',20,'Herod begins expanding the temple',background,'Temple expansion');
  // These episodes are identified by passages, without an assumed BC year.
  const episodes=[
   ['creation','genesis',1,'1:1–2:3','Who bears God’s image?','Heavens and earth','Humankind','Listen for the rhythm of evening and morning. On the sixth day, God gives both women and men the work of caring for creation. On the seventh, God rests. How might that rhythm change what we expect from the people who work alongside us?','Genesis 1:26-31','Genesis 2:1-3'],
@@ -248,7 +253,8 @@
   const summary=document.createElement('summary');summary.textContent='Explore the historical context · Scripture in Time';
   box.append(summary);
   const note=document.createElement('p');note.textContent='Choose a point on the timeline. Ministry and background links show the wider setting. Narrative dates place a story in its biblical setting. Dates are approximate.';
-  if(rows[0].book==='genesis')note.textContent='Explore Genesis from creation to Joseph. The slider follows the eight lessons in reading order.';
+  if(['john','luke','matthew'].includes(rows[0].book))note.textContent='These years mark historical background. The Gospel scenes take place later.';
+  else if(rows[0].book==='genesis')note.textContent='Explore Genesis from creation to Joseph. The slider follows the eight lessons in reading order.';
   else if(mosesBooks.includes(rows[0].book))note.textContent='Follow the lessons from Egypt to Moab. Each bar represents a reading. Some lessons bring related passages together.';
   else if(s.slug==='joshua-study')note.textContent='Follow Joshua in passage order. The dates of the events are debated.';
   else if(rows.some(x=>episodeFor(x.year)))note.textContent='Explore these stories by passage. The exact years and overlaps of individual judges remain uncertain.';
@@ -261,7 +267,7 @@
   }
   context.after(box);
   const year=episodeFor(params.get('timeline'))?.[0]||Number(params.get('timeline'));
-  if(episodeFor(year)||(Number.isInteger(year)&&year>=432&&year<=1050)){
+  if(episodeFor(year)||(Number.isInteger(year)&&year>=4&&year<=1050)){
    const a=makeLink(timelineURL(year,origin,params.get('person'),params.get('view')==='snapshot'),'← Back to Scripture in Time · '+(episodeFor(year)?.[4]||year+' BC'));
    a.className='time-return';document.getElementById('book-hero').prepend(a);
   }
@@ -282,6 +288,10 @@
  function showTimeline(info,year,person,snapshot){
   const matches=links.filter(x=>{
    if(episodeFor(x.year)||episodeFor(year))return x.year===year;
+   if(year<432&&x.year<432&&!person){
+    if(x.year===37)return year<=37;
+    if(x.year===20)return year<=20;
+   }
    if(person==='David before the throne')return x.year>1010&&x.names.includes('David');
    return person?x.names.includes(person):x.year===year;
   });

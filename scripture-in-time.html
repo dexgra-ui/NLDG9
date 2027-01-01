@@ -78,7 +78,7 @@ details p{max-width:85ch;margin-top:10px}
  #jump{display:block;margin:0 auto 14px;text-align:center;font-size:14px}
  #events button{min-height:39px}
 }
-#story-note{font-size:14px;margin:0 0 14px;border-left:3px solid var(--gold);padding-left:12px}
+#bridge-note,#story-note{font-size:14px;margin:0 0 14px;border-left:3px solid var(--gold);padding-left:12px}
 @media(max-width:420px){#ticks{font-size:10px}#ticks span:nth-child(even){display:none}}
 #prelude{margin-bottom:16px}
 #prelude h2{margin:6px 0}
@@ -108,8 +108,8 @@ details p{max-width:85ch;margin-top:10px}
 </style>
 <nav><strong>NLDG</strong><div class="flex"><a href="resource-center.html">Resources</a> · <a href="biblical-people-genealogy.html">People</a> · <a href="biblical-maps.html">Maps</a></div></nav>
 <main>
-<header><div><small>From creation to exile and return</small>
-<h1>Scripture in Time</h1><p>Follow the story from creation to Samuel by passage, then explore the years from about 1050 to 432 BC.</p></div>
+<header><div><small>From creation to the world of the Gospels</small>
+<h1>Scripture in Time</h1><p>Follow the story from creation to Samuel by passage, then explore the years from about 1050 to 4 BC.</p></div>
 <div class="flex"><button id="timeline" aria-pressed="true">Timeline</button><button id="snapshot" aria-pressed="false">Snapshot</button></div></header>
 <div class="flex" id="periods" role="group" aria-label="Choose a period" style="margin-bottom:18px;justify-content:flex-start">
 <button id="genesis">Genesis · Creation to Joseph</button>
@@ -131,6 +131,9 @@ details p{max-width:85ch;margin-top:10px}
 <button id="temple">539–515 BC · Rebuilding the temple</button>
 <button id="susa">515–465 BC · Esther in Persia</button>
 <button id="walls">465–432 BC · Ezra and Nehemiah</button>
+<button id="greek">431–201 BC · Persia to Greek rule</button>
+<button id="revolt">200–64 BC · Maccabees</button>
+<button id="rome">63–4 BC · Rome and Herod</button>
 </div>
 <select id="period-menu" aria-label="Choose a period"></select>
 <section id="prelude" class="panel" hidden aria-label="Before Saul">
@@ -145,17 +148,23 @@ details p{max-width:85ch;margin-top:10px}
 <div class="flex"><button id="earlier" aria-label="One year earlier">←</button><output id="year" for="slider"></output><button id="later" aria-label="One year later">→</button></div>
 <div id="events"></div></div>
 <p id="story-note" hidden>Years are approximate. Use the story buttons to explore a reign. Short bars mark appearances in the story.</p>
+<p id="bridge-note" hidden>Between the Testaments · Dates are approximate. Gospel links show later connections. The slider does not date Jesus’ birth.</p>
 <a id="jump" href="#info">Explore this year ↓</a>
 <div class="layout" id="layout">
 <section class="panel" id="chart" aria-label="Overlapping reigns and ministries">
 <div id="plot">
 <div id="rail"><input id="slider" type="range" min="0" max="32" aria-label="Year, moving forward in time"><div id="ticks"></div></div>
 <div class="grid"><div id="line"></div></div><div id="rows"></div></div>
-<p id="hint">Drag the gold dot to change years. Select a name to explore. Bright bars cross the selected year.</p>
+<p id="hint">Drag the gold dot to change years. Select a row to explore. Bright bars cross the selected year.</p>
 </section>
 <aside id="info" tabindex="-1" aria-label="Study details"></aside>
 </div>
-<details><summary>How to read the dates and sources</summary>
+<details id="sources"><summary>How to read the dates and sources</summary>
+<p><strong>Between the Testaments.</strong> The intertestamental period is part of the wider Second Temple era. The bars show broad periods of rule and activity within the displayed years. Shared endpoints mark transitions. Roman power and temple construction continue beyond 4 BC. We use the conventional date for Herod’s death as a stopping point. The timeline does not assign a birth year to Jesus.</p>
+<p>For the change of empires, see <a href="https://enterthebible.org/time-period/judea-during-hellenistic-rule/">Judea under Greek rule</a>, <a href="https://thetorah.com/article/ptolemy-iv-decree-to-crush-the-jews-with-drunken-elephants-3-maccabees">the Ptolemies and Panium</a>, and <a href="https://enterthebible.org/glossary/septuagint/">the Septuagint</a>. The Greek Scriptures bar represents several generations of translation.</p>
+<p>For the revolt and its aftermath, compare <a href="https://enterthebible.org/time-period/maccabees-and-hasmoneans/">the Maccabees and Hasmoneans</a> with <a href="https://bible.usccb.org/bible/1maccabees/4">1 Maccabees 4</a> and <a href="https://thetorah.com/article/chanukah-not-judah-maccabees-holiday">the history of Hanukkah</a>. We use 164 BC for the rededication. Some chronologies differ by a year.</p>
+<p>See also <a href="https://www.myjewishlearning.com/article/palestine-under-hasmonean-rule/">the Hasmonean dynasty</a>, <a href="https://enterthebible.org/time-period/judea-during-roman-rule/">Judea under Rome</a>, <a href="https://www.cambridge.org/core/books/abs/cambridge-history-of-judaism/herodian-temple/B9397E1BC3AB3CD01FB4B78B666B5EC0">the Herodian temple</a> and <a href="https://bible.usccb.org/bible/matthew/2">Matthew 2</a>.</p>
+
 <p>Genesis follows the eight lessons from creation to Joseph. Each bar marks one lesson, regardless of how many generations the passage covers.</p>
 <p>Exodus through Deuteronomy follows the study lessons. Bar lengths do not measure the time spent at a location. No calendar year is assigned to the Exodus. Joshua follows the order of the book. Compare Joshua 11:23 with 13:1 and Judges 1 for different perspectives on the land. The approximate range for the judges follows Enter the Bible. Estimates vary, and the transition to kingship overlaps this range. Before Saul, the slider follows passages in each book. Bar lengths do not measure years. Judges 10:7 mentions Philistine and Ammonite pressure together. That leaves room for regional overlap without establishing that Jephthah and Samson met. Ruth 1:1 gives the era. Eli and Samuel appear together in 1 Samuel 3. See <a href="https://enterthebible.org/time-period/period-of-the-judges/">the period of the judges</a> and <a href="https://bible.usccb.org/bible/ruth/1">Ruth 1</a>.</p>
 <p>BC years count down as time moves forward. Bars show approximate reigns or broad ministry periods, clipped to this window. Two rulers can share a transition year. A short mark at a chart edge means the reign touches that period. Jotham governed alongside Uzziah from about 750 BC before ruling alone around 742 BC. In Israel, several kings changed in quick succession. A mark for Shallum represents just one month. The order comes from 2 Kings 15. The dates for Israel’s rapid succession after Jeroboam II follow the first column of the comparison chart. Some chronologies count shared rule differently, especially for Ahaz and Hezekiah. This view uses 715 BC for their transition and about 722 BC for Samaria’s fall.</p>
@@ -170,7 +179,7 @@ details p{max-width:85ch;margin-top:10px}
 <p>For further reading see <a href="https://enterthebible.org/time-period/exile/">Enter the Bible on the exile</a>, <a href="https://enterthebible.org/courses/jeremiah/lessons/background-of-jeremiah/">Jeremiah’s historical setting</a> and <a href="https://www.britishmuseum.org/sites/default/files/2019-10/Babylon_Teachers_Resource.pdf#page=4">the British Museum’s history of Babylon</a>.</p>
 <p>Compare <a href="https://www.ibiblio.org/freebiblecommentary/pdf/EN/BibleStudyCharts.pdf#page=18">Bible Study Charts, kings of Judah and Israel</a>, <a href="https://www.biblecharts.org/wp-content/uploads/2024/04/Chart-Some-Major-Prophets-in-the-Old-Testament.pdf">Isaiah and Micah estimates</a>, <a href="https://www.humblechurchofchrist.com/Humble%20CD%20Recordings/2020%20Bible%20Survey/BibleSurvey%20019010%2011pt.pdf#page=57">Amos and Hosea estimates</a>, <a href="https://www.metmuseum.org/ja/toah/hd/meru/hd_meru.htm">The Met’s Assyrian rulers</a> and <a href="https://www.britishmuseum.org/sites/default/files/2019-09/Arab_World_Resource_Web.pdf#page=27">the British Museum’s account of Lachish</a>.</p>
 </details></main>
-<script src="study-timeline.js?v=9"></script>
+<script src="study-timeline.js?v=10"></script>
 <script>
 const el=id=>document.getElementById(id);
 const data=[
@@ -356,17 +365,59 @@ const events=[
  [450,'Malachi','Worship after the return','This approximate setting helps us read Malachi. The temple is functioning, yet the prophet questions worship and the treatment of vulnerable neighbors. The book gives no exact year.','Malachi 1:6-14','Malachi 3:5'],
  [445,'Walls','Jerusalem rebuilds its walls','Read Nehemiah’s request to the king, then hear the families struggling with debt. What would it mean to finish a wall while neighbors lost their homes?','Nehemiah 2:1-9','Nehemiah 5:1-13','Nehemiah 6:15-16'],
  [432,'Return to court','Nehemiah returns to the king','After twelve years as governor, Nehemiah returns to the Persian court. What does he find when he later comes back to Jerusalem?','Nehemiah 5:14','Nehemiah 13:6-14']];
+// Historical periods and reading windows. These bars stop at the chart boundaries.
+const bridgeGroups=[
+ ['Rule in Judea','#89baff',[
+  ['Persian rule',431,332,'The Persian administration continues after Nehemiah. A local governor answers to a distant king. Reread Nehemiah’s account of food allowances. What did he believe he owed the people under his authority?','Nehemiah 5:14-19'],
+  ['Alexander',332,323,'Alexander brings the region under Macedonian control. Greek language and customs spread unevenly. A change of ruler does not tell us what language a family spoke at home.'],
+  ['Rival successors',323,301,'Alexander’s generals compete for his empire. For families living between Egypt and Syria, the contest means uncertainty about who will collect taxes or send an army through their fields.'],
+  ['Ptolemaic rule',301,200,'The Ptolemies govern from Egypt. Alexandria becomes an important center of Jewish life in Greek. What can a community preserve by translating its sacred writings?'],
+  ['Seleucid rule',200,142,'A dynasty based in Syria gains control of Judea. Policies change from king to king. Compare the pressure described in 1 Maccabees 1 with the concessions to Simon in chapter 13.','1 Maccabees 1:41-50','1 Maccabees 13:36-42'],
+  ['Hasmonean rule',142,63,'The family that led the revolt comes to govern Judea. Its leaders combine religious and political authority. What questions would you ask a priest who also commanded an army?','1 Maccabees 14:41-47'],
+  ['Roman power',63,4,'Rome exercises power through local rulers as well as armies. Herod governs with Roman support. Why might the news of another king trouble the court in Matthew’s account?','Matthew 2:1-6']]],
+ ['Jewish life and worship','#6ddac2',[
+  ['Greek Scriptures',300,100,'Jewish translators begin with the Torah in Greek. Other books follow over generations. The name Septuagint now covers a larger collection. Think about the difference between hearing Scripture in a familiar language and needing an interpreter.','Nehemiah 8:7-8'],
+  ['Maccabean revolt',167,142,'Resistance to the decrees of Antiochus IV grows into a struggle for political freedom. The temple is rededicated well before the struggle ends. What is restored first?','1 Maccabees 2:15-28','1 Maccabees 4:52-59'],
+  ['Herod the Great',37,4,'Herod rules from Jerusalem under Roman authority. His building work shapes the city later visited by Jesus. Matthew introduces a king worried about losing his throne. Luke begins with a priest at work in the sanctuary.','Matthew 2:1-8','Luke 1:5-13'],
+  ['Temple expansion',20,4,'Herod’s rebuilding project begins around 20 or 19 BC. Construction continues beyond his lifetime. When Jesus later speaks of raising the temple, what do his listeners think he means?','John 2:18-22']]]
+];
+data.push(...bridgeGroups);
+events.push(
+ [332,'Alexander','A new empire reaches Judea','Alexander’s campaign brings Persian rule in the region to an end. The temple in Jerusalem remains a place of worship. Which parts of community life can survive a change of empire?'],
+ [323,'Succession','Who inherits an empire?','Alexander dies. His generals fight over the territories he conquered. Judea lies between two centers of power, Egypt and Syria. What might a border look like to a farmer and to a general?'],
+ [301,'Egypt','Judea under the Ptolemies','Around this time the Ptolemies secure control of Judea. Jewish communities live both in the land and abroad. In Egypt, Greek will become a language for reading the Torah.'],
+ [200,'Panium','Power shifts toward Syria','Antiochus III defeats the Ptolemaic army at Panium. The transfer of control takes time. This ruler is different from Antiochus IV, whose decrees will provoke resistance decades later.'],
+ [167,'Resistance','When worship becomes dangerous','Antiochus IV restricts Jewish religious practices. The account in 1 Maccabees describes pressure reaching into homes and villages. Which ordinary acts of faith suddenly carry a public cost?','1 Maccabees 1:41-64','1 Maccabees 2:15-28'],
+ [164,'Dedication','Why was Jesus at the temple in winter?','Judas Maccabeus and his companions rededicate the sanctuary in Jerusalem. The celebration becomes Hanukkah. Generations later, John sets a conversation about Jesus’ identity at this festival. What memories might people bring to that question?','1 Maccabees 4:36-59','John 10:22-30'],
+ [142,'Simon','A new way to count the years','The Seleucid king grants tax relief to Simon. First Maccabees describes a striking change in how people date their documents. What would it mean to name a local leader instead of a distant king?','1 Maccabees 13:36-42'],
+ [63,'Rome','Rome enters Jerusalem','Pompey takes Jerusalem during a struggle over Hasmonean leadership. Rome now holds the decisive power. Watch how Roman authority and local kingship can appear on the chart at the same time.'],
+ [37,'Herod','A king backed by Rome','Herod takes Jerusalem and begins ruling there. Keep the two titles in Matthew’s opening scene in mind. One man already holds the throne. The visitors are asking for the child born king of the Jews.','Matthew 2:1-6','Luke 1:5-13'],
+ [20,'Temple','A building project that outlives its king','Around 20 or 19 BC, Herod begins rebuilding and enlarging the temple complex. Read John’s later account. Why does the time spent building matter to the people listening to Jesus?','John 2:13-22'],
+ [4,'After Herod','A family decides where to go','Herod dies around 4 BC. In Matthew’s account, Joseph learns that Archelaus rules Judea and takes the family to Galilee. How does a decision about political succession reach into one household?','Matthew 2:19-23']
+);
+function bridgeContext(y){
+ if(y>=432)return null;
+ if(y>332)return ['Life under Persia','After the events described in Nehemiah, the community continues under Persian rule. How might Sabbath observance affect families who depend on trade with their neighbors?','Nehemiah 13:15-22'];
+ if(y>301)return ['A region between kingdoms','Greek influence grows as political power changes hands. Select a bar to see who controls the region during this part of the story.'];
+ if(y>200)return ['Scripture in Greek','In Alexandria, Jewish readers encounter the Torah in Greek. Imagine explaining a familiar Hebrew prayer to a child whose first language is Greek. Which words would you want to explain carefully?','Deuteronomy 6:4-9'];
+ if(y>167)return ['Judea under the Seleucids','The Seleucids now control Judea. Jewish communities differ over how to participate in Greek civic life. Read how the author of 1 Maccabees describes the disagreement. Whose perspective do we hear?','1 Maccabees 1:10-15'];
+ if(y>164)return ['A struggle over worship','Families must decide how to respond to coercion. Read the account of the village of Modein. What choices does the story describe?','1 Maccabees 2:15-28'];
+ if(y>142)return ['After the rededication','Worship resumes in the sanctuary while conflict continues. What difference does it make that the community celebrates before political freedom is secure?','1 Maccabees 4:52-61'];
+ if(y>63)return ['Priests and rulers','The Hasmonean family governs Judea. Compare the powers given to Simon with the limits placed on kings in Deuteronomy. Who can hold a ruler accountable?','1 Maccabees 14:41-47','Deuteronomy 17:14-20'];
+ if(y>37)return ['Judea under Roman power','Rome has taken Jerusalem. Local leaders still exercise authority, but their choices depend on powerful allies. Move forward to 37 BC to see how Herod gains the city.'];
+ return ['The world of the Gospels','Matthew takes us to a royal court. Luke introduces a priest and his wife. As you read, notice who has power, who is afraid and who is waiting for God to act.','Matthew 2:1-6','Luke 1:5-17'];
+}
 const people=data.flatMap(([group,color,list])=>list.map(([name,start,end,story,...refs])=>({group,color,name,start,end,story,refs})));
 let year=701,selected=null,snapshot=false;
 let startYear=732,endYear=700,span=32;
 const includesYear=p=>year<=p.start&&year>=p.end;
-const scripture=ref=>'<a href="https://www.biblegateway.com/passage/?search='+encodeURIComponent(ref)+'&amp;version=NRSVUE">'+ref+'</a>';
+const scripture=ref=>ref.startsWith('1 Maccabees ')?'<a href="https://bible.usccb.org/bible/1maccabees/'+ref.split(' ')[2].split(':')[0]+'">'+ref+' · historical reading</a>':'<a href="https://www.biblegateway.com/passage/?search='+encodeURIComponent(ref)+'&amp;version=NRSVUE">'+ref+'</a>';
 const button=(label,action)=>{const b=document.createElement('button');b.textContent=label;b.onclick=action;return b};
 function choose(p){
  year=Math.max(p.end,Math.min(year,p.start));selected=p;render();
  if(snapshot||matchMedia('(max-width:840px)').matches)el('info').focus();
 }
-const periods=[['saul',1050,1010,1020],['david',1010,970,990],['solomon',970,930,966],['split',930,885,930],['carmel',885,841,853],['jehu',841,796,835],['recovery',796,760,791],['early',760,732,755],['late',732,700,701],['judah',700,640,687],['reform',640,609,622],['exile',609,586,586],['babylon',586,539,573],['temple',539,515,520],['susa',515,465,474],['walls',465,432,445]];
+const periods=[['saul',1050,1010,1020],['david',1010,970,990],['solomon',970,930,966],['split',930,885,930],['carmel',885,841,853],['jehu',841,796,835],['recovery',796,760,791],['early',760,732,755],['late',732,700,701],['judah',700,640,687],['reform',640,609,622],['exile',609,586,586],['babylon',586,539,573],['temple',539,515,520],['susa',515,465,474],['walls',465,432,445],['greek',431,201,332],['revolt',200,64,164],['rome',63,4,37]];
 const readings=window.studyTimeline?.episodes||[];
 let currentReading=null;
 const mosesLabels={exodus:'Exodus',leviticus:'Leviticus',numbers:'Numbers',deuteronomy:'Deuteronomy'};
@@ -466,7 +517,7 @@ function displayReading(item){
  el('period-menu').value=section;
  el('story-books').hidden=section==='genesis';
  el('story-books').classList.toggle('moses-books',section==='moses');
- el('story-note').hidden=true;
+ el('bridge-note').hidden=true;el('story-note').hidden=true;
  periods.forEach(([key])=>el(key).setAttribute('aria-pressed',false));
  el('story-books').replaceChildren();
  for(const key of Object.keys(labels)){
@@ -541,6 +592,8 @@ function period(index,focusYear){
  span=startYear-endYear;
  el('slider').max=span;
  el('story-note').hidden=startYear<=930;
+ el('bridge-note').hidden=startYear>=432;
+ el('chart').setAttribute('aria-label',startYear<432?'Rule and Jewish life in Judea':'Overlapping reigns and ministries');
  periods.forEach(([id],i)=>el(id).setAttribute('aria-pressed',i===index));
  el('events').replaceChildren();
  events.filter(([y])=>y<=startYear&&y>=endYear).forEach(([y,title])=>{
@@ -564,6 +617,8 @@ people.forEach(p=>{
  const b=button('',()=>choose(p));p.row=b;b.className='row';b.style.setProperty('--tone',p.color);
  const left=Math.max(0,startYear-p.start),right=Math.min(span,startYear-p.end);
  p.dates=['People in the stories','Prophets and advisers'].includes(p.group)?'Story window':['Elijah','Elisha'].includes(p.name)?'Approximate story window':p.group==='Narrative settings'?'Story · c. '+p.start+(p.start===p.end?'':'–'+p.end)+' BC':p.start===p.end?'c. '+p.start+' BC':p.group==='Prophets'&&p.end===586?'From c. '+p.start+' BC':['Isaiah','Micah'].includes(p.name)?'Ministry in this era':'c. '+p.start+'–'+p.end+' BC';
+ if(p.name==='Persian rule')p.dates='Continuing until c. 332 BC';
+ if(['Roman power','Temple expansion'].includes(p.name))p.dates='From c. '+p.start+' BC';
  b.innerHTML='<span class="name">'+p.name+'</span><span class="track"><span class="bar" style="margin-left:'+left*100/span+'%;width:'+(right-left)*100/span+'%"></span></span>';
  b.title=p.dates;el('rows').append(b);
 });
@@ -574,7 +629,7 @@ function render(){
  if(currentReading)return displayReading(currentReading);
  el('year').value=year+' BC';el('slider').value=startYear-year;
  el('slider').setAttribute('aria-valuetext',year+' BC');
- el('earlier').disabled=year===1050;el('later').disabled=year===432;
+ el('earlier').disabled=year===1050;el('later').disabled=year===4;
  el('line').style.left=(startYear-year)*100/span+'%';
  el('chart').hidden=snapshot;el('layout').classList.toggle('single',snapshot);
  el('snapshot').setAttribute('aria-pressed',snapshot);el('timeline').setAttribute('aria-pressed',!snapshot);
@@ -587,17 +642,25 @@ function render(){
  el('jump').textContent=selected?'Explore '+selected.name+' ↓':'Explore '+year+' BC ↓';
  el('jump').hidden=snapshot;
  const info=el('info'),event=events.find(e=>e[0]===year);
- const laterContext=year>1010?['Saul’s reign','Samuel has warned Israel about the power of kings. Follow the tension between obeying God and keeping public support.','1 Samuel 8','1 Samuel 15']:year>970?['David’s reign','Compare the responsibilities of a shepherd with the powers of a king. Who can speak freely to David?','2 Samuel 5:1-5','2 Samuel 12:1-13']:year>930?['Solomon’s reign','As Solomon builds, listen to the accounts of both wisdom and labor. What do the people experience?','1 Kings 3','1 Kings 5:13-18']:year<465?['Life in restored Jerusalem','A rebuilt temple and rebuilt walls raise a question. How will the community care for the people within them?','Nehemiah 5:1-13','Malachi 3:5']:year<515?['Jewish life across Persia','The second temple stands in Jerusalem. Esther invites us to consider the lives of Jewish families still scattered across the empire.','Esther 3:8','Ezra 6:16-18']:year<539?['A community rebuilding','Follow the work from the first altar to the completed sanctuary. Where did discouragement set in?','Ezra 3:1-6','Ezra 4:4-5','Ezra 5:1-2']:year<586?['Far from Jerusalem','What does faithfulness look like when home is out of reach? Compare the instructions in Jeremiah’s letter with the grief of Psalm 137.','Jeremiah 29:4-7','Psalm 137:1-6']:year>=700?null:year>687?['Judah after the invasion','Read how the writers remember Hezekiah after the Assyrian crisis.','2 Kings 20']:year>640?['Judah under Assyria','Compare Manasseh and Amon. What kind of kingdom will Josiah inherit?','2 Chronicles 33']:year>609?['The reign of Josiah','Read about Josiah’s reforms alongside Jeremiah’s challenge to return to God.','2 Chronicles 34','Jeremiah 3:6-14']:year>597?['Between Egypt and Babylon','How much freedom do Judah’s kings have as empires compete for power?','2 Kings 23:34-24:7']:['One people in two places','Some families live in Babylon while others remain in Jerusalem. Who is Jeremiah addressing in each passage?','Jeremiah 29:1-14','Jeremiah 32:1-15'];
+ const laterContext=bridgeContext(year) || (year>1010?['Saul’s reign','Samuel has warned Israel about the power of kings. Follow the tension between obeying God and keeping public support.','1 Samuel 8','1 Samuel 15']:year>970?['David’s reign','Compare the responsibilities of a shepherd with the powers of a king. Who can speak freely to David?','2 Samuel 5:1-5','2 Samuel 12:1-13']:year>930?['Solomon’s reign','As Solomon builds, listen to the accounts of both wisdom and labor. What do the people experience?','1 Kings 3','1 Kings 5:13-18']:year<465?['Life in restored Jerusalem','A rebuilt temple and rebuilt walls raise a question. How will the community care for the people within them?','Nehemiah 5:1-13','Malachi 3:5']:year<515?['Jewish life across Persia','The second temple stands in Jerusalem. Esther invites us to consider the lives of Jewish families still scattered across the empire.','Esther 3:8','Ezra 6:16-18']:year<539?['A community rebuilding','Follow the work from the first altar to the completed sanctuary. Where did discouragement set in?','Ezra 3:1-6','Ezra 4:4-5','Ezra 5:1-2']:year<586?['Far from Jerusalem','What does faithfulness look like when home is out of reach? Compare the instructions in Jeremiah’s letter with the grief of Psalm 137.','Jeremiah 29:4-7','Psalm 137:1-6']:year>=700?null:year>687?['Judah after the invasion','Read how the writers remember Hezekiah after the Assyrian crisis.','2 Kings 20']:year>640?['Judah under Assyria','Compare Manasseh and Amon. What kind of kingdom will Josiah inherit?','2 Chronicles 33']:year>609?['The reign of Josiah','Read about Josiah’s reforms alongside Jeremiah’s challenge to return to God.','2 Chronicles 34','Jeremiah 3:6-14']:year>597?['Between Egypt and Babylon','How much freedom do Judah’s kings have as empires compete for power?','2 Kings 23:34-24:7']:['One people in two places','Some families live in Babylon while others remain in Jerusalem. Who is Jeremiah addressing in each passage?','Jeremiah 29:1-14','Jeremiah 32:1-15']);
  const [,,title,story,...refs]=event||(year>760?[year,'','Two kingdoms at the same time',year>885?'Follow the two royal lines after the division. How do the rulers respond to pressure from their neighbors?':year>841?'Watch the relationship between Israel and Judah move from rivalry to alliances. Who is willing to challenge those in power?':year>796?'Compare the succession in Judah with the dynasty of Jehu in Israel. Who holds power, and who influences the rulers?':'Both kingdoms are growing stronger. Compare military success with the writers’ assessment of the kings.',year>885?'1 Kings 12-15':year>841?'1 Kings 16-22':year>796?'2 Kings 11-13':'2 Kings 14']:null)||(laterContext&&[year,'',...laterContext])||[year,'','Between events',year>746?'Uzziah rules Judah and Jeroboam II rules Israel. Read the account of Israel’s recovery alongside the warnings of Amos.':year>735?'Compare the succession of kings in Samaria with Jotham’s years of leadership in Judah.':year<722?'Samaria has fallen. Judah still has a king. How might the northern kingdom’s fate shape the way Judah hears its prophets?':'Israel and Judah have separate kings. Assyria is expanding. Compare what each kingdom does under pressure.',year>746?'2 Kings 14:23-29':year>735?'2 Kings 15':'2 Kings 17-18'];
  const p=selected;
- info.innerHTML='<small>'+(p?p.group+' · '+p.dates:(year>=760||year===735||[573,561,483,479,474,473,458,450,445,432].includes(year)?'c. ':'')+year+' BC · '+(year>930?'Reading guide':event?'Key event':'Historical context'))+'</small><h2>'+(p?p.name:title)+'</h2><p>'+(p?p.story:story)+'</p>'+(p?p.refs:refs).map(scripture).join(' ')+
- (p?'<p><a href="biblical-people-genealogy.html?q='+encodeURIComponent(p.name==='David before the throne'?'David':p.name.split(' (')[0])+'">Find in Biblical People →</a></p>':'')+
+ info.innerHTML='<small>'+(p?p.group+' · '+p.dates:(year>=760||year===735||[573,561,483,479,474,473,458,450,445,432,301,200,20,4].includes(year)?'c. ':'')+year+' BC · '+(year>930?'Reading guide':event?'Key event':'Historical context'))+'</small><h2>'+(p?p.name:title)+'</h2><p>'+(p?p.story:story)+'</p>'+(p?p.refs:refs).map(scripture).join(' ')+
+ (p&&!bridgeGroups.some(([group])=>p.group===group)?'<p><a href="biblical-people-genealogy.html?q='+encodeURIComponent(p.name==='David before the throne'?'David':p.name.split(' (')[0])+'">Find in Biblical People →</a></p>':'')+
  '<p><small>'+(p?'Also in ':'In the picture · ')+year+' BC</small></p><div id="people"></div>';
  if(p)info.prepend(button('← Back to '+year+' BC',()=>{setYear(year);info.focus()}),document.createElement('br'));
  for(const other of people.filter(q=>q!==p&&includesYear(q))){
   const b=button(other.name,()=>{choose(other);info.focus()});b.innerHTML+='<span>'+other.group+'</span>';el('people').append(b);
  }
  window.studyTimeline?.showTimeline(info,year,p?.name,snapshot);
+ if(year<432){
+  const source=button('Dates and historical sources',()=>{
+   const panel=el('sources');panel.open=true;panel.querySelector('summary').focus();panel.scrollIntoView({block:'start'});
+  });
+  info.append(source);
+ }
+ if(year===432)info.append(button('Between the Testaments →',()=>go(431)));
+ if(year===431)info.append(button('← Return to Nehemiah',()=>go(432)));
  if(readings.length&&year===1050)info.append(button('← Samuel at Mizpah',()=>openReading('mizpah')));
  if(readings.length&&year===1025)info.append(button('← Ruth and David’s family',()=>openReading('obed')));
  if(year<722&&year>=700)info.insertAdjacentHTML('beforeend','<p>Israel’s northern kingdom ended around 722 BC.</p>');
@@ -612,7 +675,7 @@ el('snapshot').onclick=()=>{snapshot=true;render()};el('timeline').onclick=()=>{
 periods.forEach(([id,,,y],i)=>el(id).onclick=()=>period(i,y));
 const entry=new URLSearchParams(location.search);
 const requested=Number(entry.get('year'));
-const initial=Number.isInteger(requested)&&requested>=432&&requested<=1050?requested:701;
+const initial=Number.isInteger(requested)&&requested>=4&&requested<=1050?requested:701;
 snapshot=entry.get('view')==='snapshot';
 period(periods.findIndex(([,a,b])=>initial<=a&&initial>=b),initial);
 const profile=people.find(p=>p.name===entry.get('person')&&includesYear(p));

@@ -81,10 +81,14 @@ details p{max-width:85ch;margin-top:10px}
 </style>
 <nav><strong>NLDG</strong><div class="flex"><a href="resource-center.html">Resources</a> · <a href="biblical-people-genealogy.html">People</a> · <a href="biblical-maps.html">Maps</a></div></nav>
 <main>
-<header><div><small>Israel, Judah and the exile &nbsp; / &nbsp; 760–432 BC</small>
+<header><div><small>Israel, Judah and the exile &nbsp; / &nbsp; 930–432 BC</small>
 <h1>Scripture in Time</h1><p>Follow the kings, prophets and communities from the divided kingdom through exile and return.</p></div>
 <div class="flex"><button id="timeline" aria-pressed="true">Timeline</button><button id="snapshot" aria-pressed="false">Snapshot</button></div></header>
 <div class="flex" id="periods" role="group" aria-label="Choose a period" style="margin-bottom:18px;justify-content:flex-start">
+<button id="split">930–885 BC · A kingdom divides</button>
+<button id="carmel">885–841 BC · Elijah and Elisha</button>
+<button id="jehu">841–796 BC · Two royal houses</button>
+<button id="recovery">796–760 BC · Two kingdoms grow</button>
 <button id="early">760–732 BC · Before Samaria fell</button>
 <button id="late">732–700 BC · Assyria advances</button>
 <button id="judah">700–640 BC · Judah under Assyria</button>
@@ -110,7 +114,9 @@ details p{max-width:85ch;margin-top:10px}
 <aside id="info" tabindex="-1" aria-label="Study details"></aside>
 </div>
 <details><summary>How to read the dates and sources</summary>
-<p>BC years count down as time moves forward. Bars show approximate reigns or broad ministry periods, clipped to this window. Two rulers can share a transition year. A short mark at a chart edge means the reign touches that period. Jotham governed alongside Uzziah from about 750 BC before ruling alone around 742 BC. In Israel, several kings changed in quick succession. A mark for Shallum represents just one month. The order comes from 2 Kings 15. Absolute dates follow the first column of the comparison chart for these earlier kings. Some chronologies count shared rule differently, especially for Ahaz and Hezekiah. This view uses 715 BC for their transition and about 722 BC for Samaria’s fall.</p>
+<p>BC years count down as time moves forward. Bars show approximate reigns or broad ministry periods, clipped to this window. Two rulers can share a transition year. A short mark at a chart edge means the reign touches that period. Jotham governed alongside Uzziah from about 750 BC before ruling alone around 742 BC. In Israel, several kings changed in quick succession. A mark for Shallum represents just one month. The order comes from 2 Kings 15. The dates for Israel’s rapid succession after Jeroboam II follow the first column of the comparison chart. Some chronologies count shared rule differently, especially for Ahaz and Hezekiah. This view uses 715 BC for their transition and about 722 BC for Samaria’s fall.</p>
+<p>For the division around 931–930 BC and the earlier royal lines, compare <a href="https://www.bibleplaces.com/wp-content/uploads/2015/08/The-Land-and-the-Bible.pdf#page=98">The Land and the Bible, dates of the kings</a>. This view starts at 930 BC and includes proposed periods of shared rule for Asa and Jehoshaphat, Amaziah and Uzziah, and Jehoash and Jeroboam II. For Uzziah and Jeroboam II we retain the later period’s estimated end dates. Scholars differ on how regnal years were counted.</p>
+<p>Elijah and Elisha have broad story windows tied to the kings in 1 Kings 17–19 and 2 Kings 1–13. Years shown for individual stories, including Naaman, are reading guides. The passages do not specify an exact year. Micaiah son of Imlah in 1 Kings 22 is a different prophet from Micah of Moresheth.</p>
 <p>Amos and Hosea have estimated ministry dates. Isaiah’s call is placed here around 742 BC, the year of Uzziah’s death in this chronology (Isaiah 6:1). Isaiah 1:1 and Micah 1:1 place both prophets in the reigns of Ahaz and Hezekiah. Their bands show historical context. We cannot establish that either spoke every year or that the two met.</p>
 <p>For Judah’s final years, this chart places Jerusalem’s destruction in 586 BC. Some chronologies use 587 BC. The earlier deportation of 597 BC explains why Ezekiel is already in Babylon while Jerusalem still stands. We show Huldah at the consultation recorded in 2 Kings 22. A single mark does not tell us how long she ministered. Jeremiah’s ministry continued after Jerusalem fell. Ezekiel’s band follows his dated messages through about 571 BC (Ezekiel 29:17). Only selected rulers and prophets appear.</p>
 <p>After 586 BC, royal bars show selected reigns. Cyrus’s band begins with his conquest of Babylon. Other bars mark selected episodes, dated messages or the setting of a story. Daniel and Esther follow the biblical narratives. We use Xerxes I for Ahasuerus and approximate years for Esther. Daniel’s Darius the Mede has an uncertain identity and is distinct here from Darius I of Persia.</p>
@@ -118,12 +124,21 @@ details p{max-width:85ch;margin-top:10px}
 <p>For further reading see <a href="https://enterthebible.org/time-period/exile/">Enter the Bible on the exile</a>, <a href="https://enterthebible.org/courses/jeremiah/lessons/background-of-jeremiah/">Jeremiah’s historical setting</a> and <a href="https://www.britishmuseum.org/sites/default/files/2019-10/Babylon_Teachers_Resource.pdf#page=4">the British Museum’s history of Babylon</a>.</p>
 <p>Compare <a href="https://www.ibiblio.org/freebiblecommentary/pdf/EN/BibleStudyCharts.pdf#page=18">Bible Study Charts, kings of Judah and Israel</a>, <a href="https://www.biblecharts.org/wp-content/uploads/2024/04/Chart-Some-Major-Prophets-in-the-Old-Testament.pdf">Isaiah and Micah estimates</a>, <a href="https://www.humblechurchofchrist.com/Humble%20CD%20Recordings/2020%20Bible%20Survey/BibleSurvey%20019010%2011pt.pdf#page=57">Amos and Hosea estimates</a>, <a href="https://www.metmuseum.org/ja/toah/hd/meru/hd_meru.htm">The Met’s Assyrian rulers</a> and <a href="https://www.britishmuseum.org/sites/default/files/2019-09/Arab_World_Resource_Web.pdf#page=27">the British Museum’s account of Lachish</a>.</p>
 </details></main>
-<script src="study-timeline.js?v=3"></script>
+<script src="study-timeline.js?v=4"></script>
 <script>
 const el=id=>document.getElementById(id);
 const data=[
  ['Judah','#85b6ff',[
- ['Uzziah',783,742,'Kings calls him Azariah. While illness kept him apart, his son Jotham managed the palace and governed the people. Look for the two names that refer to the same king.','2 Kings 15:1-7','2 Chronicles 26:16-23'],
+ ['Rehoboam',931,913,'Solomon’s son hears a request for relief. Compare the two sets of advice he receives. Whose experience is missing from his answer?','1 Kings 12:1-17','2 Chronicles 10:1-19'],
+ ['Abijah',913,910,'Also called Abijam in Kings, he fought Jeroboam. What does Chronicles emphasize about this conflict that Kings passes over quickly?','1 Kings 15:1-8','2 Chronicles 13'],
+ ['Asa',910,869,'Asa used temple treasure to secure an alliance. Compare his earlier prayer with the choice the seer Hanani later challenges.','2 Chronicles 14:9-12','2 Chronicles 16:1-10'],
+ ['Jehoshaphat',872,848,'Judah’s king asks for another prophetic voice before going to war. What does he do when he finally hears it?','1 Kings 22:4-8','2 Chronicles 18:28-34'],
+ ['Jehoram (Judah)',848,841,'Jehoshaphat’s son married into Ahab’s family. A king with the same name ruled in Israel at the same time. Trace the two families in Kings.','2 Kings 8:16-24','2 Chronicles 21:1-7'],
+ ['Ahaziah (Judah)',841,841,'The son of Jehoram of Judah visited a wounded ally. His visit put him in the path of Jehu’s revolt.','2 Kings 8:25-29','2 Kings 9:27-29'],
+ ['Athaliah',841,835,'After her son died, Athaliah seized power. What did Jehosheba risk to protect the young Joash?','2 Kings 11:1-3','2 Chronicles 22:10-12'],
+ ['Joash (Judah)',835,796,'Crowned at seven, Joash grew up under the guidance of Jehoiada. Compare his leadership before and after the priest’s death.','2 Kings 11:21-12:5','2 Chronicles 24:15-22'],
+ ['Amaziah',796,767,'After victory in Edom, Amaziah challenged Israel. Listen for the warning in the story about a thistle and a cedar.','2 Kings 14:7-14','2 Chronicles 25:17-24'],
+ ['Uzziah',791,742,'Kings calls him Azariah. While illness kept him apart, his son Jotham managed the palace and governed the people. Look for the two names that refer to the same king.','2 Kings 15:1-7','2 Chronicles 26:16-23'],
  ['Jotham',750,735,'Jotham took on royal duties while his father was still alive. Their overlapping bars show why counting years on the throne can be complicated.','2 Kings 15:5','2 Chronicles 27:1-6'],
  ['Ahaz',735,715,'Facing an attack from Israel and Aram, Ahaz sent treasure to Assyria for help. Compare his choice with Isaiah’s invitation to trust God.','2 Kings 16:5-9','Isaiah 7:1-9'],
  ['Hezekiah',715,687,'When the Assyrian king’s letter reached Hezekiah, he spread it before the Lord. What does his prayer reveal about his fears?','2 Kings 19:14-19'],
@@ -135,7 +150,20 @@ const data=[
  ['Jehoiachin',598,597,'This young king surrendered to Babylon. Ezekiel measures time by the years since his exile.','2 Kings 24:8-17','Ezekiel 1:1-3'],
  ['Zedekiah',597,586,'Jerusalem’s last king secretly sought Jeremiah’s counsel. What kept him from following it?','Jeremiah 38:14-28','2 Kings 25:1-7']]],
  ['Israel · northern kingdom','#ffad77',[
- ['Jeroboam II',786,746,'Israel regained territory under Jeroboam. At Bethel, Amos challenged a society where the poor could be denied justice. What might prosperity have hidden from the king?','2 Kings 14:23-27','Amos 5:10-15','Amos 7:10-17'],
+ ['Jeroboam I',930,910,'The northern tribes chose Jeroboam as king. What fear led him to establish worship centers at Bethel and Dan?','1 Kings 12:20-33'],
+ ['Nadab',910,909,'Jeroboam’s son was killed while besieging Gibbethon. Watch how quickly the first northern dynasty ends.','1 Kings 15:25-31'],
+ ['Baasha',909,886,'Baasha fortified Ramah to control movement into Judah. How did Asa respond, and who paid for his strategy?','1 Kings 15:16-22'],
+ ['Elah',886,885,'Baasha’s son was killed by one of his own commanders. Compare this transition with the one that brought his father to power.','1 Kings 16:8-14'],
+ ['Zimri',885,885,'Seven days on the throne appear as a single mark. What happened when the army heard of the revolt?','1 Kings 16:15-20'],
+ ['Tibni',885,880,'Tibni and Omri each had supporters in Israel. Their bars overlap because they were rivals for the throne.','1 Kings 16:21-22'],
+ ['Omri',885,874,'After a struggle for power, Omri established Samaria as a royal capital. Watch how often that city returns in the story.','1 Kings 16:21-28'],
+ ['Ahab',874,853,'Ahab wanted a vineyard next to his palace. Why did Naboth refuse, and who spoke for him after his death?','1 Kings 21:1-24'],
+ ['Ahaziah (Israel)',853,852,'Ahab’s son sought an answer about his injury from Ekron. Elijah challenged the choice of messenger and destination.','2 Kings 1:1-8'],
+ ['Joram (Israel)',852,841,'Also called Jehoram, this son of Ahab ruled Israel while Jehoshaphat and then Jehoram ruled Judah. Follow the fathers’ names to keep the kings distinct.','2 Kings 3:1-12','2 Kings 8:16'],
+ ['Jehu',841,814,'Anointed during a military campaign, Jehu brought the house of Ahab to an end. What practices did he keep?','2 Kings 9:1-13','2 Kings 10:28-31'],
+ ['Jehoahaz (Israel)',814,798,'Jehu’s son pleaded for help under pressure from Aram. Compare the account of answered prayer with the description of Israel’s worship.','2 Kings 13:1-9'],
+ ['Jehoash (Israel)',798,782,'Also called Joash, this northern king visited Elisha as he was dying. Look for the same cry that Elisha once made when Elijah departed.','2 Kings 13:14-19','2 Kings 2:12'],
+ ['Jeroboam II',793,746,'Israel regained territory under Jeroboam. At Bethel, Amos challenged a society where the poor could be denied justice. What might prosperity have hidden from the king?','2 Kings 14:23-27','Amos 5:10-15','Amos 7:10-17'],
  ['Zechariah',746,745,'This king of Israel was the son of Jeroboam II. His six months on the throne ended when Shallum killed him, bringing the dynasty of Jehu to a close.','2 Kings 15:8-12'],
  ['Shallum',745,745,'After killing Zechariah, Shallum ruled for only one month before Menahem killed him. Notice how much can happen within a single mark on the timeline.','2 Kings 15:13-15'],
  ['Menahem',745,738,'Menahem paid the king of Assyria to help secure his throne. Who had to pay for the king’s security?','2 Kings 15:17-22'],
@@ -143,6 +171,9 @@ const data=[
  ['Pekah',737,732,'Pekah joined Rezin of Damascus against Judah. Read the account from Jerusalem’s perspective and notice how Isaiah describes the people’s fear.','2 Kings 15:27-31','Isaiah 7:1-9'],
  ['Hoshea',732,722,'Israel’s last king sought help from Egypt and withheld tribute from Assyria. The siege of Samaria followed.','2 Kings 17:1-6']]],
  ['Prophets','#68dbc1',[
+ ['Elijah',870,852,'After confronting the prophets on Carmel, Elijah fled and asked to die. What did God provide before asking him a question?','1 Kings 18:36-40','1 Kings 19:1-18'],
+ ['Elisha',860,795,'Elisha left his plow to follow Elijah. Compare his call with the moment he picks up Elijah’s cloak beside the Jordan.','1 Kings 19:19-21','2 Kings 2:9-15'],
+ ['Micaiah',853,853,'Micaiah son of Imlah was asked to agree with the other prophets. What does telling the truth cost him?','1 Kings 22:13-28'],
  ['Amos',760,750,'A shepherd from Tekoa spoke at Bethel in the northern kingdom. Why would God reject the songs of people who gathered to worship?','Amos 1:1','Amos 5:21-24','Amos 7:10-15'],
  ['Hosea',755,725,'Hosea describes God teaching Israel to walk and bending down to feed a child. Read those images beside the warning about Assyria. What does God grieve?','Hosea 1:1','Hosea 11:1-9'],
  ['Isaiah',742,700,'Isaiah spoke to both Ahaz and Hezekiah in times of danger. Compare what each king did when he received a warning.','Isaiah 7:1-9','Isaiah 37:1-7'],
@@ -184,6 +215,25 @@ const data=[
  ['Ezra',458,445,'Ezra studied, practiced and taught the law. Watch what the people do once they understand what they hear.','Ezra 7:10','Nehemiah 8:7-12'],
  ['Nehemiah',445,432,'Nehemiah organized construction and confronted the exploitation of families in debt. What did rebuilding require beyond stone and timber?','Nehemiah 5:1-13','Nehemiah 6:15-16']]]];
 const events=[
+ [930,'Shechem','The kingdom divides','The people ask Rehoboam to lighten their burden. Read his answer, then follow the northern tribes as they choose Jeroboam. How did the king understand leadership?','1 Kings 12:1-24','2 Chronicles 10'],
+ [925,'Shishak','Egypt takes Jerusalem’s treasures','Compare the gold shields taken from the palace with their bronze replacements. What does Chronicles add about the leaders’ response?','1 Kings 14:25-28','2 Chronicles 12'],
+ [913,'Abijah','Two accounts of Abijah','Kings and Chronicles devote very different amounts of space to Abijah. Read both accounts before forming a picture of his reign.','1 Kings 15:1-8','2 Chronicles 13'],
+ [910,'Succession','New kings in both kingdoms','Asa in Judah and Nadab in Israel inherit different legacies. What standards does the writer use to assess their leadership?','1 Kings 15:9-15','1 Kings 15:25-31'],
+ [890,'Asa','A costly alliance','During the conflict between Asa and Baasha, Asa sends treasure to the king of Aram. This approximate point within their overlapping reigns invites a comparison of the political result and Hanani’s criticism.','1 Kings 15:16-22','2 Chronicles 16:1-10'],
+ [885,'Rival kings','Seven days and a disputed throne','Elah is killed, Zimri rules briefly and the army chooses Omri. Tibni also gains support. The overlapping bars here represent rival claims.','1 Kings 16:8-24'],
+ [874,'Ahab','Ahab succeeds Omri','Asa rules Judah when Ahab takes the throne in Samaria. What changes in Israel’s worship?','1 Kings 16:29-34'],
+ [860,'Elijah','From Carmel to the wilderness','Read these episodes together during Ahab’s reign. How does God meet a prophet in public confrontation and then in private exhaustion? The year is illustrative.','1 Kings 18:20-40','1 Kings 19:1-21'],
+ [853,'Micaiah','Two kings hear a dissenting voice','Ahab and Jehoshaphat consider going to war together. Hundreds agree. Why does Jehoshaphat still ask for another prophet?','1 Kings 22:1-28','2 Chronicles 18'],
+ [852,'Jordan','Elisha takes up the cloak','Around the transition between Ahaziah and Joram in Israel, the narrative shifts from Elijah to Elisha. Watch what changes at the Jordan.','2 Kings 1:17','2 Kings 2:1-15'],
+ [850,'Elisha','Who gets heard in a crisis?','These stories span Elisha’s ministry. Compare a king asking for water, a widow facing debt and a captive girl offering help to Naaman. The stories have no common fixed year.','2 Kings 3:9-12','2 Kings 4:1-7','2 Kings 5:1-5'],
+ [848,'Two kings','Two kingdoms, nearly identical names','Joram son of Ahab rules Israel. Jehoram son of Jehoshaphat rules Judah. Read 2 Kings 8:16 slowly. Which king is the verse using to date the other?','2 Kings 8:16-24','2 Chronicles 21:4-7'],
+ [841,'Jehu','A revolt reaches both kingdoms','Jehu kills the kings of Israel and Judah. In Jerusalem, Jehosheba hides a child. Compare the public struggle for power with the quiet act that preserves a life.','2 Kings 9:21-29','2 Kings 11:1-3'],
+ [835,'Joash','A seven-year-old becomes king','After six years in hiding, Joash is brought out of the temple. Who worked together to protect him?','2 Kings 11:4-21','2 Chronicles 23'],
+ [814,'Jehoahaz','Pressure from Aram','Jehoahaz inherits the northern kingdom from Jehu. What does Israel’s suffering move God to do?','2 Kings 13:1-9'],
+ [798,'Jehoash','A king visits a dying prophet','During the reign of Jehoash of Israel, Elisha asks him to take up a bow. Why does the king’s response matter? This marker opens the reign.','2 Kings 13:10-19'],
+ [796,'Amaziah','A new reign in Judah','Read ahead in Amaziah’s reign. How does a victory in Edom lead to a costly conflict with Israel?','2 Chronicles 25:11-24'],
+ [793,'Jeroboam II','Israel begins to recover','This reconstruction includes a period of shared rule. Read the account of Jeroboam’s later successes and notice why the text says Israel received help.','2 Kings 14:23-29'],
+ [791,'Uzziah','Growth in Judah','The timeline includes a proposed overlap with Amaziah. Read ahead to Uzziah’s achievements. At what point did strength become a danger?','2 Chronicles 26:1-21'],
  [760,'Amos','Amos speaks to Israel','Around this time, Amos spoke during the reigns of Uzziah and Jeroboam II. As Israel gained territory, who was losing out at the city gate?','Amos 1:1','Amos 5:10-15','2 Kings 14:25-27'],
  [745,'Samaria','Three kings in one year','In this reconstruction, Zechariah, Shallum and Menahem held the throne in succession. Their bars meet in one year, though they did not rule together.','2 Kings 15:8-17'],
  [735,'Jerusalem','Jerusalem under threat','Around this time, Israel and Aram threatened Jerusalem. Isaiah met Ahaz by the water supply. What did the prophet ask the frightened king to do?','Isaiah 7:1-9','2 Kings 16:5-9'],
@@ -229,7 +279,7 @@ function choose(p){
  year=Math.max(p.end,Math.min(year,p.start));selected=p;render();
  if(snapshot||matchMedia('(max-width:840px)').matches)el('info').focus();
 }
-const periods=[['early',760,732,755],['late',732,700,701],['judah',700,640,687],['reform',640,609,622],['exile',609,586,586],['babylon',586,539,573],['temple',539,515,520],['susa',515,465,474],['walls',465,432,445]];
+const periods=[['split',930,885,930],['carmel',885,841,853],['jehu',841,796,835],['recovery',796,760,791],['early',760,732,755],['late',732,700,701],['judah',700,640,687],['reform',640,609,622],['exile',609,586,586],['babylon',586,539,573],['temple',539,515,520],['susa',515,465,474],['walls',465,432,445]];
 periods.forEach(([id],i)=>el('period-menu').add(new Option(el(id).textContent,i)));
 el('period-menu').onchange=e=>{const i=Number(e.target.value);period(i,periods[i][3])};
 function period(index,focusYear){
@@ -259,7 +309,7 @@ people.forEach(p=>{
  }
  const b=button('',()=>choose(p));p.row=b;b.className='row';b.style.setProperty('--tone',p.color);
  const left=Math.max(0,startYear-p.start),right=Math.min(span,startYear-p.end);
- p.dates=p.group==='Narrative settings'?'Story · c. '+p.start+(p.start===p.end?'':'–'+p.end)+' BC':p.start===p.end?'c. '+p.start+' BC':p.group==='Prophets'&&p.end===586?'From c. '+p.start+' BC':['Isaiah','Micah'].includes(p.name)?'Ministry in this era':'c. '+p.start+'–'+p.end+' BC';
+ p.dates=['Elijah','Elisha'].includes(p.name)?'Approximate story window':p.group==='Narrative settings'?'Story · c. '+p.start+(p.start===p.end?'':'–'+p.end)+' BC':p.start===p.end?'c. '+p.start+' BC':p.group==='Prophets'&&p.end===586?'From c. '+p.start+' BC':['Isaiah','Micah'].includes(p.name)?'Ministry in this era':'c. '+p.start+'–'+p.end+' BC';
  b.innerHTML='<span class="name">'+p.name+'</span><span class="track"><span class="bar" style="margin-left:'+left*100/span+'%;width:'+(right-left)*100/span+'%"></span></span>';
  b.title=p.dates;el('rows').append(b);
 });
@@ -269,7 +319,7 @@ function setYear(y){year=Math.min(startYear,Math.max(endYear,y));selected=null;r
 function render(){
  el('year').value=year+' BC';el('slider').value=startYear-year;
  el('slider').setAttribute('aria-valuetext',year+' BC');
- el('earlier').disabled=year===760;el('later').disabled=year===432;
+ el('earlier').disabled=year===930;el('later').disabled=year===432;
  el('line').style.left=(startYear-year)*100/span+'%';
  el('chart').hidden=snapshot;el('layout').classList.toggle('single',snapshot);
  el('snapshot').setAttribute('aria-pressed',snapshot);el('timeline').setAttribute('aria-pressed',!snapshot);
@@ -283,10 +333,10 @@ function render(){
  el('jump').hidden=snapshot;
  const info=el('info'),event=events.find(e=>e[0]===year);
  const laterContext=year<465?['Life in restored Jerusalem','A rebuilt temple and rebuilt walls raise a question. How will the community care for the people within them?','Nehemiah 5:1-13','Malachi 3:5']:year<515?['Jewish life across Persia','The second temple stands in Jerusalem. Esther invites us to consider the lives of Jewish families still scattered across the empire.','Esther 3:8','Ezra 6:16-18']:year<539?['A community rebuilding','Follow the work from the first altar to the completed sanctuary. Where did discouragement set in?','Ezra 3:1-6','Ezra 4:4-5','Ezra 5:1-2']:year<586?['Far from Jerusalem','What does faithfulness look like when home is out of reach? Compare the instructions in Jeremiah’s letter with the grief of Psalm 137.','Jeremiah 29:4-7','Psalm 137:1-6']:year>=700?null:year>687?['Judah after the invasion','Read how the writers remember Hezekiah after the Assyrian crisis.','2 Kings 20']:year>640?['Judah under Assyria','Compare Manasseh and Amon. What kind of kingdom will Josiah inherit?','2 Chronicles 33']:year>609?['The reign of Josiah','Read about Josiah’s reforms alongside Jeremiah’s challenge to return to God.','2 Chronicles 34','Jeremiah 3:6-14']:year>597?['Between Egypt and Babylon','How much freedom do Judah’s kings have as empires compete for power?','2 Kings 23:34-24:7']:['One people in two places','Some families live in Babylon while others remain in Jerusalem. Who is Jeremiah addressing in each passage?','Jeremiah 29:1-14','Jeremiah 32:1-15'];
- const [,,title,story,...refs]=event||(laterContext&&[year,'',...laterContext])||[year,'','Between events',year>746?'Uzziah rules Judah and Jeroboam II rules Israel. Read the account of Israel’s recovery alongside the warnings of Amos.':year>735?'Compare the succession of kings in Samaria with Jotham’s years of leadership in Judah.':year<722?'Samaria has fallen. Judah still has a king. How might the northern kingdom’s fate shape the way Judah hears its prophets?':'Israel and Judah have separate kings. Assyria is expanding. Compare what each kingdom does under pressure.',year>746?'2 Kings 14:23-29':year>735?'2 Kings 15':'2 Kings 17-18'];
+ const [,,title,story,...refs]=event||(year>760?[year,'','Two kingdoms at the same time',year>885?'Follow the two royal lines after the division. How do the rulers respond to pressure from their neighbors?':year>841?'Watch the relationship between Israel and Judah move from rivalry to alliances. Who is willing to challenge those in power?':year>796?'Compare the succession in Judah with the dynasty of Jehu in Israel. Who holds power, and who influences the rulers?':'Both kingdoms are growing stronger. Compare military success with the writers’ assessment of the kings.',year>885?'1 Kings 12-15':year>841?'1 Kings 16-22':year>796?'2 Kings 11-13':'2 Kings 14']:null)||(laterContext&&[year,'',...laterContext])||[year,'','Between events',year>746?'Uzziah rules Judah and Jeroboam II rules Israel. Read the account of Israel’s recovery alongside the warnings of Amos.':year>735?'Compare the succession of kings in Samaria with Jotham’s years of leadership in Judah.':year<722?'Samaria has fallen. Judah still has a king. How might the northern kingdom’s fate shape the way Judah hears its prophets?':'Israel and Judah have separate kings. Assyria is expanding. Compare what each kingdom does under pressure.',year>746?'2 Kings 14:23-29':year>735?'2 Kings 15':'2 Kings 17-18'];
  const p=selected;
- info.innerHTML='<small>'+(p?p.group+' · '+p.dates:(year===760||year===735||[573,561,483,479,474,473,458,450,445,432].includes(year)?'c. ':'')+year+' BC · '+(event?'Key event':'Historical context'))+'</small><h2>'+(p?p.name:title)+'</h2><p>'+(p?p.story:story)+'</p>'+(p?p.refs:refs).map(scripture).join(' ')+
- (p?'<p><a href="biblical-people-genealogy.html?q='+encodeURIComponent(p.name)+'">Find in Biblical People →</a></p>':'')+
+ info.innerHTML='<small>'+(p?p.group+' · '+p.dates:(year>=760||year===735||[573,561,483,479,474,473,458,450,445,432].includes(year)?'c. ':'')+year+' BC · '+(event?'Key event':'Historical context'))+'</small><h2>'+(p?p.name:title)+'</h2><p>'+(p?p.story:story)+'</p>'+(p?p.refs:refs).map(scripture).join(' ')+
+ (p?'<p><a href="biblical-people-genealogy.html?q='+encodeURIComponent(p.name.split(' (')[0])+'">Find in Biblical People →</a></p>':'')+
  '<p><small>'+(p?'Also in ':'In the picture · ')+year+' BC</small></p><div id="people"></div>';
  if(p)info.prepend(button('← Back to '+year+' BC',()=>{setYear(year);info.focus()}),document.createElement('br'));
  for(const other of people.filter(q=>q!==p&&includesYear(q))){
@@ -305,7 +355,7 @@ el('snapshot').onclick=()=>{snapshot=true;render()};el('timeline').onclick=()=>{
 periods.forEach(([id,,,y],i)=>el(id).onclick=()=>period(i,y));
 const entry=new URLSearchParams(location.search);
 const requested=Number(entry.get('year'));
-const initial=Number.isInteger(requested)&&requested>=432&&requested<=760?requested:701;
+const initial=Number.isInteger(requested)&&requested>=432&&requested<=930?requested:701;
 snapshot=entry.get('view')==='snapshot';
 period(periods.findIndex(([,a,b])=>initial<=a&&initial>=b),initial);
 const profile=people.find(p=>p.name===entry.get('person')&&includesYear(p));

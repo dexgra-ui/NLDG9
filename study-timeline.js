@@ -1,12 +1,39 @@
 // Shared by the timeline and English lessons. Years are viewing points, not dates of composition.
 (()=>{
- const books={'second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah',jeremiah:'Jeremiah',ezekiel:'Ezekiel',zephaniah:'Zephaniah',nahum:'Nahum',habakkuk:'Habakkuk',lamentations:'Lamentations',daniel:'Daniel',ezra:'Ezra',nehemiah:'Nehemiah',esther:'Esther',haggai:'Haggai',zechariah:'Zechariah',malachi:'Malachi'};
+ const books={'first-kings':'1 Kings','second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah',jeremiah:'Jeremiah',ezekiel:'Ezekiel',zephaniah:'Zephaniah',nahum:'Nahum',habakkuk:'Habakkuk',lamentations:'Lamentations',daniel:'Daniel',ezra:'Ezra',nehemiah:'Nehemiah',esther:'Esther',haggai:'Haggai',zechariah:'Zechariah',malachi:'Malachi'};
  const links=[];
  function add(book,number,passage,year,label,kind,names){
   links.push({book,number,passage,year,label,kind,names:names.split('|'),key:book+'-'+number,
    title:books[book]+' · Lesson '+number,href:`${book}-study.html?lesson=${number}`});
  }
  const direct='Direct account',era='Contemporary ministry',background='Historical background';
+ add('first-kings',4,'12:1–24',930,'The people ask for a lighter burden',direct,'Rehoboam|Jeroboam I');
+ add('second-chronicles',2,'10–11',930,'A kingdom divides at Shechem',direct,'Rehoboam|Jeroboam I');
+ add('first-kings',4,'14:25–28',925,'Shishak takes Jerusalem’s treasures',direct,'Rehoboam');
+ add('second-chronicles',2,'12',925,'Judah responds to invasion',direct,'Rehoboam');
+ add('second-chronicles',3,'13–14',913,'Abijah and the conflict between kingdoms',background,'Abijah|Jeroboam I');
+ add('first-kings',5,'15:9–31',910,'Asa in Judah and Nadab in Israel',direct,'Asa|Nadab|Baasha');
+ add('first-kings',5,'16:8–28',885,'A seven-day reign and a divided allegiance',direct,'Elah|Zimri|Tibni|Omri');
+ add('second-chronicles',3,'16',890,'What did Asa’s alliance cost?',background,'Asa|Baasha');
+ add('first-kings',5,'16:29–34',874,'Ahab comes to the throne',direct,'Ahab');
+ add('first-kings',6,'17–18',860,'Elijah, the widow and Mount Carmel',background,'Elijah|Ahab');
+ add('first-kings',7,'19',860,'From exhaustion to a shared calling',background,'Elijah|Elisha');
+ add('first-kings',8,'22',853,'Whose counsel will the kings hear?',direct,'Ahab|Jehoshaphat|Micaiah');
+ add('second-chronicles',4,'18–19',853,'Jehoshaphat joins Ahab',direct,'Ahab|Jehoshaphat|Micaiah');
+ add('second-kings',1,'1–2',852,'Elijah and Elisha at the Jordan',background,'Elijah|Elisha|Ahaziah (Israel)');
+ add('second-kings',2,'3–4',850,'A royal campaign and a widow’s debt',background,'Joram (Israel)|Elisha|Jehoshaphat');
+ add('second-kings',3,'5',850,'Naaman and the captive girl',background,'Elisha');
+ add('second-kings',4,'6–7',850,'A besieged city hears good news',background,'Elisha');
+ add('second-chronicles',5,'21–22',848,'Two royal houses become entangled',background,'Jehoram (Judah)|Ahaziah (Judah)|Athaliah');
+ add('second-kings',5,'9–10',841,'Jehu overthrows the house of Ahab',direct,'Jehu|Joram (Israel)|Ahaziah (Judah)');
+ add('second-chronicles',5,'22:10–23:21',841,'A child is hidden in the temple',direct,'Athaliah|Joash (Judah)');
+ add('second-kings',6,'11–12',835,'Joash is crowned',direct,'Joash (Judah)|Athaliah');
+ add('second-chronicles',5,'23–24',835,'Jehoiada and the young king',direct,'Joash (Judah)|Athaliah');
+ add('second-kings',6,'13:1–9',814,'Israel under pressure from Aram',background,'Jehoahaz (Israel)');
+ add('second-kings',6,'13:10–25',798,'The king visits Elisha',background,'Jehoash (Israel)|Elisha');
+ add('second-chronicles',6,'25',796,'Amaziah and the danger of pride',background,'Amaziah|Jehoash (Israel)');
+ add('second-kings',6,'14:23–29',793,'Jeroboam II and Israel’s recovery',background,'Jeroboam II');
+ add('second-chronicles',6,'26',791,'Uzziah and the responsibilities of power',background,'Uzziah');
  add('second-kings',7,'17:1–6',722,'Samaria falls',direct,'Hoshea|Shalmaneser V');
  add('second-kings',7,'18–19',701,'Assyria invades Judah',direct,'Hezekiah|Isaiah|Sennacherib');
  add('isaiah',3,'36–37',701,'Assyria threatens Jerusalem',direct,'Isaiah|Hezekiah|Sennacherib');
@@ -122,7 +149,7 @@
   }
   context.after(box);
   const year=Number(params.get('timeline'));
-  if(Number.isInteger(year)&&year>=432&&year<=760){
+  if(Number.isInteger(year)&&year>=432&&year<=930){
    const a=makeLink(timelineURL(year,origin,params.get('person'),params.get('view')==='snapshot'),'← Back to Scripture in Time · '+year+' BC');
    a.className='time-return';document.getElementById('book-hero').prepend(a);
   }

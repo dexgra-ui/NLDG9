@@ -1,6 +1,6 @@
 // Shared by the timeline and English lessons. Years are viewing points, not dates of composition.
 (()=>{
- const books={judges:'Judges',ruth:'Ruth','first-samuel':'1 Samuel','second-samuel':'2 Samuel','first-chronicles':'1 Chronicles',psalms:'Psalms','first-kings':'1 Kings','second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah',jeremiah:'Jeremiah',ezekiel:'Ezekiel',zephaniah:'Zephaniah',nahum:'Nahum',habakkuk:'Habakkuk',lamentations:'Lamentations',daniel:'Daniel',ezra:'Ezra',nehemiah:'Nehemiah',esther:'Esther',haggai:'Haggai',zechariah:'Zechariah',malachi:'Malachi'};
+ const books={joshua:'Joshua',judges:'Judges',ruth:'Ruth','first-samuel':'1 Samuel','second-samuel':'2 Samuel','first-chronicles':'1 Chronicles',psalms:'Psalms','first-kings':'1 Kings','second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah',jeremiah:'Jeremiah',ezekiel:'Ezekiel',zephaniah:'Zephaniah',nahum:'Nahum',habakkuk:'Habakkuk',lamentations:'Lamentations',daniel:'Daniel',ezra:'Ezra',nehemiah:'Nehemiah',esther:'Esther',haggai:'Haggai',zechariah:'Zechariah',malachi:'Malachi'};
  const links=[];
  function add(book,number,passage,year,label,kind,names){
   links.push({book,number,passage,year,label,kind,names:names.split('|'),key:book+'-'+number,
@@ -151,6 +151,14 @@
  add('nehemiah',8,'13:4–14',432,'Nehemiah returns to the royal court',direct,'Nehemiah|Artaxerxes I');
  // These episodes are identified by passages, without an assumed BC year.
  const episodes=[
+  ['courage','joshua',1,'1:1–18','Joshua takes the lead','East of the Jordan','Joshua|Moses','Moses has died. Israel still has a river to cross. Listen for who tells Joshua to be courageous at the beginning and at the end of the chapter. What does the community promise to do?','Joshua 1:1-9','Joshua 1:16-18'],
+  ['rahab','joshua',2,'2:1–24','Rahab asks for a promise','Jericho','Rahab|Joshua','From her rooftop, Rahab tells the spies what her city has heard. Then she asks them to protect her family. How does her account of God shape the report the spies bring back?','Joshua 2:8-14','Joshua 2:22-24'],
+  ['jordan','joshua',3,'3:1–5:15','What do these stones mean?','Jordan River and Gilgal','Joshua','Twelve people carry stones from the riverbed. Imagine a child at Gilgal asking why the stones are there. What would the answer teach a generation that never crossed the river?','Joshua 3:14-17','Joshua 4:19-24'],
+  ['jericho','joshua',4,'6:1–7:26','Jericho and the cost of disobedience','Jericho and the Valley of Achor','Joshua|Rahab|Achan','Rahab’s household survives the destruction of Jericho. The next chapter tells of the deaths of Achan and his family. Whose suffering do we pass over when we tell only the story of the walls falling?','Joshua 6:17-25','Joshua 7:19-26'],
+  ['gibeon','joshua',5,'8:1–9:27','A covenant and a difficult promise','Mount Ebal and Gilgal','Joshua','Israel hears the law read aloud. Soon afterward, the leaders examine worn provisions and make a treaty without asking the Lord. What obligation remains when they discover the deception?','Joshua 8:30-35','Joshua 9:12-21'],
+  ['campaigns','joshua',6,'10:1–12:24','The campaigns in the south and north','Gibeon and Hazor','Joshua','Gibeon calls for help, and Israel marches through the night. Read the summary of victory beside the land still to be occupied in chapter 13. How do the two accounts fit together? These wars give no modern nation a mandate to seize land.','Joshua 10:6-11','Joshua 11:23','Joshua 13:1'],
+  ['inheritance','joshua',7,'13:1–22:34','Land, refuge and belonging','Shiloh and the Jordan','Joshua|Caleb|Eleazar','After the land is divided and cities of refuge are set apart, an altar by the Jordan nearly starts a war. What fear about their children’s future leads the eastern tribes to build it? What changes when the others listen?','Joshua 18:1-6','Joshua 20:1-9','Joshua 22:21-34'],
+  ['shechem','joshua',8,'23:1–24:33','A choice at Shechem','Shechem','Joshua|Eleazar','Before asking Israel to choose whom to serve, Joshua recounts what God has done. Compare the generation that remembers with the one that follows in Judges. What would you want the next generation to hear?','Joshua 24:13-18','Joshua 24:29-31','Judges 2:6-10'],
   ['cycle','judges',1,'1:1–3:6','After Joshua','Israel’s tribes','Joshua|Caleb|Achsah','Judges opens by looking back at a generation that knew God’s work. When memory fades, a pattern sets in. What moves God to send help in Judges 2:18?','Judges 1:12-15','Judges 2:6-19'],
   ['deliverers','judges',2,'3:7–31','The first deliverers','Judah and Benjamin','Othniel|Ehud|Shamgar','Compare the space given to Ehud with the single verse about Shamgar. What can we tell about their different circumstances? The book gives no shared calendar for their work.','Judges 3:7-11','Judges 3:12-31'],
   ['deborah','judges',3,'4–5','Deborah, Barak and Jael','Ephraim and the north','Deborah|Barak|Jael|Sisera','Deborah hears disputes and summons Barak. Barak gathers fighters. Jael acts in her tent. Read the story in chapter 4 beside the song in chapter 5. Whose contribution might you miss if you read only the battle scene?','Judges 4:4-10','Judges 4:17-22','Judges 5:6-9','Judges 5:24-27'],
@@ -198,7 +206,8 @@
   const summary=document.createElement('summary');summary.textContent='Explore the historical context · Scripture in Time';
   box.append(summary);
   const note=document.createElement('p');note.textContent='Choose a point on the timeline. Ministry and background links show the wider setting. Narrative dates place a story in its biblical setting. Dates are approximate.';
-  if(rows.some(x=>episodeFor(x.year)))note.textContent='Explore these stories by passage. The exact years and overlaps of individual judges remain uncertain.';
+  if(s.slug==='joshua-study')note.textContent='Follow Joshua in passage order. The dates of the events are debated.';
+  else if(rows.some(x=>episodeFor(x.year)))note.textContent='Explore these stories by passage. The exact years and overlaps of individual judges remain uncertain.';
   box.append(note);
   for(const x of rows){
    const a=makeLink(timelineURL(x.year,x),readingDate(x.year)+' · '+x.label+' →');

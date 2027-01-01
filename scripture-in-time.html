@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scripture in Time • NLDG</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top left,#132f61,transparent 60%),#06122d;color:#f6f8ff;font:16px/1.5 system-ui,sans-serif;--gold:#ffd34f;--edge:#304568;--light:#bdcce4}
+main,nav{width:min(1160px,94%);margin:auto}
+nav,header,.flex,.controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{border-bottom:1px solid var(--edge);padding:17px 0;font-size:14px}
+nav strong{letter-spacing:3px;color:var(--gold);font-size:18px}
+a{color:#acccff;text-underline-offset:4px}
+nav a{text-decoration:none}
+header{margin:32px 0 22px}
+h1,h2,p{margin:0}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.2}
+h1{font-size:clamp(36px,5vw,58px);margin:4px 0}
+h2{font-size:27px;margin:8px 0 12px}
+p,details{color:var(--light)}
+small,.group{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:1.7px;color:var(--gold)}
+button{cursor:pointer;background:#152d55;color:inherit;border:1px solid var(--edge);padding:10px 14px;border-radius:9px;font:600 14px system-ui;min-height:42px}
+button:hover{border-color:#fff}
+:focus-visible{outline:3px solid white;outline-offset:2px}
+button[aria-pressed=true]{background:var(--gold);color:#101d38}
+button:disabled{opacity:.4;cursor:default}
+.panel,aside{background:#0b1a3a;border:1px solid var(--edge);border-radius:18px;padding:20px}
+.controls{margin-bottom:18px}
+output{font:bold 23px Georgia;color:var(--gold);min-width:90px;text-align:center}
+#events{display:flex;gap:8px;flex-wrap:wrap}
+#events button{font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:16px}
+#plot{--label:145px;position:relative;padding-right:14px}
+#rail{margin-left:var(--label);position:relative;height:56px}
+input{width:100%;margin:0;appearance:none;background:transparent;height:32px;cursor:ew-resize;touch-action:pan-y}
+input::-webkit-slider-thumb{appearance:none;height:18px;width:18px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 5px #ffd34f22}
+input::-moz-range-thumb{width:18px;height:18px;background:var(--gold);border:0;border-radius:50%}
+#rail:before{content:"";position:absolute;top:15px;height:2px;left:9px;right:9px;background:#516789;pointer-events:none}
+input{position:relative}
+#ticks,.grid{position:absolute;left:9px;right:9px;top:31px;font-size:12px;color:var(--light)}
+#ticks span{position:absolute;transform:translateX(-50%)}
+.grid{top:54px;bottom:0;left:calc(var(--label) + 9px);right:23px;background:linear-gradient(90deg,#ffffff16 1px,transparent 1px) 0 0/25% 100%;border-right:1px solid #ffffff16;pointer-events:none}
+#line{position:absolute;top:0;bottom:0;width:2px;background:var(--gold);box-shadow:0 0 6px #06122d;z-index:2;pointer-events:none}
+.group{position:relative;z-index:3;width:fit-content;background:#0b1a3a;color:var(--tone);margin:9px 0 2px}
+.row{display:grid;grid-template-columns:var(--label) 1fr;text-align:left;align-items:center;width:100%;background:transparent;padding:0;border:1px solid transparent;border-radius:5px;min-height:35px}
+.track{margin:0 8px}
+.bar{display:block;min-width:4px;height:14px;border-radius:5px;background:var(--tone);opacity:.38}
+.active .bar{opacity:1}
+.active .name:before{content:"• ";color:var(--gold)}
+.row.chosen{background:#ffffff12;border-color:var(--tone)}
+aside{align-self:start;background:linear-gradient(145deg,#152e59,#0b1a3a)}
+aside p{margin:12px 0}
+aside a{display:inline-block;margin:6px 6px 6px 0}
+#people{display:grid;gap:6px;margin:14px 0}
+#people button{text-align:left;background:#091934}
+#people span{display:block;font-size:12px;color:var(--light)}
+summary{cursor:pointer;font-weight:600}
+details{font-size:14px;margin:20px 0 42px}
+details p{max-width:85ch;margin-top:10px}
+#hint{font-size:13px;margin:13px 0 0}
+[hidden]{display:none!important}
+.single{grid-template-columns:1fr}
+.single #people{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+@media(max-width:840px){.layout{grid-template-columns:1fr}header{margin:18px 0}.panel,aside{padding:14px}#plot{--label:116px;padding-right:6px}.grid{right:15px}.row{font-size:13px;min-height:40px}.controls{justify-content:center}#events{display:grid;width:100%;grid-template-columns:repeat(3,1fr)}#events:has(:nth-child(4)){grid-template-columns:repeat(2,1fr)}#events button{padding:6px;font-size:12px}nav{font-size:13px}.flex{gap:6px}}
+.origin-link{display:inline-block;margin-top:16px;color:var(--gold)}
+.time-studies{border-top:1px solid var(--edge);margin-top:12px;padding-top:14px}
+.time-studies a{display:block;font-weight:650;text-decoration:none;margin:0;padding:10px 0;border-bottom:1px solid var(--edge)}
+.time-studies a:hover{text-decoration:underline}
+.time-studies span{display:block;color:var(--light);font-size:13px;font-weight:400}
+#periods{display:grid;grid-template-columns:repeat(auto-fit,minmax(202px,1fr))}
+#periods button{text-align:left}
+#events{flex:1;justify-content:flex-end}
+@media(max-width:840px){#periods{grid-template-columns:1fr 1fr}#periods button{font-size:12px;padding:8px}#events{flex:auto}}
+#period-menu,#jump{display:none}
+@media(max-width:840px){
+ #periods{display:none}
+ #period-menu{display:block;width:100%;margin-bottom:12px;padding:12px 8px;border-radius:9px;background:#152d55;color:white;border:1px solid var(--edge);font:600 14px system-ui}
+ #jump{display:block;margin:0 auto 14px;text-align:center;font-size:14px}
+ #events button{min-height:39px}
+}
+</style>
+<nav><strong>NLDG</strong><div class="flex"><a href="resource-center.html">Resources</a> · <a href="biblical-people-genealogy.html">People</a> · <a href="biblical-maps.html">Maps</a></div></nav>
+<main>
+<header><div><small>Israel, Judah and the exile &nbsp; / &nbsp; 760–432 BC</small>
+<h1>Scripture in Time</h1><p>Follow the kings, prophets and communities from the divided kingdom through exile and return.</p></div>
+<div class="flex"><button id="timeline" aria-pressed="true">Timeline</button><button id="snapshot" aria-pressed="false">Snapshot</button></div></header>
+<div class="flex" id="periods" role="group" aria-label="Choose a period" style="margin-bottom:18px;justify-content:flex-start">
+<button id="early">760–732 BC · Before Samaria fell</button>
+<button id="late">732–700 BC · Assyria advances</button>
+<button id="judah">700–640 BC · Judah under Assyria</button>
+<button id="reform">640–609 BC · Josiah and reform</button>
+<button id="exile">609–586 BC · Jerusalem falls</button>
+<button id="babylon">586–539 BC · Life in exile</button>
+<button id="temple">539–515 BC · Rebuilding the temple</button>
+<button id="susa">515–465 BC · Esther in Persia</button>
+<button id="walls">465–432 BC · Ezra and Nehemiah</button>
+</div>
+<select id="period-menu" aria-label="Choose a period"></select>
+<div class="controls">
+<div class="flex"><button id="earlier" aria-label="One year earlier">←</button><output id="year" for="slider"></output><button id="later" aria-label="One year later">→</button></div>
+<div id="events"></div></div>
+<a id="jump" href="#info">Explore this year ↓</a>
+<div class="layout" id="layout">
+<section class="panel" id="chart" aria-label="Overlapping reigns and ministries">
+<div id="plot">
+<div id="rail"><input id="slider" type="range" min="0" max="32" aria-label="Year, moving forward in time"><div id="ticks"></div></div>
+<div class="grid"><div id="line"></div></div><div id="rows"></div></div>
+<p id="hint">Drag the gold dot to change years. Select a name to explore. Bright bars cross the selected year.</p>
+</section>
+<aside id="info" tabindex="-1" aria-label="Study details"></aside>
+</div>
+<details><summary>How to read the dates and sources</summary>
+<p>BC years count down as time moves forward. Bars show approximate reigns or broad ministry periods, clipped to this window. Two rulers can share a transition year. A short mark at a chart edge means the reign touches that period. Jotham governed alongside Uzziah from about 750 BC before ruling alone around 742 BC. In Israel, several kings changed in quick succession. A mark for Shallum represents just one month. The order comes from 2 Kings 15. Absolute dates follow the first column of the comparison chart for these earlier kings. Some chronologies count shared rule differently, especially for Ahaz and Hezekiah. This view uses 715 BC for their transition and about 722 BC for Samaria’s fall.</p>
+<p>Amos and Hosea have estimated ministry dates. Isaiah’s call is placed here around 742 BC, the year of Uzziah’s death in this chronology (Isaiah 6:1). Isaiah 1:1 and Micah 1:1 place both prophets in the reigns of Ahaz and Hezekiah. Their bands show historical context. We cannot establish that either spoke every year or that the two met.</p>
+<p>For Judah’s final years, this chart places Jerusalem’s destruction in 586 BC. Some chronologies use 587 BC. The earlier deportation of 597 BC explains why Ezekiel is already in Babylon while Jerusalem still stands. We show Huldah at the consultation recorded in 2 Kings 22. A single mark does not tell us how long she ministered. Jeremiah’s ministry continued after Jerusalem fell. Ezekiel’s band follows his dated messages through about 571 BC (Ezekiel 29:17). Only selected rulers and prophets appear.</p>
+<p>After 586 BC, royal bars show selected reigns. Cyrus’s band begins with his conquest of Babylon. Other bars mark selected episodes, dated messages or the setting of a story. Daniel and Esther follow the biblical narratives. We use Xerxes I for Ahasuerus and approximate years for Esther. Daniel’s Darius the Mede has an uncertain identity and is distinct here from Darius I of Persia.</p>
+<p>We follow the traditional sequence placing Ezra’s journey in 458 BC under Artaxerxes I. Other reconstructions put it later. The 450 BC marker for Malachi is a reading aid for the Persian period. The book gives no exact year. Compare <a href="https://enterthebible.org/courses/ezra/lessons/background-of-ezra/">Ezra’s chronology</a>, <a href="https://enterthebible.org/courses/haggai/lessons/introductory-issues-in-haggai/">Haggai and Zechariah</a>, <a href="https://enterthebible.org/courses/esther/lessons/summary-of-esther/">Esther’s setting</a>, <a href="https://enterthebible.org/courses/malachi/lessons/background-of-malachi/">Malachi’s background</a> and <a href="https://enterthebible.org/glossary/nehemiah/">Nehemiah’s work</a>.</p>
+<p>For further reading see <a href="https://enterthebible.org/time-period/exile/">Enter the Bible on the exile</a>, <a href="https://enterthebible.org/courses/jeremiah/lessons/background-of-jeremiah/">Jeremiah’s historical setting</a> and <a href="https://www.britishmuseum.org/sites/default/files/2019-10/Babylon_Teachers_Resource.pdf#page=4">the British Museum’s history of Babylon</a>.</p>
+<p>Compare <a href="https://www.ibiblio.org/freebiblecommentary/pdf/EN/BibleStudyCharts.pdf#page=18">Bible Study Charts, kings of Judah and Israel</a>, <a href="https://www.biblecharts.org/wp-content/uploads/2024/04/Chart-Some-Major-Prophets-in-the-Old-Testament.pdf">Isaiah and Micah estimates</a>, <a href="https://www.humblechurchofchrist.com/Humble%20CD%20Recordings/2020%20Bible%20Survey/BibleSurvey%20019010%2011pt.pdf#page=57">Amos and Hosea estimates</a>, <a href="https://www.metmuseum.org/ja/toah/hd/meru/hd_meru.htm">The Met’s Assyrian rulers</a> and <a href="https://www.britishmuseum.org/sites/default/files/2019-09/Arab_World_Resource_Web.pdf#page=27">the British Museum’s account of Lachish</a>.</p>
+</details></main>
+<script src="study-timeline.js?v=3"></script>
+<script>
+const el=id=>document.getElementById(id);
+const data=[
+ ['Judah','#85b6ff',[
+ ['Uzziah',783,742,'Kings calls him Azariah. While illness kept him apart, his son Jotham managed the palace and governed the people. Look for the two names that refer to the same king.','2 Kings 15:1-7','2 Chronicles 26:16-23'],
+ ['Jotham',750,735,'Jotham took on royal duties while his father was still alive. Their overlapping bars show why counting years on the throne can be complicated.','2 Kings 15:5','2 Chronicles 27:1-6'],
+ ['Ahaz',735,715,'Facing an attack from Israel and Aram, Ahaz sent treasure to Assyria for help. Compare his choice with Isaiah’s invitation to trust God.','2 Kings 16:5-9','Isaiah 7:1-9'],
+ ['Hezekiah',715,687,'When the Assyrian king’s letter reached Hezekiah, he spread it before the Lord. What does his prayer reveal about his fears?','2 Kings 19:14-19'],
+ ['Manasseh',687,642,'Kings remembers the violence of his reign. Chronicles also recounts his distress, prayer and change of direction. What does each writer want us to remember?','2 Kings 21:1-18','2 Chronicles 33:10-17'],
+ ['Amon',642,640,'Amon followed his father’s earlier practices. What contrast does Chronicles draw between father and son?','2 Chronicles 33:21-25'],
+ ['Josiah',640,609,'Josiah was eight when he became king. Years later a scroll uncovered during temple repairs led him to seek guidance from Huldah.','2 Kings 22'],
+ ['Jehoahaz',609,609,'After three months on the throne, Josiah’s son was taken to Egypt. Who chose this king, and who chose his successor?','2 Kings 23:30-35'],
+ ['Jehoiakim',609,598,'Installed by Egypt, Jehoiakim later faced Babylon. Compare his response to a scroll with his father Josiah’s.','Jeremiah 36:20-26','2 Kings 22:11-13'],
+ ['Jehoiachin',598,597,'This young king surrendered to Babylon. Ezekiel measures time by the years since his exile.','2 Kings 24:8-17','Ezekiel 1:1-3'],
+ ['Zedekiah',597,586,'Jerusalem’s last king secretly sought Jeremiah’s counsel. What kept him from following it?','Jeremiah 38:14-28','2 Kings 25:1-7']]],
+ ['Israel · northern kingdom','#ffad77',[
+ ['Jeroboam II',786,746,'Israel regained territory under Jeroboam. At Bethel, Amos challenged a society where the poor could be denied justice. What might prosperity have hidden from the king?','2 Kings 14:23-27','Amos 5:10-15','Amos 7:10-17'],
+ ['Zechariah',746,745,'This king of Israel was the son of Jeroboam II. His six months on the throne ended when Shallum killed him, bringing the dynasty of Jehu to a close.','2 Kings 15:8-12'],
+ ['Shallum',745,745,'After killing Zechariah, Shallum ruled for only one month before Menahem killed him. Notice how much can happen within a single mark on the timeline.','2 Kings 15:13-15'],
+ ['Menahem',745,738,'Menahem paid the king of Assyria to help secure his throne. Who had to pay for the king’s security?','2 Kings 15:17-22'],
+ ['Pekahiah',738,737,'Menahem’s son inherited the throne. His own officer Pekah led a conspiracy against him inside the royal palace.','2 Kings 15:23-26'],
+ ['Pekah',737,732,'Pekah joined Rezin of Damascus against Judah. Read the account from Jerusalem’s perspective and notice how Isaiah describes the people’s fear.','2 Kings 15:27-31','Isaiah 7:1-9'],
+ ['Hoshea',732,722,'Israel’s last king sought help from Egypt and withheld tribute from Assyria. The siege of Samaria followed.','2 Kings 17:1-6']]],
+ ['Prophets','#68dbc1',[
+ ['Amos',760,750,'A shepherd from Tekoa spoke at Bethel in the northern kingdom. Why would God reject the songs of people who gathered to worship?','Amos 1:1','Amos 5:21-24','Amos 7:10-15'],
+ ['Hosea',755,725,'Hosea describes God teaching Israel to walk and bending down to feed a child. Read those images beside the warning about Assyria. What does God grieve?','Hosea 1:1','Hosea 11:1-9'],
+ ['Isaiah',742,700,'Isaiah spoke to both Ahaz and Hezekiah in times of danger. Compare what each king did when he received a warning.','Isaiah 7:1-9','Isaiah 37:1-7'],
+ ['Micah',735,700,'Micah challenged leaders who used power for personal gain. Generations later, elders remembered how Hezekiah responded to his warning.','Micah 3:9-12','Jeremiah 26:17-19'],
+ ['Jeremiah',627,586,'Jeremiah wrote to people already living in Babylon while Jerusalem still stood. How would his call to seek the city’s welfare sound to a displaced family?','Jeremiah 29:1-14'],
+ ['Huldah',622,622,'Josiah’s officials brought their question to Huldah. Listen for the difference between her words to the nation and her words to the king.','2 Kings 22:14-20'],
+ ['Ezekiel',593,571,'Ezekiel saw God’s glory beside a canal in Babylon. What might that mean for worshippers who could no longer reach Jerusalem?','Ezekiel 1:1-3','Ezekiel 1:26-28'],
+ ['Haggai',520,520,'Haggai asks people to compare the attention given to their homes with the condition of the temple. What changes when they listen?','Haggai 1:2-15'],
+ ['Zechariah',520,518,'Zechariah and Haggai encouraged the same builders. Read the question about fasting and listen for the people God asks them to remember.','Ezra 5:1-2','Zechariah 7:3-10']]],
+ ['Assyria','#c2a4ff',[
+ ['Ashur-dan III',772,755,'This Assyrian reign overlaps the prosperity described under Jeroboam II. Read the Israelite account for context. It does not name this Assyrian ruler.','2 Kings 14:23-27'],
+ ['Ashur-nirari V',754,745,'During this Assyrian reign, the dynasty of Jehu came to an end in Israel. Kings describes the succession in Samaria without naming this Assyrian ruler.','2 Kings 15:8-12'],
+ ['Tiglath-Pileser III',745,727,'Ahaz appealed to this Assyrian king, who captured Damascus. What did that alliance cost Judah?','2 Kings 16:7-9'],
+ ['Shalmaneser V',727,722,'He marched against Hoshea. Kings describes a three-year siege of Samaria as Assyrian power closed in.','2 Kings 17:3-6'],
+ ['Sargon II',722,705,'Isaiah names Sargon when describing the capture of Ashdod. The prophet warned against relying on Egypt and Cush.','Isaiah 20'],
+ ['Sennacherib',705,681,'From Lachish, Sennacherib sent officials to Jerusalem. Listen for the ways his spokesman tried to undermine the people’s trust.','Isaiah 36:1-20'],
+ ['Esarhaddon',680,669,'Kings names Esarhaddon as Sennacherib’s successor. His reign overlaps Manasseh’s rule in Judah.','2 Kings 19:36-37'],
+ ['Ashurbanipal',668,627,'This Assyrian reign overlaps the reigns of Manasseh, Amon and Josiah. Chronicles describes Assyrian pressure without identifying the king who ordered Manasseh’s capture.','2 Chronicles 33:10-13']]],
+ ['Babylon','#ef9cc7',[
+ ['Nebuchadnezzar II',605,562,'The same king appears in accounts of two distinct crises. Compare the surrender in 597 BC with the destruction a decade later.','2 Kings 24:10-17','2 Kings 25:8-12'],
+ ['Amel-Marduk',562,560,'Also called Evil-merodach, this king gave the exiled Jehoiachin a place at his table. Why might Kings close with this small change in one man’s circumstances?','2 Kings 25:27-30'],
+ ['Neriglissar',560,556,'His reign falls between the release of Jehoiachin and the Persian conquest. Compare the final scene in Kings with the opening of Ezra. Neither passage names this ruler.','2 Kings 25:27-30','Ezra 1:1-4'],
+ ['Nabonidus',556,539,'Babylon’s final reigning king was the father of Belshazzar. Daniel 5 tells the story of the kingdom’s fall from inside Belshazzar’s banquet.','Daniel 5:1-5']]],
+ ['Persia','#faac8e',[
+ ['Cyrus II',539,530,'The Persian king who conquered Babylon appears by name in Isaiah and Ezra. How does each writer describe his role?','Isaiah 45:1-7','Ezra 1:1-4'],
+ ['Cambyses II',530,522,'Cyrus’s son ruled between Cyrus and Darius. Ezra describes frustration during this interval without naming Cambyses.','Ezra 4:4-5'],
+ ['Darius I',522,486,'A search of the royal archives uncovered an earlier order from Cyrus. What difference did that record make for the builders?','Ezra 6:1-12'],
+ ['Xerxes I',486,465,'Often identified with Ahasuerus in Esther. Watch how decisions at the royal court reach people far from the palace.','Esther 1:1-4','Esther 3:12-15'],
+ ['Artaxerxes I',465,424,'In the chronology used here, both Ezra and Nehemiah approach this king. Compare what each asks for and what each receives.','Ezra 7:11-26','Nehemiah 2:1-9']]],
+ ['Narrative settings','#90d6f2',[
+ ['Daniel',605,536,'The story follows a young exile across a change of empires. What habits remain steady when his rulers change? Dates follow the narrative from Daniel 1 to the third year of Cyrus.','Daniel 1:8-17','Daniel 6:10','Daniel 10:1'],
+ ['Belshazzar',539,539,'Daniel portrays a royal feast on Babylon’s last night. Which lesson does Daniel say the host should have learned?','Daniel 5:18-30'],
+ ['Esther',479,473,'Even after the temple was rebuilt, Jewish communities lived throughout Persia. What does Esther risk by identifying herself with her people?','Esther 4:9-17','Esther 7:1-6'],
+ ['Mordecai',479,473,'Follow the messages between Mordecai outside the gate and Esther inside the palace. Who gives instructions at the end of the exchange?','Esther 4:1-17'],
+ ['Haman',474,474,'A personal grievance turns into a decree against an entire people. How does Haman describe them to the king?','Esther 3:5-11']]],
+ ['Rebuilding Jerusalem','#96dca6',[
+ ['Zerubbabel',538,519,'A governor leads alongside a priest. What did the builders need that political authority alone could not supply?','Ezra 3:2','Haggai 1:1','Zechariah 4:6-10'],
+ ['Jeshua',538,519,'Also called Joshua son of Jehozadak, this high priest helped restore worship before the temple was complete.','Ezra 3:1-6','Haggai 1:12','Zechariah 3:1-5'],
+ ['Ezra',458,445,'Ezra studied, practiced and taught the law. Watch what the people do once they understand what they hear.','Ezra 7:10','Nehemiah 8:7-12'],
+ ['Nehemiah',445,432,'Nehemiah organized construction and confronted the exploitation of families in debt. What did rebuilding require beyond stone and timber?','Nehemiah 5:1-13','Nehemiah 6:15-16']]]];
+const events=[
+ [760,'Amos','Amos speaks to Israel','Around this time, Amos spoke during the reigns of Uzziah and Jeroboam II. As Israel gained territory, who was losing out at the city gate?','Amos 1:1','Amos 5:10-15','2 Kings 14:25-27'],
+ [745,'Samaria','Three kings in one year','In this reconstruction, Zechariah, Shallum and Menahem held the throne in succession. Their bars meet in one year, though they did not rule together.','2 Kings 15:8-17'],
+ [735,'Jerusalem','Jerusalem under threat','Around this time, Israel and Aram threatened Jerusalem. Isaiah met Ahaz by the water supply. What did the prophet ask the frightened king to do?','Isaiah 7:1-9','2 Kings 16:5-9'],
+ [732,'Damascus','Damascus falls','Ahaz turned to Assyria for help. The Assyrian king captured Damascus, and Hoshea replaced Pekah in Israel.','2 Kings 16:5-9','2 Kings 15:29-30'],
+ [722,'Samaria','Samaria falls','After a long siege, Assyria captured Israel’s capital and deported Israelites. Judah continued under its own kings.','2 Kings 17:1-6'],
+ [701,'Judah','Assyria invades Judah','Sennacherib took fortified towns in Judah. From Lachish he sent a delegation to Jerusalem. Hezekiah turned to Isaiah. Micah also ministered in this era, but this account does not name him.','2 Kings 18:13-19:7','Isaiah 36-37'],
+ [687,'Manasseh','A long reign begins','Hezekiah’s son takes the throne. Follow his story through both Kings and Chronicles. What room does each leave for repentance?','2 Kings 21:1-18','2 Chronicles 33:1-20'],
+ [642,'Amon','Amon succeeds Manasseh','Two generations of rulers make similar choices. What difference does humility make in the way Chronicles remembers them?','2 Chronicles 33:21-25'],
+ [640,'Josiah','A child becomes king','After Amon’s assassination, the people put eight-year-old Josiah on the throne. Zephaniah places his message within this reign.','2 Kings 21:23-22:2','Zephaniah 1:1'],
+ [627,'Jeremiah','Jeremiah receives his call','In Josiah’s thirteenth year, Jeremiah objects that he is too young to speak. How does God answer him?','Jeremiah 1:1-10'],
+ [622,'Huldah','A scroll, a prophet and a king','Workers repair the temple. A scroll is found, the king tears his clothes, and his officials consult Huldah. Follow the message from her home to a public covenant.','2 Kings 22:8-23:3','2 Chronicles 34:14-33'],
+ [612,'Nineveh','Nineveh falls','Babylonian and Median forces capture the Assyrian capital. Read Nahum and Zephaniah as prophetic poetry addressing the city’s power and violence.','Nahum 2','Zephaniah 2:13-15'],
+ [609,'Megiddo','Josiah dies at Megiddo','Josiah dies confronting Pharaoh Necho. Jehoahaz rules briefly before Egypt installs Jehoiakim. Three kings appear here in succession.','2 Kings 23:29-35'],
+ [605,'Carchemish','Babylon defeats Egypt','Jeremiah 46 places the Egyptian defeat beside the Euphrates. How might this shift in power have sounded to people in Judah?','Jeremiah 46:1-12'],
+ [604,'Scroll','The king burns the scroll','In the ninth month of Jehoiakim’s fifth year the king cuts up the scroll as it is read. Compare his response with Josiah’s in 622 BC.','Jeremiah 36:20-32','2 Kings 22:11-13'],
+ [597,'Deportation','Jerusalem surrenders','Babylon takes Jehoiachin, officials and skilled workers into exile. Zedekiah rules in Jerusalem. Read Jeremiah’s later letter to those already displaced.','2 Kings 24:10-17','Jeremiah 29:1-14'],
+ [593,'Ezekiel','A vision far from the temple','In the fifth year of Jehoiachin’s exile, Ezekiel sees a vision beside the Kebar River. The temple still stands in Jerusalem. Where does God meet the displaced community?','Ezekiel 1:1-3','Ezekiel 1:26-28'],
+ [588,'Siege','The siege begins','Ezekiel records the day Jerusalem comes under siege. During that siege Jeremiah buys a field. Why make plans for land when the city may fall?','Ezekiel 24:1-3','Jeremiah 32:1-15'],
+ [586,'Jerusalem','Jerusalem and the temple fall','Babylonian forces burn the temple and destroy Jerusalem’s walls. Read the account in Kings, then hear the city speak in Lamentations. What does the poem help you hear?','2 Kings 25:8-21','Lamentations 1'],
+ [573,'Vision','Ezekiel sees a future temple','Fourteen years after the city fell, Ezekiel describes a vision. Follow the river flowing out of the sanctuary. What comes to life along its banks?','Ezekiel 40:1-4','Ezekiel 47:1-12'],
+ [561,'Jehoiachin','A prisoner receives a seat at the table','The king of Babylon releases Jehoiachin. Compare the final paragraphs of Kings and Jeremiah. What has changed for the exiles, and what has stayed the same?','2 Kings 25:27-30','Jeremiah 52:31-34'],
+ [539,'Babylon','Persia takes Babylon','Cyrus conquers Babylon. Daniel 5 tells of a banquet on the night power changes hands. Compare that scene with Isaiah’s portrayal of Cyrus.','Daniel 5:25-31','Isaiah 45:1-7'],
+ [538,'Return','The way home opens','Ezra opens with permission to return and rebuild. Notice how those who stay behind can still take part.','Ezra 1:1-11','2 Chronicles 36:22-23'],
+ [520,'Builders','Two prophets encourage the same builders','Read Ezra 5 for the names of the people involved. Then compare Haggai’s appeal about unfinished work with Zechariah’s invitation to return to God. What needs rebuilding besides the temple?','Ezra 5:1-5','Haggai 1:1-15','Zechariah 1:1-6'],
+ [519,'Visions','A priest and a governor','Zechariah’s visions place Jeshua and Zerubbabel in different scenes. What does each receive that he could not give himself?','Zechariah 3','Zechariah 4'],
+ [518,'Fasting','Should the fast continue?','A delegation asks whether to keep mourning. Why does Zechariah answer with questions about how people treat their neighbors?','Zechariah 7:1-14'],
+ [515,'Temple','The second temple is completed','Compare the joy at the dedication with the mixture of weeping and shouting when the foundation was laid. Why might people remember the same project differently?','Ezra 3:10-13','Ezra 6:13-22'],
+ [483,'Susa','A banquet in the Persian capital','Esther opens in the third year of Ahasuerus. While worship has resumed in Jerusalem, the story takes us to a royal court far away.','Esther 1:1-12'],
+ [479,'Esther','Esther becomes queen','In the seventh year of the king, Esther enters the royal household. Who knows her family history and who does not?','Esther 2:10-20'],
+ [474,'Decree','A decree threatens Jewish families','Mordecai sends word to Esther. Follow the exchange until she calls for a fast. How does the community share in her risk?','Esther 3:7-15','Esther 4:10-17'],
+ [473,'Purim','A community remembers deliverance','Notice the place of food, friendship and gifts for the poor in the observance of Purim. How does memory shape generosity?','Esther 9:20-32'],
+ [458,'Ezra','Ezra travels to Jerusalem','In the traditional chronology, Ezra arrives decades after the temple is completed. What does the community still need?','Ezra 7:6-10'],
+ [450,'Malachi','Worship after the return','This approximate setting helps us read Malachi. The temple is functioning, yet the prophet questions worship and the treatment of vulnerable neighbors. The book gives no exact year.','Malachi 1:6-14','Malachi 3:5'],
+ [445,'Walls','Jerusalem rebuilds its walls','Read Nehemiah’s request to the king, then hear the families struggling with debt. What would it mean to finish a wall while neighbors lost their homes?','Nehemiah 2:1-9','Nehemiah 5:1-13','Nehemiah 6:15-16'],
+ [432,'Return to court','Nehemiah returns to the king','After twelve years as governor, Nehemiah returns to the Persian court. What does he find when he later comes back to Jerusalem?','Nehemiah 5:14','Nehemiah 13:6-14']];
+const people=data.flatMap(([group,color,list])=>list.map(([name,start,end,story,...refs])=>({group,color,name,start,end,story,refs})));
+let year=701,selected=null,snapshot=false;
+let startYear=732,endYear=700,span=32;
+const includesYear=p=>year<=p.start&&year>=p.end;
+const scripture=ref=>'<a href="https://www.biblegateway.com/passage/?search='+encodeURIComponent(ref)+'&amp;version=NRSVUE">'+ref+'</a>';
+const button=(label,action)=>{const b=document.createElement('button');b.textContent=label;b.onclick=action;return b};
+function choose(p){
+ year=Math.max(p.end,Math.min(year,p.start));selected=p;render();
+ if(snapshot||matchMedia('(max-width:840px)').matches)el('info').focus();
+}
+const periods=[['early',760,732,755],['late',732,700,701],['judah',700,640,687],['reform',640,609,622],['exile',609,586,586],['babylon',586,539,573],['temple',539,515,520],['susa',515,465,474],['walls',465,432,445]];
+periods.forEach(([id],i)=>el('period-menu').add(new Option(el(id).textContent,i)));
+el('period-menu').onchange=e=>{const i=Number(e.target.value);period(i,periods[i][3])};
+function period(index,focusYear){
+ el('period-menu').value=index;
+ [,startYear,endYear]=periods[index];
+ span=startYear-endYear;
+ el('slider').max=span;
+ periods.forEach(([id],i)=>el(id).setAttribute('aria-pressed',i===index));
+ el('events').replaceChildren();
+ events.filter(([y])=>y<=startYear&&y>=endYear).forEach(([y,title])=>{
+  const b=button(y+' BC · '+title,()=>setYear(y));
+  b.dataset.year=y;el('events').append(b);
+ });
+ el('ticks').replaceChildren();
+ for(let i=0;i<=4;i++){
+  const tick=Math.round(i*span/4);
+  el('ticks').innerHTML+='<span style="left:'+100*tick/span+'%">'+(startYear-tick)+'</span>';
+ }
+ el('rows').replaceChildren();
+ let group;
+people.forEach(p=>{
+ p.row=null;
+ if(p.start<endYear||p.end>startYear)return;
+ if(group!==p.group){
+  group=p.group;const h=document.createElement('div');h.className='group';h.textContent=group;
+  h.style.setProperty('--tone',p.color);el('rows').append(h);
+ }
+ const b=button('',()=>choose(p));p.row=b;b.className='row';b.style.setProperty('--tone',p.color);
+ const left=Math.max(0,startYear-p.start),right=Math.min(span,startYear-p.end);
+ p.dates=p.group==='Narrative settings'?'Story · c. '+p.start+(p.start===p.end?'':'–'+p.end)+' BC':p.start===p.end?'c. '+p.start+' BC':p.group==='Prophets'&&p.end===586?'From c. '+p.start+' BC':['Isaiah','Micah'].includes(p.name)?'Ministry in this era':'c. '+p.start+'–'+p.end+' BC';
+ b.innerHTML='<span class="name">'+p.name+'</span><span class="track"><span class="bar" style="margin-left:'+left*100/span+'%;width:'+(right-left)*100/span+'%"></span></span>';
+ b.title=p.dates;el('rows').append(b);
+});
+ setYear(focusYear);
+}
+function setYear(y){year=Math.min(startYear,Math.max(endYear,y));selected=null;render()}
+function render(){
+ el('year').value=year+' BC';el('slider').value=startYear-year;
+ el('slider').setAttribute('aria-valuetext',year+' BC');
+ el('earlier').disabled=year===760;el('later').disabled=year===432;
+ el('line').style.left=(startYear-year)*100/span+'%';
+ el('chart').hidden=snapshot;el('layout').classList.toggle('single',snapshot);
+ el('snapshot').setAttribute('aria-pressed',snapshot);el('timeline').setAttribute('aria-pressed',!snapshot);
+ Array.from(el('events').children).forEach((b,i)=>b.setAttribute('aria-pressed',year===Number(b.dataset.year)));
+ for(const p of people){
+  if(!p.row)continue;
+  p.row.classList.toggle('active',includesYear(p));p.row.classList.toggle('chosen',selected===p);
+  p.row.setAttribute('aria-label',p.name+', '+p.dates+(includesYear(p)?', overlaps selected year':''));
+ }
+ el('jump').textContent=selected?'Explore '+selected.name+' ↓':'Explore '+year+' BC ↓';
+ el('jump').hidden=snapshot;
+ const info=el('info'),event=events.find(e=>e[0]===year);
+ const laterContext=year<465?['Life in restored Jerusalem','A rebuilt temple and rebuilt walls raise a question. How will the community care for the people within them?','Nehemiah 5:1-13','Malachi 3:5']:year<515?['Jewish life across Persia','The second temple stands in Jerusalem. Esther invites us to consider the lives of Jewish families still scattered across the empire.','Esther 3:8','Ezra 6:16-18']:year<539?['A community rebuilding','Follow the work from the first altar to the completed sanctuary. Where did discouragement set in?','Ezra 3:1-6','Ezra 4:4-5','Ezra 5:1-2']:year<586?['Far from Jerusalem','What does faithfulness look like when home is out of reach? Compare the instructions in Jeremiah’s letter with the grief of Psalm 137.','Jeremiah 29:4-7','Psalm 137:1-6']:year>=700?null:year>687?['Judah after the invasion','Read how the writers remember Hezekiah after the Assyrian crisis.','2 Kings 20']:year>640?['Judah under Assyria','Compare Manasseh and Amon. What kind of kingdom will Josiah inherit?','2 Chronicles 33']:year>609?['The reign of Josiah','Read about Josiah’s reforms alongside Jeremiah’s challenge to return to God.','2 Chronicles 34','Jeremiah 3:6-14']:year>597?['Between Egypt and Babylon','How much freedom do Judah’s kings have as empires compete for power?','2 Kings 23:34-24:7']:['One people in two places','Some families live in Babylon while others remain in Jerusalem. Who is Jeremiah addressing in each passage?','Jeremiah 29:1-14','Jeremiah 32:1-15'];
+ const [,,title,story,...refs]=event||(laterContext&&[year,'',...laterContext])||[year,'','Between events',year>746?'Uzziah rules Judah and Jeroboam II rules Israel. Read the account of Israel’s recovery alongside the warnings of Amos.':year>735?'Compare the succession of kings in Samaria with Jotham’s years of leadership in Judah.':year<722?'Samaria has fallen. Judah still has a king. How might the northern kingdom’s fate shape the way Judah hears its prophets?':'Israel and Judah have separate kings. Assyria is expanding. Compare what each kingdom does under pressure.',year>746?'2 Kings 14:23-29':year>735?'2 Kings 15':'2 Kings 17-18'];
+ const p=selected;
+ info.innerHTML='<small>'+(p?p.group+' · '+p.dates:(year===760||year===735||[573,561,483,479,474,473,458,450,445,432].includes(year)?'c. ':'')+year+' BC · '+(event?'Key event':'Historical context'))+'</small><h2>'+(p?p.name:title)+'</h2><p>'+(p?p.story:story)+'</p>'+(p?p.refs:refs).map(scripture).join(' ')+
+ (p?'<p><a href="biblical-people-genealogy.html?q='+encodeURIComponent(p.name)+'">Find in Biblical People →</a></p>':'')+
+ '<p><small>'+(p?'Also in ':'In the picture · ')+year+' BC</small></p><div id="people"></div>';
+ if(p)info.prepend(button('← Back to '+year+' BC',()=>{setYear(year);info.focus()}),document.createElement('br'));
+ for(const other of people.filter(q=>q!==p&&includesYear(q))){
+  const b=button(other.name,()=>{choose(other);info.focus()});b.innerHTML+='<span>'+other.group+'</span>';el('people').append(b);
+ }
+ window.studyTimeline?.showTimeline(info,year,p?.name,snapshot);
+ if(year<722&&year>=700)info.insertAdjacentHTML('beforeend','<p>Israel’s northern kingdom ended around 722 BC.</p>');
+}
+el('slider').oninput=e=>setYear(startYear-e.target.value);
+function go(y){
+ if(y<=startYear&&y>=endYear)setYear(y);
+ else period(periods.findIndex(([,a,b])=>y<=a&&y>=b),y);
+}
+el('earlier').onclick=()=>go(year+1);el('later').onclick=()=>go(year-1);
+el('snapshot').onclick=()=>{snapshot=true;render()};el('timeline').onclick=()=>{snapshot=false;render()};
+periods.forEach(([id,,,y],i)=>el(id).onclick=()=>period(i,y));
+const entry=new URLSearchParams(location.search);
+const requested=Number(entry.get('year'));
+const initial=Number.isInteger(requested)&&requested>=432&&requested<=760?requested:701;
+snapshot=entry.get('view')==='snapshot';
+period(periods.findIndex(([,a,b])=>initial<=a&&initial>=b),initial);
+const profile=people.find(p=>p.name===entry.get('person')&&includesYear(p));
+if(profile)choose(profile);
+</script></html>

@@ -85,11 +85,24 @@ details p{max-width:85ch;margin-top:10px}
 #story-books{justify-content:flex-start;margin:14px 0}
 #story-steps{flex-wrap:nowrap;max-width:620px}
 #passages{min-width:0;flex:1;padding:12px 6px;color:white;background:#152d55;border:1px solid var(--edge);border-radius:9px;font:600 15px system-ui}
-#reading-list{display:grid;gap:8px}
-#reading-list button{text-align:left;white-space:normal;line-height:1.4}
-#reading-list span{display:block;font-size:12px;font-weight:500;margin-bottom:3px}
-#reading-list p{font-size:14px}
-#reading-list a{padding:10px 0}
+#story-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-top:12px}
+#story-buttons button{font-size:13px;padding:7px 3px}
+#reading-list{--label:110px;display:grid;gap:6px}
+#reading-list p,#prelude p{font-size:14px}
+#story-rail{margin-left:var(--label);background:linear-gradient(#627799,#627799) center/100% 2px no-repeat;display:flex}
+#story-range{height:44px}
+#story-bars{position:relative}
+#story-bars:after{content:"";position:absolute;inset:0 auto 0 calc(var(--label) + 9px + (100% - var(--label) - 18px)*var(--position));width:2px;background:var(--gold);pointer-events:none}
+#story-bars button{width:100%;display:grid;grid-template-columns:var(--label) 1fr;align-items:center;text-align:left;background:transparent;border-color:transparent;padding:0;border-radius:5px;font-size:13px}
+#story-bars button:hover{border-color:#adcfff}
+#story-bars button[aria-pressed=true]{color:var(--gold);background:#ffd34f10}
+#story-bars i{height:12px;border-radius:8px;background:#8ebcff}
+#story-bars button[aria-pressed=true] i{background:var(--gold)}
+#story-bars i.possible{background:linear-gradient(to right,transparent,currentColor 45%);color:#8ebcff}
+#story-bars i.possible.end{transform:scaleX(-1)}
+#story-bars button[aria-pressed=true] i.possible{color:var(--gold)}
+#era-link{text-align:left;border-style:dashed;color:#cfdeff;margin-top:6px}
+@media(max-width:470px){#story-buttons{grid-template-columns:1fr 1fr}#reading-list{--label:96px}}
 @media(max-width:470px){#story-books button{font-size:13px;padding:7px}#story-steps button{padding:8px}#passages{font-size:13px}}
 </style>
 <nav><strong>NLDG</strong><div class="flex"><a href="resource-center.html">Resources</a> · <a href="biblical-people-genealogy.html">People</a> · <a href="biblical-maps.html">Maps</a></div></nav>
@@ -118,11 +131,12 @@ details p{max-width:85ch;margin-top:10px}
 </div>
 <select id="period-menu" aria-label="Choose a period"></select>
 <section id="prelude" class="panel" hidden aria-label="Before Saul">
-<small>Before Saul · Passage order</small>
-<h2>In the days of the judges</h2>
-<p>Judges led in different regions and may have served at the same time. Ruth belongs to this era, but the book names no judge. Explore each account in reading order.</p>
+<small>Before Saul · c. 13th–11th centuries BC</small>
+<h2><span id="story-title"></span></h2>
+<p><span id="story-place"></span></p>
 <div class="flex" id="story-books"></div>
 <div class="flex" id="story-steps"><button id="prev-story" aria-label="Previous reading">←</button><select aria-label="Choose a passage" id="passages"></select><button id="next-story" aria-label="Next reading">→</button></div>
+<div id="story-buttons" role="group" aria-label="Choose a story"></div>
 </section>
 <div class="controls">
 <div class="flex"><button id="earlier" aria-label="One year earlier">←</button><output id="year" for="slider"></output><button id="later" aria-label="One year later">→</button></div>
@@ -139,7 +153,7 @@ details p{max-width:85ch;margin-top:10px}
 <aside id="info" tabindex="-1" aria-label="Study details"></aside>
 </div>
 <details><summary>How to read the dates and sources</summary>
-<p>Before Saul, the chart follows passages. Judges 10:7 mentions Philistine and Ammonite pressure together. That leaves room for regional overlap without establishing that Jephthah and Samson met. Ruth 1:1 gives the era. Eli and Samuel appear together in 1 Samuel 3. See <a href="https://enterthebible.org/time-period/period-of-the-judges/">the period of the judges</a> and <a href="https://bible.usccb.org/bible/ruth/1">Ruth 1</a>.</p>
+<p>The broad period follows Enter the Bible. Estimates vary, and the transition to kingship overlaps this range. Before Saul, the slider follows passages in each book. Bar lengths do not measure years. Judges 10:7 mentions Philistine and Ammonite pressure together. That leaves room for regional overlap without establishing that Jephthah and Samson met. Ruth 1:1 gives the era. Eli and Samuel appear together in 1 Samuel 3. See <a href="https://enterthebible.org/time-period/period-of-the-judges/">the period of the judges</a> and <a href="https://bible.usccb.org/bible/ruth/1">Ruth 1</a>.</p>
 <p>BC years count down as time moves forward. Bars show approximate reigns or broad ministry periods, clipped to this window. Two rulers can share a transition year. A short mark at a chart edge means the reign touches that period. Jotham governed alongside Uzziah from about 750 BC before ruling alone around 742 BC. In Israel, several kings changed in quick succession. A mark for Shallum represents just one month. The order comes from 2 Kings 15. The dates for Israel’s rapid succession after Jeroboam II follow the first column of the comparison chart. Some chronologies count shared rule differently, especially for Ahaz and Hezekiah. This view uses 715 BC for their transition and about 722 BC for Samaria’s fall.</p>
 <p><strong>Saul, David and Solomon.</strong> We use a traditional reading of forty years for Saul (Acts 13:21), followed by David around 1010 BC and Solomon around 970 BC. The Hebrew text of 1 Samuel 13:1 leaves Saul’s dates uncertain. Other reconstructions place his reign later. Compare <a href="https://enterthebible.org/passage/1-samuel-131-sauls-regnal-formula/">Saul’s regnal formula</a> and <a href="https://enterthebible.org/time-period/united-monarchy/">the united monarchy</a>.</p>
 <p>David ruled Judah from Hebron before ruling all Israel (2 Samuel 5:1–5). His earlier appearances belong to Saul’s reign. The temple dates follow the fourth and eleventh years of Solomon’s reign in <a href="https://bible.usccb.org/bible/1kings/6">1 Kings 6</a>. Other stories have reading positions within the reign. The heading of <a href="https://bible.usccb.org/bible/psalms/51">Psalm 51</a> links it to Nathan’s confrontation with David. It gives no year of composition.</p>
@@ -355,13 +369,64 @@ const labels={judges:'Judges',ruth:'Ruth','first-samuel':'1 Samuel'};
 const readingList=document.createElement('div');
 readingList.id='reading-list';
 el('chart').append(readingList);
+const shortNames={cycle:'After Joshua',deliverers:'Deliverers',deborah:'Deborah',gideon:'Gideon',
+ abimelech:'Abimelech',jephthah:'Jephthah',samson:'Samson',fracture:'Civil war',
+ ruth:'Ruth & Naomi',gleaning:'Gleaning',threshing:'The request',gate:'At the gate',obed:'Obed',
+ shiloh:'Shiloh',mizpah:'Mizpah'};
+readingList.innerHTML='<small id="path-label"></small><p id="path-note"></p>'+
+ '<div id="story-rail"><input type="range" min="0" id="story-range" aria-label="Passage in reading order" aria-describedby="path-note"></div>'+
+ '<div id="story-bars"></div><button id="era-link">◇ Ruth · During the judges, exact time unknown →</button>';
+el('era-link').onclick=()=>{openReading('ruth');el('story-range').focus()};
+const storyRange=el('story-range');
+storyRange.oninput=()=>displayReading(readings.filter(x=>x[1]===currentReading[1])[storyRange.value]);
+function drawStories(group,item){
+ const [id,book,,passage,title,place]=item;
+ const index=group.indexOf(item);
+ el('story-title').textContent=labels[book]+' '+passage;
+ el('story-place').textContent=title+' · '+place;
+ el('path-label').textContent=labels[book]+' · Passage '+(index+1)+' of '+group.length;
+ el('path-note').textContent='Slide through passages in reading order. '+(book==='judges'
+  ?'Faded ends show a possible overlap in different regions. The dates of Jephthah and Samson are uncertain.'
+  :book==='ruth'?'Ruth 1:1 places this family in the days of the judges without naming a judge.'
+  :'Follow Samuel from Shiloh to Mizpah before Israel asks for a king.');
+ el('era-link').hidden=book!=='judges';
+ storyRange.max=group.length-1;
+ storyRange.value=index;
+ storyRange.setAttribute('aria-valuetext',labels[book]+' '+passage+' '+title);
+ const bars=el('story-bars'),buttons=el('story-buttons');
+ bars.style.setProperty('--position',index/(group.length-1));
+ if(bars.dataset.book!==book){
+  bars.dataset.book=book;
+  bars.replaceChildren();
+  buttons.replaceChildren();
+  group.forEach((x,i)=>{
+   const step=100/(group.length-1);
+   const start=Math.max(0,(i-(x[0]==='samson' ? 0.8 : 0.42))*step);
+   const end=Math.min(100,(i+(x[0]==='jephthah' ? 0.8 : 0.42))*step);
+   for(const parent of [buttons,bars]){
+    const b=button(shortNames[x[0]],()=>displayReading(x));
+    b.setAttribute('aria-label',shortNames[x[0]]+', '+labels[book]+' '+x[3]+', '+x[4]);
+    if(parent===bars){
+     const bar=document.createElement('i');
+     if(x[0]==='jephthah')bar.className='possible end';
+     if(x[0]==='samson')bar.className='possible';
+     bar.style.marginLeft=start+'%';
+     bar.style.width=(end-start)+'%';
+     b.append(bar);
+    }
+    parent.append(b);
+   }
+  });
+ }
+ for(const parent of [buttons,bars])Array.from(parent.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+}
 function readingMode(active){
  el('before').setAttribute('aria-pressed',active);
  el('prelude').hidden=!active;
  document.querySelector('.controls').hidden=active;
  el('plot').hidden=el('hint').hidden=active;
  readingList.hidden=!active;
- el('chart').setAttribute('aria-label',active?'Related passages':'Overlapping reigns and ministries');
+ el('chart').setAttribute('aria-label',active?'Stories in passage order':'Overlapping reigns and ministries');
 }
 function displayReading(item){
  currentReading=item;
@@ -387,13 +452,7 @@ function displayReading(item){
  el('timeline').setAttribute('aria-pressed',!snapshot);
  el('jump').hidden=snapshot;
  el('jump').textContent='Explore '+labels[book]+' '+passage+' ↓';
- readingList.innerHTML='<small>'+labels[book]+' · Reading path</small>';
- for(const x of group){
-  const b=button('',()=>{displayReading(x);el('info').focus()});
-  b.innerHTML='<span>'+labels[book]+' '+x[3]+'</span>'+x[4];
-  b.setAttribute('aria-pressed',x===item);
-  readingList.append(b);
- }
+ drawStories(group,item);
  const info=el('info');
  info.innerHTML='<small>'+labels[book]+' '+passage+' · '+place+'</small><h2>'+title+'</h2><p>'+story+'</p>'+refs.map(scripture).join(' ')+'<p><small>People in this reading</small></p><div id="people"></div>';
  // Use the passage for unnamed people and names shared with other figures.

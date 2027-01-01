@@ -105,16 +105,16 @@ details p{max-width:85ch;margin-top:10px}
 @media(max-width:470px){#story-buttons{grid-template-columns:1fr 1fr}#reading-list{--label:96px}}
 @media(max-width:470px){#story-books{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#story-books button{font-size:12px;padding:6px 1px}#story-steps button{padding:8px}#passages{font-size:13px}}
 @media(max-width:540px){#story-books.moses-books{display:grid;grid-template-columns:1fr 1fr;gap:6px}}
-#gospel-panel{margin-bottom:16px}
+#acts-panel,#gospel-panel{margin-bottom:16px}
 #gospel-panel label,#gospel-chart p{font-size:14px;color:var(--light)}
-#gospel-panel select{min-width:0;width:100%;padding:10px 6px;background:#152d55;color:white;border:1px solid var(--edge);border-radius:8px;font:600 14px system-ui;min-height:44px}
+#acts-panel select,#gospel-panel select{min-width:0;width:100%;padding:10px 6px;background:#152d55;color:white;border:1px solid var(--edge);border-radius:8px;font:600 14px system-ui;min-height:44px}
 #gospel-order{display:block;margin:5px 0 10px}
-#gospel-steps{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px}
-#gospel-scenes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:0}
-#gospel-panel button{padding:7px;font-size:13px;min-height:44px}
+#acts-steps,#gospel-steps{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px}
+#acts-groups,#gospel-scenes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:0}
+#acts-panel button,#gospel-panel button{padding:7px;font-size:13px;min-height:44px}
 #gospel-chart{--label:86px}
 #gospel-chart p{margin:6px 0}
-#gospel-rail{display:flex;background:linear-gradient(#61799c,#61799c) center/100% 2px no-repeat}
+#acts-rail,#gospel-rail{display:flex;background:linear-gradient(#61799c,#61799c) center/100% 2px no-repeat}
 #gospel-range{height:44px}
 .gospel-row{display:grid;grid-template-columns:var(--label) repeat(6,minmax(0,1fr));align-items:center}
 .gospel-row strong{font-size:14px;color:var(--tone)}
@@ -134,12 +134,22 @@ details p{max-width:85ch;margin-top:10px}
 .gospel-row button[data-current]:before{background:var(--gold);opacity:1}.gospel-row button[data-current]{color:#101d38}
 #gospel-tracks{margin:0 0 12px}
 .gospel-refs a{display:block;padding:6px 0;margin:0}
-@media(max-width:500px){#gospel-scenes{grid-template-columns:1fr 1fr}#gospel-chart{--label:70px}.gospel-row strong{font-size:12px}#gospel-panel select{font-size:13px}}
+@media(max-width:500px){#acts-groups,#gospel-scenes{grid-template-columns:1fr 1fr}#gospel-chart{--label:70px}.gospel-row strong{font-size:12px}#acts-panel select,#gospel-panel select{font-size:13px}}
+#acts-steps{margin-top:12px}
+#acts-steps button{min-width:44px;font-size:17px}
+#acts-range{height:44px}
+#chart:has(#acts-chart:not([hidden])){align-self:start}
+#acts-route{display:grid;gap:10px;margin-top:14px;background:linear-gradient(var(--edge),var(--edge)) 21px center/2px 90% no-repeat}
+#acts-route button{display:grid;grid-template-columns:42px 1fr;align-items:center;text-align:left;padding:9px 6px 9px 0}
+#acts-route b{text-align:center;font-size:18px}
+#acts-route span{font-size:14px}
+#acts-route em{display:block;font:400 13px/1.5 system-ui}
+#info .acts-map{display:block;margin:14px 0}
 </style>
 <nav><strong>NLDG</strong><div class="flex"><a href="resource-center.html">Resources</a> · <a href="biblical-people-genealogy.html">People</a> · <a href="biblical-maps.html">Maps</a></div></nav>
 <main>
-<header><div><small>From creation to the resurrection</small>
-<h1>Scripture in Time</h1><p>Explore the early stories, follow the years from about 1050 to 4 BC, or compare the four Gospels.</p></div>
+<header><div><small>From creation to the early church</small>
+<h1>Scripture in Time</h1><p>Explore the early stories, follow the years from about 1050 to 4 BC, compare the Gospels, or follow Acts from Jerusalem to Rome.</p></div>
 <div class="flex"><button id="timeline" aria-pressed="true">Timeline</button><button id="snapshot" aria-pressed="false">Snapshot</button></div></header>
 <div class="flex" id="periods" role="group" aria-label="Choose a period" style="margin-bottom:18px;justify-content:flex-start">
 <button id="genesis">Genesis · Creation to Joseph</button>
@@ -165,8 +175,20 @@ details p{max-width:85ch;margin-top:10px}
 <button id="revolt">200–64 BC · Maccabees</button>
 <button id="rome">63–4 BC · Rome and Herod</button>
 <button id="gospels">Jesus · Four Gospels</button>
+<button id="acts" hidden>Acts · The early church</button>
 </div>
 <select id="period-menu" aria-label="Choose a period"></select>
+<section id="acts-panel" class="panel" hidden aria-label="Acts and the early church">
+ <small id="acts-stage"></small>
+ <h2 id="acts-title" aria-live="polite"></h2>
+ <div id="acts-groups" role="group" aria-label="Sections of Acts"></div>
+ <div id="acts-steps">
+  <button id="acts-back" aria-label="Previous Acts reading">←</button>
+  <select id="acts-select" aria-label="Choose an Acts reading"></select>
+  <button id="acts-next" aria-label="Next Acts reading">→</button>
+ </div>
+ <div id="acts-rail"><input id="acts-range" type="range" min="0" aria-label="Acts reading"></div>
+</section>
 <section id="gospel-panel" class="panel" hidden aria-label="Life and ministry of Jesus">
  <small id="gospel-stage"></small>
  <h2 id="gospel-title" aria-live="polite"></h2>
@@ -196,6 +218,10 @@ details p{max-width:85ch;margin-top:10px}
 <a id="jump" href="#info">Explore this year ↓</a>
 <div class="layout" id="layout">
 <section class="panel" id="chart" aria-label="Overlapping reigns and ministries">
+<div id="acts-chart" hidden>
+ <small id="acts-heading"></small>
+ <div id="acts-route" role="group" aria-label="Readings in this section"></div>
+</div>
 <div id="gospel-chart" hidden>
  <small>Compare the accounts</small>
  <p>Choose a chapter number to find its passage below. A gap means no passage is paired here.</p>
@@ -211,6 +237,7 @@ details p{max-width:85ch;margin-top:10px}
 <aside id="info" tabindex="-1" aria-label="Study details"></aside>
 </div>
 <details id="sources"><summary>How to read the dates and sources</summary>
+<p><strong>Acts and the early church.</strong> Follow selected passages in the order Luke tells the story. Each letter offers a related theme for discussion. A pairing does not establish when or where the letter was written. The maps trace approximate routes.</p>
 <p><strong>Jesus and the four Gospels.</strong> The comparison groups related passages by theme and broad stage of ministry. Each Gospel has its own sequence. For example, compare John 2:13–22 with Mark 11:15–19. Choose a Gospel in the reading order menu to follow its selected passages by chapter. A reading may compare different occasions. The previous timeline ends with Herod’s death, and the Gospel readings revisit his reign.</p>
 <p><strong>Between the Testaments.</strong> The intertestamental period is part of the wider Second Temple era. The bars show broad periods of rule and activity within the displayed years. Shared endpoints mark transitions. Roman power and temple construction continue beyond 4 BC. We use the conventional date for Herod’s death as a stopping point. The timeline does not assign a birth year to Jesus.</p>
 <p>For the change of empires, see <a href="https://enterthebible.org/time-period/judea-during-hellenistic-rule/">Judea under Greek rule</a>, <a href="https://thetorah.com/article/ptolemy-iv-decree-to-crush-the-jews-with-drunken-elephants-3-maccabees">the Ptolemies and Panium</a>, and <a href="https://enterthebible.org/glossary/septuagint/">the Septuagint</a>. The Greek Scriptures bar represents several generations of translation.</p>
@@ -231,7 +258,7 @@ details p{max-width:85ch;margin-top:10px}
 <p>For further reading see <a href="https://enterthebible.org/time-period/exile/">Enter the Bible on the exile</a>, <a href="https://enterthebible.org/courses/jeremiah/lessons/background-of-jeremiah/">Jeremiah’s historical setting</a> and <a href="https://www.britishmuseum.org/sites/default/files/2019-10/Babylon_Teachers_Resource.pdf#page=4">the British Museum’s history of Babylon</a>.</p>
 <p>Compare <a href="https://www.ibiblio.org/freebiblecommentary/pdf/EN/BibleStudyCharts.pdf#page=18">Bible Study Charts, kings of Judah and Israel</a>, <a href="https://www.biblecharts.org/wp-content/uploads/2024/04/Chart-Some-Major-Prophets-in-the-Old-Testament.pdf">Isaiah and Micah estimates</a>, <a href="https://www.humblechurchofchrist.com/Humble%20CD%20Recordings/2020%20Bible%20Survey/BibleSurvey%20019010%2011pt.pdf#page=57">Amos and Hosea estimates</a>, <a href="https://www.metmuseum.org/ja/toah/hd/meru/hd_meru.htm">The Met’s Assyrian rulers</a> and <a href="https://www.britishmuseum.org/sites/default/files/2019-09/Arab_World_Resource_Web.pdf#page=27">the British Museum’s account of Lachish</a>.</p>
 </details></main>
-<script src="study-timeline.js?v=11"></script>
+<script src="study-timeline.js?v=12"></script>
 <script>
 const el=id=>document.getElementById(id);
 const data=[
@@ -552,7 +579,11 @@ function drawStories(group,item){
  }
  for(const parent of [buttons,bars])Array.from(parent.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
 }
+let currentActs=null;
 function readingMode(active){
+ currentActs=null;
+ el('acts').setAttribute('aria-pressed',false);
+ el('acts-chart').hidden=el('acts-panel').hidden=true;
  el('gospels').setAttribute('aria-pressed',false);
  el('gospel-chart').hidden=el('gospel-panel').hidden=true;
  const selected=active?readingPeriodFor(currentReading[1]):null;
@@ -653,23 +684,27 @@ function setGospelOrder(order){
  sceneMenu.replaceChildren(...gospelPath.map((s,n)=>new Option((n+1)+' · '+s.label,s.id)));
  gospelRange.max=gospelPath.length-1;
 }
-function displayGospel(scene){
- if(!scene)return;
- if(!gospelPath.includes(scene))setGospelOrder('all');
+function storyMode(mode,prefix,description){
  currentReading=null;
- currentGospel=scene;
+ currentGospel=null;
  readingMode(false);
- el('period-menu').value='gospels';
- el('gospels').setAttribute('aria-pressed',true);
+ el('period-menu').value=mode;
+ el(mode).setAttribute('aria-pressed',true);
  periods.forEach(([key])=>el(key).setAttribute('aria-pressed',false));
  document.querySelector('.controls').hidden=true;
  for(const id of ['plot','hint','story-note','bridge-note'])el(id).hidden=true;
- el('gospel-panel').hidden=el('gospel-chart').hidden=false;
+ el(prefix+'-panel').hidden=el(prefix+'-chart').hidden=false;
  el('chart').hidden=el('jump').hidden=snapshot;
- el('chart').setAttribute('aria-label','Parallel Gospel passages');
+ el('chart').setAttribute('aria-label',description);
  el('layout').classList.toggle('single',snapshot);
  el('snapshot').setAttribute('aria-pressed',snapshot);
  el('timeline').setAttribute('aria-pressed',!snapshot);
+}
+function displayGospel(scene){
+ if(!scene)return;
+ if(!gospelPath.includes(scene))setGospelOrder('all');
+ storyMode('gospels','gospel','Parallel Gospel passages');
+ currentGospel=scene;
  const index=gospelPath.indexOf(scene);
  const start=Math.floor(index/6)*6;
  const block=gospelPath.slice(start,start+6);
@@ -737,6 +772,7 @@ function displayGospel(scene){
   info.querySelector('.gospel-refs').append(a);
  });
  window.studyTimeline.showTimeline(info,scene.id,null,snapshot,orderMenu.value);
+ if(scene.id==='gospel-sent'&&actsScenes.length)info.append(button('Continue to Acts →',()=>{beginActs();actsMenu.focus()}));
  info.append(button('← Herod and the world of Jesus',()=>{period(periods.length-1,37);info.focus()}));
  if(focused===el('gospel-next')&&focused.disabled||focused===el('gospel-back')&&focused.disabled)sceneMenu.focus();
 }
@@ -755,7 +791,84 @@ sceneMenu.onchange=()=>displayGospel(gospelPath[sceneMenu.selectedIndex]);
 gospelRange.oninput=()=>displayGospel(gospelPath[Number(gospelRange.value)]);
 el('gospel-back').onclick=()=>displayGospel(gospelPath[gospelPath.indexOf(currentGospel)-1]);
 el('gospel-next').onclick=()=>displayGospel(gospelPath[gospelPath.indexOf(currentGospel)+1]);
-el('period-menu').onchange=e=>{if(e.target.value==='gospels')return beginGospels();if(readingStarts[e.target.value])return openReading(readingStarts[e.target.value]);const i=Number(e.target.value);period(i,periods[i][3])};
+const actsScenes=window.studyTimeline?.actsScenes||[];
+const actsMenu=el('acts-select'),actsRange=el('acts-range');
+const actsStages=[
+ ['Jerusalem','The church in Jerusalem'],
+ ['Beyond Jerusalem','Scattered witnesses'],
+ ['Journey 1','First journey and council','j1'],
+ ['Journey 2','Second journey','j2'],
+ ['Journey 3','Third journey','j3'],
+ ['To Rome','From arrest to Rome','rome']
+];
+function beginActs(){displayActs(actsScenes[0])}
+function displayActs(scene){
+ if(!scene)return;
+ const focused=document.activeElement;
+ storyMode('acts','acts','Readings in Acts');
+ currentActs=scene;
+ const index=actsScenes.indexOf(scene),stage=Math.floor(index/5);
+ const [label,heading,journey]=actsStages[stage];
+ el('acts-stage').textContent='Acts '+scene.passage+' · '+(index+1)+' of '+actsScenes.length;
+ el('acts-title').textContent=scene.label;
+ el('acts-heading').textContent=heading;
+ el('acts-back').disabled=index===0;
+ el('acts-next').disabled=index===actsScenes.length-1;
+ actsMenu.value=scene.id;
+ actsRange.value=index;
+ actsRange.setAttribute('aria-valuetext',el('acts-stage').textContent+' · '+scene.label);
+ el('jump').textContent='Read Acts '+scene.passage+' ↓';
+ Array.from(el('acts-groups').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===stage));
+ const route=el('acts-route');
+ if(route.dataset.stage!==String(stage)){
+  route.dataset.stage=stage;
+  route.replaceChildren();
+  actsScenes.slice(stage*5,stage*5+5).forEach((s,i)=>{
+   const stop=button('',()=>displayActs(s));
+   stop.innerHTML='<b>'+(stage*5+i+1)+'</b><span>'+s.label+'<em>'+s.place+' · Acts '+s.passage+'</em></span>';
+   route.append(stop);
+  });
+ }
+ Array.from(route.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index%5));
+ const info=el('info');
+ const companion=scene.letter+' '+(scene.letter==='Philemon'?'1:':'')+scene.ref;
+ info.innerHTML='<small>'+scene.place+'</small><h2>'+scene.title+'</h2><p>'+scripture('Acts '+scene.passage)+'</p><p>'+scene.prompt+'</p>'+
+  '<small>Companion reading · Shared theme</small><p>'+scripture(companion)+'</p><p>'+scene.question+'</p>';
+ if(journey){
+  const q=new URLSearchParams({story:scene.id});
+  if(snapshot)q.set('view','snapshot');
+  if(entry.has('from')){
+   q.set('from',entry.get('from'));
+   q.set('start',entry.get('start')||entry.get('story')||entry.get('year'));
+  }
+  const mapLink=document.createElement('a');
+  mapLink.className='acts-map';
+  mapLink.textContent='Map · '+(journey==='rome'?'Voyage to Rome':label)+' →';
+  mapLink.href='biblical-map-paul.html?'+new URLSearchParams({journey,return:'/scripture-in-time.html?'+q+'#info',returnLabel:'Acts · '+scene.label});
+  info.append(mapLink);
+ }
+ window.studyTimeline.showTimeline(info,scene.id,null,snapshot);
+ info.append(button('← Return to the Gospels',()=>{
+  setGospelOrder('all');
+  displayGospel(gospelScenes.find(s=>s.id==='gospel-sent'));
+  sceneMenu.focus();
+ }));
+ if((focused===el('acts-next')||focused===el('acts-back'))&&focused.disabled)actsMenu.focus();
+}
+if(actsScenes.length){
+ el('acts').hidden=false;
+ el('acts').onclick=beginActs;
+ el('period-menu').add(new Option(el('acts').textContent,'acts'));
+ actsStages.forEach(([label],i)=>el('acts-groups').append(button(label,()=>displayActs(actsScenes[i*5]))));
+ actsScenes.forEach(s=>actsMenu.add(new Option(s.label,s.id)));
+ actsRange.max=actsScenes.length-1;
+ actsRange.oninput=()=>displayActs(actsScenes[actsRange.value]);
+ actsMenu.onchange=()=>displayActs(actsScenes[actsMenu.selectedIndex]);
+ el('acts-back').onclick=()=>displayActs(actsScenes[actsMenu.selectedIndex-1]);
+ el('acts-next').onclick=()=>displayActs(actsScenes[actsMenu.selectedIndex+1]);
+}
+
+el('period-menu').onchange=e=>{if(e.target.value==='acts')return beginActs();if(e.target.value==='gospels')return beginGospels();if(readingStarts[e.target.value])return openReading(readingStarts[e.target.value]);const i=Number(e.target.value);period(i,periods[i][3])};
 function period(index,focusYear){
  currentGospel=null;currentReading=null;readingMode(false);
  el('period-menu').value=index;
@@ -797,6 +910,7 @@ people.forEach(p=>{
 }
 function setYear(y){year=Math.min(startYear,Math.max(endYear,y));selected=null;render()}
 function render(){
+ if(currentActs)return displayActs(currentActs);
  if(currentGospel)return displayGospel(currentGospel);
  if(currentReading)return displayReading(currentReading);
  el('year').value=year+' BC';el('slider').value=startYear-year;
@@ -857,4 +971,6 @@ const initialReading=readings.find(x=>x[0]===entry.get('story'));
 if(initialReading)displayReading(initialReading);
 const initialGospel=gospelScenes.find(s=>s.id===entry.get('story'));
 if(initialGospel){setGospelOrder(entry.get('order'));displayGospel(initialGospel)}
+const initialActs=actsScenes.find(s=>s.id===entry.get('story'));
+if(initialActs)displayActs(initialActs);
 </script></html>

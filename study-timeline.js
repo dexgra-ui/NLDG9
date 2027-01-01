@@ -1,12 +1,50 @@
 // Shared by the timeline and English lessons. Years are viewing points, not dates of composition.
 (()=>{
- const books={'first-kings':'1 Kings','second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah',jeremiah:'Jeremiah',ezekiel:'Ezekiel',zephaniah:'Zephaniah',nahum:'Nahum',habakkuk:'Habakkuk',lamentations:'Lamentations',daniel:'Daniel',ezra:'Ezra',nehemiah:'Nehemiah',esther:'Esther',haggai:'Haggai',zechariah:'Zechariah',malachi:'Malachi'};
+ const books={'first-samuel':'1 Samuel','second-samuel':'2 Samuel','first-chronicles':'1 Chronicles',psalms:'Psalms','first-kings':'1 Kings','second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah',jeremiah:'Jeremiah',ezekiel:'Ezekiel',zephaniah:'Zephaniah',nahum:'Nahum',habakkuk:'Habakkuk',lamentations:'Lamentations',daniel:'Daniel',ezra:'Ezra',nehemiah:'Nehemiah',esther:'Esther',haggai:'Haggai',zechariah:'Zechariah',malachi:'Malachi'};
  const links=[];
  function add(book,number,passage,year,label,kind,names){
   links.push({book,number,passage,year,label,kind,names:names.split('|'),key:book+'-'+number,
    title:books[book]+' · Lesson '+number,href:`${book}-study.html?lesson=${number}`});
  }
  const direct='Direct account',era='Contemporary ministry',background='Historical background';
+ // The early story markers locate readings within a reign. Only the reign is shown for undated episodes.
+ const readingPeriod=y=>y===1050?'Saul’s accession':y>1010?'Saul’s reign':y>970?'David’s reign':y>930?'Solomon’s reign':'';
+ const readingDate=y=>readingPeriod(y)||y+' BC';
+ add('first-samuel',3,'8–10',1050,'Israel asks for a king',direct,'Samuel|Saul');
+ add('first-samuel',4,'11–15',1040,'Who holds the king accountable?',direct,'Samuel|Saul|Jonathan');
+ add('first-samuel',5,'16–17',1025,'David is anointed while Saul still rules',direct,'Samuel|Saul|David');
+ add('psalms',2,'23',1025,'Read the shepherd image beside David’s early story','Shared image','David');
+ add('first-samuel',6,'18–20',1020,'Jonathan protects David',direct,'Jonathan|David|Saul');
+ add('first-samuel',7,'24–26',1015,'David spares Saul and listens to Abigail',direct,'David|Abigail|Saul');
+ add('first-samuel',8,'31',1010,'Saul and Jonathan die at Gilboa',direct,'Saul|Jonathan');
+ add('first-chronicles',2,'10–11',1010,'From the death of Saul to David’s kingship',direct,'Saul|David|Jonathan');
+ add('second-samuel',1,'1–2',1010,'David mourns and Judah anoints him',direct,'David|Jonathan|Saul');
+ add('second-samuel',1,'5:1–10',1003,'The tribes gather at Hebron',direct,'David');
+ add('first-chronicles',2,'11–12',1003,'Israel recognizes David as king',direct,'David');
+ add('second-samuel',2,'6',1000,'The ark comes to Jerusalem',direct,'David|Michal');
+ add('first-chronicles',3,'13–16',1000,'Compare the two attempts to move the ark',direct,'David');
+ add('second-samuel',2,'7',998,'A house for God or a house for David?',direct,'David|Nathan');
+ add('first-chronicles',4,'17',998,'Nathan brings a promise to David',direct,'Nathan|David');
+ add('second-samuel',3,'9',995,'David remembers Jonathan’s family',direct,'David|Mephibosheth|Jonathan');
+ add('second-samuel',4,'11–12',990,'Nathan confronts David',direct,'Nathan|David|Bathsheba|Uriah');
+ add('psalms',4,'51',990,'Read the prayer alongside Nathan’s confrontation','Psalm heading','David|Nathan|Bathsheba');
+ add('second-samuel',5,'13–14',985,'Tamar speaks and the household fractures',direct,'Tamar|Absalom|David');
+ add('second-samuel',6,'15–18',980,'Absalom’s revolt and David’s grief',direct,'Absalom|David');
+ add('second-samuel',7,'19–20',980,'What remains after the king returns?',background,'David|Mephibosheth');
+ add('second-samuel',8,'24',975,'David buys a threshing floor',direct,'David');
+ add('first-chronicles',6,'21',975,'The altar and the future temple site',direct,'David');
+ add('first-chronicles',7,'22',975,'David prepares for another builder',background,'David|Solomon');
+ add('first-chronicles',8,'28–29',970,'David hands the work to Solomon',direct,'David|Solomon');
+ add('first-kings',1,'1–2',970,'Bathsheba and Nathan speak up',direct,'Bathsheba|Nathan|David|Solomon|Adonijah');
+ add('first-kings',1,'3',969,'Solomon asks for a listening heart',direct,'Solomon');
+ add('second-chronicles',1,'1',969,'Wisdom for governing a people',direct,'Solomon');
+ add('first-kings',2,'5–6',966,'The temple foundation is laid',direct,'Solomon|Hiram');
+ add('second-chronicles',1,'2–3',966,'Builders, materials and a remembered place',direct,'Solomon|Hiram');
+ add('first-kings',2,'6:37–38',959,'The temple is completed',direct,'Solomon');
+ add('second-chronicles',1,'5–7',959,'Read the dedication after construction',background,'Solomon');
+ add('first-kings',3,'10',945,'The queen of Sheba visits',direct,'Solomon|Queen of Sheba');
+ add('second-chronicles',2,'9',945,'A visitor examines Solomon’s wisdom',direct,'Queen of Sheba|Solomon');
+ add('first-kings',3,'11',931,'Solomon’s loyalties and the coming division',direct,'Solomon|Ahijah|Jeroboam I');
  add('first-kings',4,'12:1–24',930,'The people ask for a lighter burden',direct,'Rehoboam|Jeroboam I');
  add('second-chronicles',2,'10–11',930,'A kingdom divides at Shechem',direct,'Rehoboam|Jeroboam I');
  add('first-kings',4,'14:25–28',925,'Shishak takes Jerusalem’s treasures',direct,'Rehoboam');
@@ -142,14 +180,14 @@
   const note=document.createElement('p');note.textContent='Choose a point on the timeline. Ministry and background links show the wider setting. Narrative dates place a story in its biblical setting. Dates are approximate.';
   box.append(note);
   for(const x of rows){
-   const a=makeLink(timelineURL(x.year,x),x.year+' BC · '+x.label+' →');
+   const a=makeLink(timelineURL(x.year,x),readingDate(x.year)+' · '+x.label+' →');
    a.id='time-'+x.year;remember(a,x.key+'-'+x.year);
    const sub=document.createElement('small');sub.textContent=x.kind+' · '+books[x.book]+' '+x.passage;
    box.append(a,sub);
   }
   context.after(box);
   const year=Number(params.get('timeline'));
-  if(Number.isInteger(year)&&year>=432&&year<=930){
+  if(Number.isInteger(year)&&year>=432&&year<=1050){
    const a=makeLink(timelineURL(year,origin,params.get('person'),params.get('view')==='snapshot'),'← Back to Scripture in Time · '+year+' BC');
    a.className='time-return';document.getElementById('book-hero').prepend(a);
   }
@@ -168,7 +206,10 @@
   }
  }
  function showTimeline(info,year,person,snapshot){
-  const matches=links.filter(x=>person?x.names.includes(person):x.year===year);
+  const matches=links.filter(x=>{
+   if(person==='David before the throne')return x.year>1010&&x.names.includes('David');
+   return person?x.names.includes(person):x.year===year;
+  });
   if(!matches.length)return;
   const group=document.createElement('section');group.className='time-studies';
   const heading=document.createElement('small');heading.textContent='Related Bible studies';group.append(heading);
@@ -179,7 +220,7 @@
    if(snapshot)q.set('view','snapshot');
    const a=makeLink(x.href+'&'+q,x.title+' →');
    const sub=document.createElement('span');
-   sub.textContent=(person?'c. '+x.year+' BC · ':'')+x.kind+' · '+books[x.book]+' '+x.passage;
+   sub.textContent=(person?(readingPeriod(x.year)||'c. '+x.year+' BC')+' · ':'')+x.kind+' · '+books[x.book]+' '+x.passage;
    a.append(sub);group.append(a);
   }
   info.querySelector('#people').previousElementSibling.before(group);

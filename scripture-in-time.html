@@ -78,13 +78,18 @@ details p{max-width:85ch;margin-top:10px}
  #jump{display:block;margin:0 auto 14px;text-align:center;font-size:14px}
  #events button{min-height:39px}
 }
+#story-note{font-size:14px;margin:0 0 14px;border-left:3px solid var(--gold);padding-left:12px}
+@media(max-width:420px){#ticks{font-size:10px}#ticks span:nth-child(even){display:none}}
 </style>
 <nav><strong>NLDG</strong><div class="flex"><a href="resource-center.html">Resources</a> · <a href="biblical-people-genealogy.html">People</a> · <a href="biblical-maps.html">Maps</a></div></nav>
 <main>
-<header><div><small>Israel, Judah and the exile &nbsp; / &nbsp; 930–432 BC</small>
-<h1>Scripture in Time</h1><p>Follow the kings, prophets and communities from the divided kingdom through exile and return.</p></div>
+<header><div><small>Kings and exile &nbsp; / &nbsp; 1050–432&nbsp;BC</small>
+<h1>Scripture in Time</h1><p>Follow the kings, prophets and communities from Saul through exile and return.</p></div>
 <div class="flex"><button id="timeline" aria-pressed="true">Timeline</button><button id="snapshot" aria-pressed="false">Snapshot</button></div></header>
 <div class="flex" id="periods" role="group" aria-label="Choose a period" style="margin-bottom:18px;justify-content:flex-start">
+<button id="saul">1050–1010 BC · Saul</button>
+<button id="david">1010–970 BC · David</button>
+<button id="solomon">970–930 BC · Solomon</button>
 <button id="split">930–885 BC · A kingdom divides</button>
 <button id="carmel">885–841 BC · Elijah and Elisha</button>
 <button id="jehu">841–796 BC · Two royal houses</button>
@@ -103,6 +108,7 @@ details p{max-width:85ch;margin-top:10px}
 <div class="controls">
 <div class="flex"><button id="earlier" aria-label="One year earlier">←</button><output id="year" for="slider"></output><button id="later" aria-label="One year later">→</button></div>
 <div id="events"></div></div>
+<p id="story-note" hidden>Years are approximate. Use the story buttons to explore a reign. Short bars mark appearances in the story.</p>
 <a id="jump" href="#info">Explore this year ↓</a>
 <div class="layout" id="layout">
 <section class="panel" id="chart" aria-label="Overlapping reigns and ministries">
@@ -115,6 +121,8 @@ details p{max-width:85ch;margin-top:10px}
 </div>
 <details><summary>How to read the dates and sources</summary>
 <p>BC years count down as time moves forward. Bars show approximate reigns or broad ministry periods, clipped to this window. Two rulers can share a transition year. A short mark at a chart edge means the reign touches that period. Jotham governed alongside Uzziah from about 750 BC before ruling alone around 742 BC. In Israel, several kings changed in quick succession. A mark for Shallum represents just one month. The order comes from 2 Kings 15. The dates for Israel’s rapid succession after Jeroboam II follow the first column of the comparison chart. Some chronologies count shared rule differently, especially for Ahaz and Hezekiah. This view uses 715 BC for their transition and about 722 BC for Samaria’s fall.</p>
+<p><strong>Saul, David and Solomon.</strong> We use a traditional reading of forty years for Saul (Acts 13:21), followed by David around 1010 BC and Solomon around 970 BC. The Hebrew text of 1 Samuel 13:1 leaves Saul’s dates uncertain. Other reconstructions place his reign later. Compare <a href="https://enterthebible.org/passage/1-samuel-131-sauls-regnal-formula/">Saul’s regnal formula</a> and <a href="https://enterthebible.org/time-period/united-monarchy/">the united monarchy</a>.</p>
+<p>David ruled Judah from Hebron before ruling all Israel (2 Samuel 5:1–5). His earlier appearances belong to Saul’s reign. The temple dates follow the fourth and eleventh years of Solomon’s reign in <a href="https://bible.usccb.org/bible/1kings/6">1 Kings 6</a>. Other stories have reading positions within the reign. The heading of <a href="https://bible.usccb.org/bible/psalms/51">Psalm 51</a> links it to Nathan’s confrontation with David. It gives no year of composition.</p>
 <p>For the division around 931–930 BC and the earlier royal lines, compare <a href="https://www.bibleplaces.com/wp-content/uploads/2015/08/The-Land-and-the-Bible.pdf#page=98">The Land and the Bible, dates of the kings</a>. This view starts at 930 BC and includes proposed periods of shared rule for Asa and Jehoshaphat, Amaziah and Uzziah, and Jehoash and Jeroboam II. For Uzziah and Jeroboam II we retain the later period’s estimated end dates. Scholars differ on how regnal years were counted.</p>
 <p>Elijah and Elisha have broad story windows tied to the kings in 1 Kings 17–19 and 2 Kings 1–13. Years shown for individual stories, including Naaman, are reading guides. The passages do not specify an exact year. Micaiah son of Imlah in 1 Kings 22 is a different prophet from Micah of Moresheth.</p>
 <p>Amos and Hosea have estimated ministry dates. Isaiah’s call is placed here around 742 BC, the year of Uzziah’s death in this chronology (Isaiah 6:1). Isaiah 1:1 and Micah 1:1 place both prophets in the reigns of Ahaz and Hezekiah. Their bands show historical context. We cannot establish that either spoke every year or that the two met.</p>
@@ -124,10 +132,31 @@ details p{max-width:85ch;margin-top:10px}
 <p>For further reading see <a href="https://enterthebible.org/time-period/exile/">Enter the Bible on the exile</a>, <a href="https://enterthebible.org/courses/jeremiah/lessons/background-of-jeremiah/">Jeremiah’s historical setting</a> and <a href="https://www.britishmuseum.org/sites/default/files/2019-10/Babylon_Teachers_Resource.pdf#page=4">the British Museum’s history of Babylon</a>.</p>
 <p>Compare <a href="https://www.ibiblio.org/freebiblecommentary/pdf/EN/BibleStudyCharts.pdf#page=18">Bible Study Charts, kings of Judah and Israel</a>, <a href="https://www.biblecharts.org/wp-content/uploads/2024/04/Chart-Some-Major-Prophets-in-the-Old-Testament.pdf">Isaiah and Micah estimates</a>, <a href="https://www.humblechurchofchrist.com/Humble%20CD%20Recordings/2020%20Bible%20Survey/BibleSurvey%20019010%2011pt.pdf#page=57">Amos and Hosea estimates</a>, <a href="https://www.metmuseum.org/ja/toah/hd/meru/hd_meru.htm">The Met’s Assyrian rulers</a> and <a href="https://www.britishmuseum.org/sites/default/files/2019-09/Arab_World_Resource_Web.pdf#page=27">the British Museum’s account of Lachish</a>.</p>
 </details></main>
-<script src="study-timeline.js?v=4"></script>
+<script src="study-timeline.js?v=5"></script>
 <script>
 const el=id=>document.getElementById(id);
 const data=[
+ ['Kings','#85b6ff',[
+ ['Saul',1050,1010,'Samuel anoints Saul privately before the people recognize him publicly. Compare Saul hiding among the baggage with his response to a threat against Jabesh. What brings him forward?','1 Samuel 10:1-10','1 Samuel 10:20-24','1 Samuel 11:1-15'],
+ ['David',1010,970,'The bar marks David’s reign. Samuel had already anointed him while Saul was king. Why do the elders later make a covenant with him at Hebron?','1 Samuel 16:1-13','2 Samuel 2:1-4','2 Samuel 5:1-5'],
+ ['Solomon',970,931,'Solomon asks for wisdom to judge fairly. At the end of his reign, the people remember the weight of his demands. How do these two accounts inform each other?','1 Kings 3:5-15','1 Kings 12:1-4']]],
+ ['Prophets and advisers','#68dbc1',[
+ ['Samuel',1050,1015,'Samuel listens to the people, warns them about the cost of monarchy and anoints two kings. Why might he grieve over Saul while preparing to anoint David?','1 Samuel 8:4-22','1 Samuel 15:34-16:13'],
+ ['Nathan',998,970,'Nathan brings David a promise, later confronts him over Uriah and finally speaks during the struggle over succession. What does faithfulness require in each conversation?','2 Samuel 7:4-17','2 Samuel 12:1-13','1 Kings 1:11-27'],
+ ['Ahijah',931,931,'Ahijah tears a new garment into twelve pieces. What does he give Jeroboam, and what responsibility comes with the promise?','1 Kings 11:29-39']]],
+ ['People in the stories','#ffbb86',[
+ ['David before the throne',1025,1011,'David has been anointed, but Saul still rules. When David has an opportunity to kill Saul, what restrains him?','1 Samuel 16:12-13','1 Samuel 24:1-12'],
+ ['Jonathan',1040,1010,'Saul expects his son to defend the family’s claim to the throne. Jonathan makes a covenant with David instead. What does he ask David to remember?','1 Samuel 14:1-14','1 Samuel 20:12-17','1 Samuel 20:30-34'],
+ ['Michal',1020,1000,'Michal once helped David escape through a window. Years later she watches him from a window as the ark arrives. How has their relationship changed?','1 Samuel 19:11-17','2 Samuel 6:16-23'],
+ ['Abigail',1015,1015,'Abigail interrupts David on his way to take revenge. What does David say her intervention spared him from doing?','1 Samuel 25:23-35'],
+ ['Mephibosheth',995,980,'Jonathan’s son is offered a seat at David’s table. Later he and Ziba give conflicting accounts of his absence during the revolt. Whose voice has the king heard?','2 Samuel 9','2 Samuel 16:1-4','2 Samuel 19:24-30'],
+ ['Uriah',990,990,'Uriah refuses the comforts of home while his fellow soldiers are in the field. David sends him back carrying the order for his own death.','2 Samuel 11:6-17'],
+ ['Bathsheba',990,970,'David sends for Bathsheba and later arranges the death of her husband Uriah. Listen for her own words when she speaks to the aging king about Solomon.','2 Samuel 11:1-5','2 Samuel 11:26-27','1 Kings 1:15-21'],
+ ['Tamar',985,985,'Tamar speaks clearly against Amnon’s violence. Who listens to her, and what protection does her family provide afterward?','2 Samuel 13:1-22'],
+ ['Absalom',985,980,'After years of violence and estrangement in David’s family, Absalom seeks the loyalty of people looking for justice. What does he promise at the gate?','2 Samuel 14:28-33','2 Samuel 15:1-6'],
+ ['Adonijah',970,970,'Adonijah announces his intention to rule. Notice who attends his feast and who is left out.','1 Kings 1:5-10'],
+ ['Hiram',966,966,'The king of Tyre supplies timber and skilled help. What does the agreement between the kings require from the people doing the work?','1 Kings 5','2 Chronicles 2'],
+ ['Queen of Sheba',945,945,'The queen comes with hard questions. What does she see in Solomon’s court that leads her to speak of justice?','1 Kings 10:1-10','2 Chronicles 9:1-9']]],
  ['Judah','#85b6ff',[
  ['Rehoboam',931,913,'Solomon’s son hears a request for relief. Compare the two sets of advice he receives. Whose experience is missing from his answer?','1 Kings 12:1-17','2 Chronicles 10:1-19'],
  ['Abijah',913,910,'Also called Abijam in Kings, he fought Jeroboam. What does Chronicles emphasize about this conflict that Kings passes over quickly?','1 Kings 15:1-8','2 Chronicles 13'],
@@ -215,6 +244,26 @@ const data=[
  ['Ezra',458,445,'Ezra studied, practiced and taught the law. Watch what the people do once they understand what they hear.','Ezra 7:10','Nehemiah 8:7-12'],
  ['Nehemiah',445,432,'Nehemiah organized construction and confronted the exploitation of families in debt. What did rebuilding require beyond stone and timber?','Nehemiah 5:1-13','Nehemiah 6:15-16']]]];
 const events=[
+ [1050,'A king requested','What will a king cost?','The elders have seen Samuel’s sons take bribes. They ask for a king to judge them. Read the repeated verbs in Samuel’s warning. Who will bear the cost of their solution?','1 Samuel 8:1-22','1 Samuel 10:17-25'],
+ [1040,'Saul’s choice','When a ruler explains away disobedience','Compare the relief Saul brings to Jabesh with his later defense before Samuel. When does he begin to speak of the people as an excuse?','1 Samuel 11:1-15','1 Samuel 15:10-24'],
+ [1025,'Anointing','A shepherd is anointed','David returns to a world where Saul is still king. Read Psalm 23 alongside the shepherd imagery here. This pairing does not date the psalm.','1 Samuel 16:1-13','1 Samuel 17:34-37','Psalm 23'],
+ [1020,'Jonathan','A friendship that puts a future at risk','Saul tells Jonathan that David threatens his future. Jonathan asks what David has done to deserve death. What is Jonathan prepared to lose by asking?','1 Samuel 18:1-4','1 Samuel 20:24-42'],
+ [1015,'Abigail','Who can stop a future king?','David spares Saul, then nearly takes revenge on an entire household. Compare the words that stop him in each story.','1 Samuel 24:4-12','1 Samuel 25:23-35'],
+ [1010,'Gilboa','A victory David refuses to celebrate','Saul and Jonathan die on Mount Gilboa. Before reading about David’s coronation in Judah, listen to his lament. What does he choose to remember?','1 Samuel 31','2 Samuel 1:17-27','2 Samuel 2:1-4'],
+ [1003,'Hebron','One king over all Israel','After seven and a half years ruling Judah, David receives the elders of Israel at Hebron. What reasons do they give for recognizing his leadership?','2 Samuel 5:1-10','1 Chronicles 11:1-9'],
+ [1000,'The ark','Two journeys with the ark','Compare David’s first attempt to move the ark with the procession that follows. What did he learn about responsibility for worship?','2 Samuel 6','1 Chronicles 15:11-15'],
+ [998,'A promise','Who will build whose house?','David wants to build a house for God. Nathan returns with a promise about David’s house. Trace how the meaning of that one word changes.','2 Samuel 7:1-17','1 Chronicles 17:1-15'],
+ [995,'The king’s table','A promise kept across generations','Return to Jonathan’s request in 1 Samuel 20. What does it mean for his son Mephibosheth when David has the power to keep that promise?','1 Samuel 20:14-17','2 Samuel 9'],
+ [990,'Nathan','A story turns the king into a witness','David condemns the rich man in Nathan’s story before recognizing himself. Read Psalm 51 with Bathsheba and Uriah in view. What can confession change, and what harm remains?','2 Samuel 11:26-12:13','Psalm 51'],
+ [985,'Tamar','Whose voice is heard?','This passage describes sexual violence. Tamar speaks before and after the assault. What should the people with power in her family have done to protect her?','2 Samuel 13:1-22'],
+ [980,'Absalom','A divided household becomes a divided nation','Absalom wins support at the city gate. Read David’s response to his death alongside the cost of the revolt for others.','2 Samuel 15:1-12','2 Samuel 18:31-19:8'],
+ [975,'The altar','An altar on a threshing floor','Read the two accounts of the census and compare the names Araunah and Ornan. Chronicles later connects this site with Solomon’s temple. This is a reading position near the end of David’s story.','2 Samuel 24:18-25','1 Chronicles 21:18-30','2 Chronicles 3:1'],
+ [970,'Succession','Who will follow David?','Kings describes a contested succession. Chronicles presents David’s public charge. What does each account ask a reader to notice about Solomon’s responsibilities?','1 Kings 1:11-40','1 Chronicles 28:1-10'],
+ [969,'Wisdom','A heart that listens','Solomon asks for the ability to judge. Listen to the two women who come before him in the next story. Whose life depends on how he listens?','1 Kings 3:5-28','2 Chronicles 1:7-12'],
+ [966,'Foundation','Work on the temple begins','The writers place the beginning of construction in Solomon’s fourth year. Compare the remembered site, the foreign partnership and the labor needed to build.','1 Kings 5:13-18','1 Kings 6:1','2 Chronicles 3:1-2'],
+ [959,'Temple','Seven years of building','Kings places completion in the eleventh year. Read ahead to the dedication. Whom does Solomon imagine praying toward this house, including people from other nations?','1 Kings 6:37-38','1 Kings 8:41-43','2 Chronicles 6:32-33'],
+ [945,'Sheba','Wisdom seen by a visitor','The queen tests Solomon with difficult questions. What connects the wisdom she witnesses with the responsibility to do justice?','1 Kings 10:1-10','2 Chronicles 9:1-9'],
+ [931,'Loyalties','A kingdom about to divide','Read Ahijah’s message to Jeroboam beside the people’s request to Rehoboam. What spiritual and economic strains does the narrative identify?','1 Kings 11:26-40','1 Kings 12:1-5'],
  [930,'Shechem','The kingdom divides','The people ask Rehoboam to lighten their burden. Read his answer, then follow the northern tribes as they choose Jeroboam. How did the king understand leadership?','1 Kings 12:1-24','2 Chronicles 10'],
  [925,'Shishak','Egypt takes Jerusalem’s treasures','Compare the gold shields taken from the palace with their bronze replacements. What does Chronicles add about the leaders’ response?','1 Kings 14:25-28','2 Chronicles 12'],
  [913,'Abijah','Two accounts of Abijah','Kings and Chronicles devote very different amounts of space to Abijah. Read both accounts before forming a picture of his reign.','1 Kings 15:1-8','2 Chronicles 13'],
@@ -279,7 +328,7 @@ function choose(p){
  year=Math.max(p.end,Math.min(year,p.start));selected=p;render();
  if(snapshot||matchMedia('(max-width:840px)').matches)el('info').focus();
 }
-const periods=[['split',930,885,930],['carmel',885,841,853],['jehu',841,796,835],['recovery',796,760,791],['early',760,732,755],['late',732,700,701],['judah',700,640,687],['reform',640,609,622],['exile',609,586,586],['babylon',586,539,573],['temple',539,515,520],['susa',515,465,474],['walls',465,432,445]];
+const periods=[['saul',1050,1010,1020],['david',1010,970,990],['solomon',970,930,966],['split',930,885,930],['carmel',885,841,853],['jehu',841,796,835],['recovery',796,760,791],['early',760,732,755],['late',732,700,701],['judah',700,640,687],['reform',640,609,622],['exile',609,586,586],['babylon',586,539,573],['temple',539,515,520],['susa',515,465,474],['walls',465,432,445]];
 periods.forEach(([id],i)=>el('period-menu').add(new Option(el(id).textContent,i)));
 el('period-menu').onchange=e=>{const i=Number(e.target.value);period(i,periods[i][3])};
 function period(index,focusYear){
@@ -287,10 +336,11 @@ function period(index,focusYear){
  [,startYear,endYear]=periods[index];
  span=startYear-endYear;
  el('slider').max=span;
+ el('story-note').hidden=startYear<=930;
  periods.forEach(([id],i)=>el(id).setAttribute('aria-pressed',i===index));
  el('events').replaceChildren();
  events.filter(([y])=>y<=startYear&&y>=endYear).forEach(([y,title])=>{
-  const b=button(y+' BC · '+title,()=>setYear(y));
+  const b=button(y>930?title:y+' BC · '+title,()=>setYear(y));
   b.dataset.year=y;el('events').append(b);
  });
  el('ticks').replaceChildren();
@@ -309,7 +359,7 @@ people.forEach(p=>{
  }
  const b=button('',()=>choose(p));p.row=b;b.className='row';b.style.setProperty('--tone',p.color);
  const left=Math.max(0,startYear-p.start),right=Math.min(span,startYear-p.end);
- p.dates=['Elijah','Elisha'].includes(p.name)?'Approximate story window':p.group==='Narrative settings'?'Story · c. '+p.start+(p.start===p.end?'':'–'+p.end)+' BC':p.start===p.end?'c. '+p.start+' BC':p.group==='Prophets'&&p.end===586?'From c. '+p.start+' BC':['Isaiah','Micah'].includes(p.name)?'Ministry in this era':'c. '+p.start+'–'+p.end+' BC';
+ p.dates=['People in the stories','Prophets and advisers'].includes(p.group)?'Story window':['Elijah','Elisha'].includes(p.name)?'Approximate story window':p.group==='Narrative settings'?'Story · c. '+p.start+(p.start===p.end?'':'–'+p.end)+' BC':p.start===p.end?'c. '+p.start+' BC':p.group==='Prophets'&&p.end===586?'From c. '+p.start+' BC':['Isaiah','Micah'].includes(p.name)?'Ministry in this era':'c. '+p.start+'–'+p.end+' BC';
  b.innerHTML='<span class="name">'+p.name+'</span><span class="track"><span class="bar" style="margin-left:'+left*100/span+'%;width:'+(right-left)*100/span+'%"></span></span>';
  b.title=p.dates;el('rows').append(b);
 });
@@ -319,7 +369,7 @@ function setYear(y){year=Math.min(startYear,Math.max(endYear,y));selected=null;r
 function render(){
  el('year').value=year+' BC';el('slider').value=startYear-year;
  el('slider').setAttribute('aria-valuetext',year+' BC');
- el('earlier').disabled=year===930;el('later').disabled=year===432;
+ el('earlier').disabled=year===1050;el('later').disabled=year===432;
  el('line').style.left=(startYear-year)*100/span+'%';
  el('chart').hidden=snapshot;el('layout').classList.toggle('single',snapshot);
  el('snapshot').setAttribute('aria-pressed',snapshot);el('timeline').setAttribute('aria-pressed',!snapshot);
@@ -332,11 +382,11 @@ function render(){
  el('jump').textContent=selected?'Explore '+selected.name+' ↓':'Explore '+year+' BC ↓';
  el('jump').hidden=snapshot;
  const info=el('info'),event=events.find(e=>e[0]===year);
- const laterContext=year<465?['Life in restored Jerusalem','A rebuilt temple and rebuilt walls raise a question. How will the community care for the people within them?','Nehemiah 5:1-13','Malachi 3:5']:year<515?['Jewish life across Persia','The second temple stands in Jerusalem. Esther invites us to consider the lives of Jewish families still scattered across the empire.','Esther 3:8','Ezra 6:16-18']:year<539?['A community rebuilding','Follow the work from the first altar to the completed sanctuary. Where did discouragement set in?','Ezra 3:1-6','Ezra 4:4-5','Ezra 5:1-2']:year<586?['Far from Jerusalem','What does faithfulness look like when home is out of reach? Compare the instructions in Jeremiah’s letter with the grief of Psalm 137.','Jeremiah 29:4-7','Psalm 137:1-6']:year>=700?null:year>687?['Judah after the invasion','Read how the writers remember Hezekiah after the Assyrian crisis.','2 Kings 20']:year>640?['Judah under Assyria','Compare Manasseh and Amon. What kind of kingdom will Josiah inherit?','2 Chronicles 33']:year>609?['The reign of Josiah','Read about Josiah’s reforms alongside Jeremiah’s challenge to return to God.','2 Chronicles 34','Jeremiah 3:6-14']:year>597?['Between Egypt and Babylon','How much freedom do Judah’s kings have as empires compete for power?','2 Kings 23:34-24:7']:['One people in two places','Some families live in Babylon while others remain in Jerusalem. Who is Jeremiah addressing in each passage?','Jeremiah 29:1-14','Jeremiah 32:1-15'];
+ const laterContext=year>1010?['Saul’s reign','Samuel has warned Israel about the power of kings. Follow the tension between obeying God and keeping public support.','1 Samuel 8','1 Samuel 15']:year>970?['David’s reign','Compare the responsibilities of a shepherd with the powers of a king. Who can speak freely to David?','2 Samuel 5:1-5','2 Samuel 12:1-13']:year>930?['Solomon’s reign','As Solomon builds, listen to the accounts of both wisdom and labor. What do the people experience?','1 Kings 3','1 Kings 5:13-18']:year<465?['Life in restored Jerusalem','A rebuilt temple and rebuilt walls raise a question. How will the community care for the people within them?','Nehemiah 5:1-13','Malachi 3:5']:year<515?['Jewish life across Persia','The second temple stands in Jerusalem. Esther invites us to consider the lives of Jewish families still scattered across the empire.','Esther 3:8','Ezra 6:16-18']:year<539?['A community rebuilding','Follow the work from the first altar to the completed sanctuary. Where did discouragement set in?','Ezra 3:1-6','Ezra 4:4-5','Ezra 5:1-2']:year<586?['Far from Jerusalem','What does faithfulness look like when home is out of reach? Compare the instructions in Jeremiah’s letter with the grief of Psalm 137.','Jeremiah 29:4-7','Psalm 137:1-6']:year>=700?null:year>687?['Judah after the invasion','Read how the writers remember Hezekiah after the Assyrian crisis.','2 Kings 20']:year>640?['Judah under Assyria','Compare Manasseh and Amon. What kind of kingdom will Josiah inherit?','2 Chronicles 33']:year>609?['The reign of Josiah','Read about Josiah’s reforms alongside Jeremiah’s challenge to return to God.','2 Chronicles 34','Jeremiah 3:6-14']:year>597?['Between Egypt and Babylon','How much freedom do Judah’s kings have as empires compete for power?','2 Kings 23:34-24:7']:['One people in two places','Some families live in Babylon while others remain in Jerusalem. Who is Jeremiah addressing in each passage?','Jeremiah 29:1-14','Jeremiah 32:1-15'];
  const [,,title,story,...refs]=event||(year>760?[year,'','Two kingdoms at the same time',year>885?'Follow the two royal lines after the division. How do the rulers respond to pressure from their neighbors?':year>841?'Watch the relationship between Israel and Judah move from rivalry to alliances. Who is willing to challenge those in power?':year>796?'Compare the succession in Judah with the dynasty of Jehu in Israel. Who holds power, and who influences the rulers?':'Both kingdoms are growing stronger. Compare military success with the writers’ assessment of the kings.',year>885?'1 Kings 12-15':year>841?'1 Kings 16-22':year>796?'2 Kings 11-13':'2 Kings 14']:null)||(laterContext&&[year,'',...laterContext])||[year,'','Between events',year>746?'Uzziah rules Judah and Jeroboam II rules Israel. Read the account of Israel’s recovery alongside the warnings of Amos.':year>735?'Compare the succession of kings in Samaria with Jotham’s years of leadership in Judah.':year<722?'Samaria has fallen. Judah still has a king. How might the northern kingdom’s fate shape the way Judah hears its prophets?':'Israel and Judah have separate kings. Assyria is expanding. Compare what each kingdom does under pressure.',year>746?'2 Kings 14:23-29':year>735?'2 Kings 15':'2 Kings 17-18'];
  const p=selected;
- info.innerHTML='<small>'+(p?p.group+' · '+p.dates:(year>=760||year===735||[573,561,483,479,474,473,458,450,445,432].includes(year)?'c. ':'')+year+' BC · '+(event?'Key event':'Historical context'))+'</small><h2>'+(p?p.name:title)+'</h2><p>'+(p?p.story:story)+'</p>'+(p?p.refs:refs).map(scripture).join(' ')+
- (p?'<p><a href="biblical-people-genealogy.html?q='+encodeURIComponent(p.name.split(' (')[0])+'">Find in Biblical People →</a></p>':'')+
+ info.innerHTML='<small>'+(p?p.group+' · '+p.dates:(year>=760||year===735||[573,561,483,479,474,473,458,450,445,432].includes(year)?'c. ':'')+year+' BC · '+(year>930?'Reading guide':event?'Key event':'Historical context'))+'</small><h2>'+(p?p.name:title)+'</h2><p>'+(p?p.story:story)+'</p>'+(p?p.refs:refs).map(scripture).join(' ')+
+ (p?'<p><a href="biblical-people-genealogy.html?q='+encodeURIComponent(p.name==='David before the throne'?'David':p.name.split(' (')[0])+'">Find in Biblical People →</a></p>':'')+
  '<p><small>'+(p?'Also in ':'In the picture · ')+year+' BC</small></p><div id="people"></div>';
  if(p)info.prepend(button('← Back to '+year+' BC',()=>{setYear(year);info.focus()}),document.createElement('br'));
  for(const other of people.filter(q=>q!==p&&includesYear(q))){
@@ -355,7 +405,7 @@ el('snapshot').onclick=()=>{snapshot=true;render()};el('timeline').onclick=()=>{
 periods.forEach(([id,,,y],i)=>el(id).onclick=()=>period(i,y));
 const entry=new URLSearchParams(location.search);
 const requested=Number(entry.get('year'));
-const initial=Number.isInteger(requested)&&requested>=432&&requested<=930?requested:701;
+const initial=Number.isInteger(requested)&&requested>=432&&requested<=1050?requested:701;
 snapshot=entry.get('view')==='snapshot';
 period(periods.findIndex(([,a,b])=>initial<=a&&initial>=b),initial);
 const profile=people.find(p=>p.name===entry.get('person')&&includesYear(p));

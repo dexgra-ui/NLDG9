@@ -105,11 +105,41 @@ details p{max-width:85ch;margin-top:10px}
 @media(max-width:470px){#story-buttons{grid-template-columns:1fr 1fr}#reading-list{--label:96px}}
 @media(max-width:470px){#story-books{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#story-books button{font-size:12px;padding:6px 1px}#story-steps button{padding:8px}#passages{font-size:13px}}
 @media(max-width:540px){#story-books.moses-books{display:grid;grid-template-columns:1fr 1fr;gap:6px}}
+#gospel-panel{margin-bottom:16px}
+#gospel-panel label,#gospel-chart p{font-size:14px;color:var(--light)}
+#gospel-panel select{min-width:0;width:100%;padding:10px 6px;background:#152d55;color:white;border:1px solid var(--edge);border-radius:8px;font:600 14px system-ui;min-height:44px}
+#gospel-order{display:block;margin:5px 0 10px}
+#gospel-steps{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px}
+#gospel-scenes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:0}
+#gospel-panel button{padding:7px;font-size:13px;min-height:44px}
+#gospel-chart{--label:86px}
+#gospel-chart p{margin:6px 0}
+#gospel-rail{display:flex;background:linear-gradient(#61799c,#61799c) center/100% 2px no-repeat}
+#gospel-range{height:44px}
+.gospel-row{display:grid;grid-template-columns:var(--label) repeat(6,minmax(0,1fr));align-items:center}
+.gospel-row strong{font-size:14px;color:var(--tone)}
+.gospel-row button,.gospel-row span{padding:0;display:grid;place-items:center;min-height:44px;background:none;border:1px solid transparent}
+.gospel-row button{color:var(--tone);font-weight:700;font-size:14px}
+.gospel-row button:before,.gospel-row span:before{content:"";width:88%;height:29px;border-radius:7px;background:var(--tone);opacity:.15;grid-area:1/1}
+.gospel-row button:after{content:attr(data-chapter);grid-area:1/1}
+#gospel-columns{font-size:12px;color:var(--light);text-align:center;margin-top:14px}
+#gospel-columns b{padding:6px 0}
+#gospel-columns [data-current]{color:var(--gold)}
+#chart:has(#gospel-chart:not([hidden])){align-self:start}
+.gospel-refs a:focus{outline:2px solid var(--gold);outline-offset:1px}
+#gospel-scenes button span{font-weight:400;margin-right:4px}
+.gospel-row span:before{opacity:1;background:#314765;height:3px;width:38%}
+.gospel-row button:hover{border-color:var(--tone)}
+.gospel-row [data-current]{background:#ffd34f19;border-radius:0}
+.gospel-row button[data-current]:before{background:var(--gold);opacity:1}.gospel-row button[data-current]{color:#101d38}
+#gospel-tracks{margin:0 0 12px}
+.gospel-refs a{display:block;padding:6px 0;margin:0}
+@media(max-width:500px){#gospel-scenes{grid-template-columns:1fr 1fr}#gospel-chart{--label:70px}.gospel-row strong{font-size:12px}#gospel-panel select{font-size:13px}}
 </style>
 <nav><strong>NLDG</strong><div class="flex"><a href="resource-center.html">Resources</a> · <a href="biblical-people-genealogy.html">People</a> · <a href="biblical-maps.html">Maps</a></div></nav>
 <main>
-<header><div><small>From creation to the world of the Gospels</small>
-<h1>Scripture in Time</h1><p>Follow the story from creation to Samuel by passage, then explore the years from about 1050 to 4 BC.</p></div>
+<header><div><small>From creation to the resurrection</small>
+<h1>Scripture in Time</h1><p>Explore the early stories, follow the years from about 1050 to 4 BC, or compare the four Gospels.</p></div>
 <div class="flex"><button id="timeline" aria-pressed="true">Timeline</button><button id="snapshot" aria-pressed="false">Snapshot</button></div></header>
 <div class="flex" id="periods" role="group" aria-label="Choose a period" style="margin-bottom:18px;justify-content:flex-start">
 <button id="genesis">Genesis · Creation to Joseph</button>
@@ -134,8 +164,22 @@ details p{max-width:85ch;margin-top:10px}
 <button id="greek">431–201 BC · Persia to Greek rule</button>
 <button id="revolt">200–64 BC · Maccabees</button>
 <button id="rome">63–4 BC · Rome and Herod</button>
+<button id="gospels">Jesus · Four Gospels</button>
 </div>
 <select id="period-menu" aria-label="Choose a period"></select>
+<section id="gospel-panel" class="panel" hidden aria-label="Life and ministry of Jesus">
+ <small id="gospel-stage"></small>
+ <h2 id="gospel-title" aria-live="polite"></h2>
+ <label for="gospel-order">Reading order</label>
+ <select id="gospel-order"><option value="all">Compare all four Gospels</option></select>
+ <div id="gospel-steps">
+  <button id="gospel-back" aria-label="Previous Gospel reading">←</button>
+  <select id="gospel-select" aria-label="Choose a Gospel reading"></select>
+  <button id="gospel-next" aria-label="Next Gospel reading">→</button>
+ </div>
+ <div id="gospel-rail"><input id="gospel-range" type="range" min="0" aria-label="Gospel reading"></div>
+ <div id="gospel-scenes" role="group" aria-label="Nearby Gospel readings"></div>
+</section>
 <section id="prelude" class="panel" hidden aria-label="Before Saul">
 <small id="story-era"></small>
 <h2><span id="story-title"></span></h2>
@@ -152,6 +196,13 @@ details p{max-width:85ch;margin-top:10px}
 <a id="jump" href="#info">Explore this year ↓</a>
 <div class="layout" id="layout">
 <section class="panel" id="chart" aria-label="Overlapping reigns and ministries">
+<div id="gospel-chart" hidden>
+ <small>Compare the accounts</small>
+ <p>Choose a chapter number to find its passage below. A gap means no passage is paired here.</p>
+ <div id="gospel-columns" class="gospel-row" aria-hidden="true"></div>
+ <div id="gospel-tracks"></div>
+ <p>These readings are grouped for comparison. Choose a Gospel above to follow its chapter order.</p>
+</div>
 <div id="plot">
 <div id="rail"><input id="slider" type="range" min="0" max="32" aria-label="Year, moving forward in time"><div id="ticks"></div></div>
 <div class="grid"><div id="line"></div></div><div id="rows"></div></div>
@@ -160,6 +211,7 @@ details p{max-width:85ch;margin-top:10px}
 <aside id="info" tabindex="-1" aria-label="Study details"></aside>
 </div>
 <details id="sources"><summary>How to read the dates and sources</summary>
+<p><strong>Jesus and the four Gospels.</strong> The comparison groups related passages by theme and broad stage of ministry. Each Gospel has its own sequence. For example, compare John 2:13–22 with Mark 11:15–19. Choose a Gospel in the reading order menu to follow its selected passages by chapter. A reading may compare different occasions. The previous timeline ends with Herod’s death, and the Gospel readings revisit his reign.</p>
 <p><strong>Between the Testaments.</strong> The intertestamental period is part of the wider Second Temple era. The bars show broad periods of rule and activity within the displayed years. Shared endpoints mark transitions. Roman power and temple construction continue beyond 4 BC. We use the conventional date for Herod’s death as a stopping point. The timeline does not assign a birth year to Jesus.</p>
 <p>For the change of empires, see <a href="https://enterthebible.org/time-period/judea-during-hellenistic-rule/">Judea under Greek rule</a>, <a href="https://thetorah.com/article/ptolemy-iv-decree-to-crush-the-jews-with-drunken-elephants-3-maccabees">the Ptolemies and Panium</a>, and <a href="https://enterthebible.org/glossary/septuagint/">the Septuagint</a>. The Greek Scriptures bar represents several generations of translation.</p>
 <p>For the revolt and its aftermath, compare <a href="https://enterthebible.org/time-period/maccabees-and-hasmoneans/">the Maccabees and Hasmoneans</a> with <a href="https://bible.usccb.org/bible/1maccabees/4">1 Maccabees 4</a> and <a href="https://thetorah.com/article/chanukah-not-judah-maccabees-holiday">the history of Hanukkah</a>. We use 164 BC for the rededication. Some chronologies differ by a year.</p>
@@ -179,7 +231,7 @@ details p{max-width:85ch;margin-top:10px}
 <p>For further reading see <a href="https://enterthebible.org/time-period/exile/">Enter the Bible on the exile</a>, <a href="https://enterthebible.org/courses/jeremiah/lessons/background-of-jeremiah/">Jeremiah’s historical setting</a> and <a href="https://www.britishmuseum.org/sites/default/files/2019-10/Babylon_Teachers_Resource.pdf#page=4">the British Museum’s history of Babylon</a>.</p>
 <p>Compare <a href="https://www.ibiblio.org/freebiblecommentary/pdf/EN/BibleStudyCharts.pdf#page=18">Bible Study Charts, kings of Judah and Israel</a>, <a href="https://www.biblecharts.org/wp-content/uploads/2024/04/Chart-Some-Major-Prophets-in-the-Old-Testament.pdf">Isaiah and Micah estimates</a>, <a href="https://www.humblechurchofchrist.com/Humble%20CD%20Recordings/2020%20Bible%20Survey/BibleSurvey%20019010%2011pt.pdf#page=57">Amos and Hosea estimates</a>, <a href="https://www.metmuseum.org/ja/toah/hd/meru/hd_meru.htm">The Met’s Assyrian rulers</a> and <a href="https://www.britishmuseum.org/sites/default/files/2019-09/Arab_World_Resource_Web.pdf#page=27">the British Museum’s account of Lachish</a>.</p>
 </details></main>
-<script src="study-timeline.js?v=10"></script>
+<script src="study-timeline.js?v=11"></script>
 <script>
 const el=id=>document.getElementById(id);
 const data=[
@@ -501,6 +553,8 @@ function drawStories(group,item){
  for(const parent of [buttons,bars])Array.from(parent.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
 }
 function readingMode(active){
+ el('gospels').setAttribute('aria-pressed',false);
+ el('gospel-chart').hidden=el('gospel-panel').hidden=true;
  const selected=active?readingPeriodFor(currentReading[1]):null;
  for(const key of Object.keys(readingStarts))el(key).setAttribute('aria-pressed',key===selected);
  el('prelude').hidden=!active;
@@ -510,6 +564,7 @@ function readingMode(active){
  el('chart').setAttribute('aria-label',active?'Stories in passage order':'Overlapping reigns and ministries');
 }
 function displayReading(item){
+ currentGospel=null;
  currentReading=item;
  const [id,book,n,passage,title,place,names,story,...refs]=item;
  readingMode(true);
@@ -584,9 +639,125 @@ for(const [key,start] of Object.entries(readingStarts)){
  else el(key).hidden=true;
 }
 periods.forEach(([id],i)=>el('period-menu').add(new Option(el(id).textContent,i)));
-el('period-menu').onchange=e=>{if(readingStarts[e.target.value])return openReading(readingStarts[e.target.value]);const i=Number(e.target.value);period(i,periods[i][3])};
+const gospelScenes=window.studyTimeline?.gospelScenes||[];
+const gospelBooks=['Matthew','Mark','Luke','John'];
+const gospelStages=['Beginnings','Teaching and healing','Following Jesus','Jerusalem and the table','The cross and resurrection'];
+const orderMenu=el('gospel-order');
+const sceneMenu=el('gospel-select');
+const gospelRange=el('gospel-range');
+let currentGospel=null,gospelPath=gospelScenes;
+function setGospelOrder(order){
+ const i=gospelBooks.indexOf(order);
+ orderMenu.value=i<0?'all':order;
+ gospelPath=i<0?gospelScenes:gospelScenes.filter(s=>s.refs[i]).sort((a,b)=>a.refs[i].position-b.refs[i].position);
+ sceneMenu.replaceChildren(...gospelPath.map((s,n)=>new Option((n+1)+' · '+s.label,s.id)));
+ gospelRange.max=gospelPath.length-1;
+}
+function displayGospel(scene){
+ if(!scene)return;
+ if(!gospelPath.includes(scene))setGospelOrder('all');
+ currentReading=null;
+ currentGospel=scene;
+ readingMode(false);
+ el('period-menu').value='gospels';
+ el('gospels').setAttribute('aria-pressed',true);
+ periods.forEach(([key])=>el(key).setAttribute('aria-pressed',false));
+ document.querySelector('.controls').hidden=true;
+ for(const id of ['plot','hint','story-note','bridge-note'])el(id).hidden=true;
+ el('gospel-panel').hidden=el('gospel-chart').hidden=false;
+ el('chart').hidden=el('jump').hidden=snapshot;
+ el('chart').setAttribute('aria-label','Parallel Gospel passages');
+ el('layout').classList.toggle('single',snapshot);
+ el('snapshot').setAttribute('aria-pressed',snapshot);
+ el('timeline').setAttribute('aria-pressed',!snapshot);
+ const index=gospelPath.indexOf(scene);
+ const start=Math.floor(index/6)*6;
+ const block=gospelPath.slice(start,start+6);
+ const stage=gospelStages[Math.floor(gospelScenes.indexOf(scene)/6)];
+ el('gospel-stage').textContent=(orderMenu.value==='all'?stage:orderMenu.value)+' · '+(index+1)+' of '+gospelPath.length;
+ el('gospel-title').textContent=scene.label;
+ el('gospel-back').disabled=index===0;
+ el('gospel-next').disabled=index===gospelPath.length-1;
+ sceneMenu.value=scene.id;
+ gospelRange.value=index;
+ gospelRange.setAttribute('aria-valuetext',(index+1)+' of '+gospelPath.length+' · '+scene.label);
+ el('jump').textContent='Read the passages ↓';
+ const nearby=el('gospel-scenes'),tracks=el('gospel-tracks');
+ const focused=document.activeElement;
+ const rebuild=nearby.dataset.first!==block[0].id||nearby.dataset.order!==orderMenu.value;
+ if(rebuild){
+  nearby.dataset.first=block[0].id;
+  nearby.dataset.order=orderMenu.value;
+  const columns=el('gospel-columns');
+  columns.replaceChildren(document.createTextNode('Reading'));
+  nearby.replaceChildren(...block.map((s,j)=>{
+   const n=String(start+j+1);
+   const head=document.createElement('b');
+   head.textContent=n;
+   columns.append(head);
+   const b=button(s.label,()=>displayGospel(s));
+   const label=document.createElement('span');label.textContent=n+' ·';
+   b.prepend(label);
+   return b;
+  }));
+  tracks.replaceChildren();
+  gospelBooks.forEach((book,i)=>{
+   const row=document.createElement('div');
+   row.className='gospel-row';
+   row.style.setProperty('--tone',['#8cbaff','#6ddac2','#d0afff','#ffa98f'][i]);
+   const label=document.createElement('strong');label.textContent=book;row.append(label);
+   for(const s of block){
+    const ref=s.refs[i];
+    const mark=ref?button('',()=>{
+     displayGospel(s);
+     el('passage-'+i).focus();
+    }):document.createElement('span');
+    if(ref){
+     mark.dataset.chapter=ref.passage.split(':')[0];
+     mark.title=book+' '+ref.passage+' · '+s.label;
+     mark.setAttribute('aria-label',mark.title);
+    }else mark.setAttribute('aria-hidden','true');
+    row.append(mark);
+   }
+   tracks.append(row);
+  });
+ }
+ block.forEach((s,i)=>{
+  el('gospel-columns').children[i].toggleAttribute('data-current',s===scene);
+  nearby.children[i].setAttribute('aria-pressed',s===scene);
+  for(const row of tracks.children)row.children[i+1].toggleAttribute('data-current',s===scene);
+ });
+ const info=el('info');
+ info.innerHTML='<small>Read together · '+scene.label+'</small><h2>'+scene.title+'</h2><p>'+scene.prompt+'</p><div class="gospel-refs"></div>';
+ scene.refs.forEach((ref,i)=>{
+  if(!ref)return;
+  const passage=gospelBooks[i]+' '+ref.passage;
+  const a=document.createElement('a');a.id='passage-'+i;a.textContent=passage+' ↗';
+  a.href='https://www.biblegateway.com/passage/?search='+encodeURIComponent(passage)+'&version=NRSVUE';
+  info.querySelector('.gospel-refs').append(a);
+ });
+ window.studyTimeline.showTimeline(info,scene.id,null,snapshot,orderMenu.value);
+ info.append(button('← Herod and the world of Jesus',()=>{period(periods.length-1,37);info.focus()}));
+ if(focused===el('gospel-next')&&focused.disabled||focused===el('gospel-back')&&focused.disabled)sceneMenu.focus();
+}
+if(gospelScenes.length){
+ el('period-menu').add(new Option(el('gospels').textContent,'gospels'));
+ for(const book of gospelBooks)orderMenu.add(new Option(book+' · chapter order',book));
+ setGospelOrder('all');
+}else el('gospels').hidden=true;
+function beginGospels(){setGospelOrder('all');displayGospel(gospelScenes[0])}
+el('gospels').onclick=beginGospels;
+orderMenu.onchange=()=>{
+ setGospelOrder(orderMenu.value);
+ displayGospel(gospelPath.includes(currentGospel)?currentGospel:gospelPath[0]);
+};
+sceneMenu.onchange=()=>displayGospel(gospelPath[sceneMenu.selectedIndex]);
+gospelRange.oninput=()=>displayGospel(gospelPath[Number(gospelRange.value)]);
+el('gospel-back').onclick=()=>displayGospel(gospelPath[gospelPath.indexOf(currentGospel)-1]);
+el('gospel-next').onclick=()=>displayGospel(gospelPath[gospelPath.indexOf(currentGospel)+1]);
+el('period-menu').onchange=e=>{if(e.target.value==='gospels')return beginGospels();if(readingStarts[e.target.value])return openReading(readingStarts[e.target.value]);const i=Number(e.target.value);period(i,periods[i][3])};
 function period(index,focusYear){
- currentReading=null;readingMode(false);
+ currentGospel=null;currentReading=null;readingMode(false);
  el('period-menu').value=index;
  [,startYear,endYear]=periods[index];
  span=startYear-endYear;
@@ -626,6 +797,7 @@ people.forEach(p=>{
 }
 function setYear(y){year=Math.min(startYear,Math.max(endYear,y));selected=null;render()}
 function render(){
+ if(currentGospel)return displayGospel(currentGospel);
  if(currentReading)return displayReading(currentReading);
  el('year').value=year+' BC';el('slider').value=startYear-year;
  el('slider').setAttribute('aria-valuetext',year+' BC');
@@ -659,6 +831,7 @@ function render(){
   });
   info.append(source);
  }
+ if(gospelScenes.length&&year<=37)info.append(button('Explore the life of Jesus →',()=>{beginGospels();sceneMenu.focus()}));
  if(year===432)info.append(button('Between the Testaments →',()=>go(431)));
  if(year===431)info.append(button('← Return to Nehemiah',()=>go(432)));
  if(readings.length&&year===1050)info.append(button('← Samuel at Mizpah',()=>openReading('mizpah')));
@@ -682,4 +855,6 @@ const profile=people.find(p=>p.name===entry.get('person')&&includesYear(p));
 if(profile)choose(profile);
 const initialReading=readings.find(x=>x[0]===entry.get('story'));
 if(initialReading)displayReading(initialReading);
+const initialGospel=gospelScenes.find(s=>s.id===entry.get('story'));
+if(initialGospel){setGospelOrder(entry.get('order'));displayGospel(initialGospel)}
 </script></html>

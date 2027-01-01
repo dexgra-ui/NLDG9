@@ -1,6 +1,6 @@
 // Shared by the timeline and English lessons. Years are viewing points, not dates of composition.
 (()=>{
- const books={matthew:'Matthew',luke:'Luke',john:'John',genesis:'Genesis',exodus:'Exodus',leviticus:'Leviticus',numbers:'Numbers',deuteronomy:'Deuteronomy',joshua:'Joshua',judges:'Judges',ruth:'Ruth','first-samuel':'1 Samuel','second-samuel':'2 Samuel','first-chronicles':'1 Chronicles',psalms:'Psalms','first-kings':'1 Kings','second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah',jeremiah:'Jeremiah',ezekiel:'Ezekiel',zephaniah:'Zephaniah',nahum:'Nahum',habakkuk:'Habakkuk',lamentations:'Lamentations',daniel:'Daniel',ezra:'Ezra',nehemiah:'Nehemiah',esther:'Esther',haggai:'Haggai',zechariah:'Zechariah',malachi:'Malachi'};
+ const books={matthew:'Matthew',mark:'Mark',luke:'Luke',john:'John',genesis:'Genesis',exodus:'Exodus',leviticus:'Leviticus',numbers:'Numbers',deuteronomy:'Deuteronomy',joshua:'Joshua',judges:'Judges',ruth:'Ruth','first-samuel':'1 Samuel','second-samuel':'2 Samuel','first-chronicles':'1 Chronicles',psalms:'Psalms','first-kings':'1 Kings','second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah',jeremiah:'Jeremiah',ezekiel:'Ezekiel',zephaniah:'Zephaniah',nahum:'Nahum',habakkuk:'Habakkuk',lamentations:'Lamentations',daniel:'Daniel',ezra:'Ezra',nehemiah:'Nehemiah',esther:'Esther',haggai:'Haggai',zechariah:'Zechariah',malachi:'Malachi'};
  const links=[];
  function add(book,number,passage,year,label,kind,names){
   links.push({book,number,passage,year,label,kind,names:names.split('|'),key:book+'-'+number,
@@ -10,7 +10,7 @@
  // The early story markers locate readings within a reign. Only the reign is shown for undated episodes.
  const readingPeriod=y=>y===1050?'Saul’s accession':y>1010?'Saul’s reign':y>970?'David’s reign':y>930?'Solomon’s reign':'';
  const mosesBooks=['exodus','leviticus','numbers','deuteronomy'];
- const readingDate=y=>episodeFor(y)?.[1]==='genesis'?'Genesis':mosesBooks.includes(episodeFor(y)?.[1])?'Moses · Egypt to Moab':episodeFor(y)?'Before Saul':readingPeriod(y)||y+' BC';
+ const readingDate=y=>gospelFor(y)?'Life of Jesus':episodeFor(y)?.[1]==='genesis'?'Genesis':mosesBooks.includes(episodeFor(y)?.[1])?'Moses · Egypt to Moab':episodeFor(y)?'Before Saul':readingPeriod(y)||y+' BC';
  add('first-samuel',3,'8–10',1050,'Israel asks for a king',direct,'Samuel|Saul');
  add('first-samuel',4,'11–15',1040,'Who holds the king accountable?',direct,'Samuel|Saul|Jonathan');
  add('first-samuel',5,'16–17',1025,'David is anointed while Saul still rules',direct,'Samuel|Saul|David');
@@ -224,13 +224,59 @@
  ];
  const episodeFor=id=>episodes.find(e=>e[0]===id);
  for(const [id,book,n,passage,title,place,names] of episodes)add(book,n,passage,id,title,direct,names);
+ // Each reference has a lesson number followed by the chapter and verses.
+ const gospelBooks=['matthew','mark','luke','john'];
+ const gospelScenes=[
+  ["gospel-beginnings","Four openings","Where does the story begin?","Read the first lines aloud. Matthew names a family. Mark takes us into the wilderness. Luke addresses a reader. John takes us back to the beginning. What does each opening invite you to look for?",["1:1:1-6","1:1:1-8","1:1:1-4","1:1:1-14"]],
+  ["gospel-bethlehem","Birth","Who hears the news first?","In Matthew, Joseph has to decide what to do about Mary. In Luke, shepherds leave their flocks to see a child. What are these people afraid of, and what does each do after hearing the news?",["1:1:18-25","","1:2:1-20",""]],
+  ["gospel-baptism","The Jordan","A voice at the Jordan","Compare the words from heaven in Matthew, Mark and Luke. Who is addressed? John gives us the Baptist’s recollection of the Spirit descending. What does he want his listeners to understand about Jesus?",["1:3:13-17","1:1:9-11","1:3:21-22","1:1:29-34"]],
+  ["gospel-testing","Wilderness","What would it mean to prove yourself?","Mark tells the story in two verses. Matthew and Luke give us a conversation, but they end with different temptations. What does Jesus refuse to do with the power available to him?",["1:4:1-11","1:1:12-13","2:4:1-13",""]],
+  ["gospel-disciples","First disciples","What makes someone follow?","Notice the nets in Matthew and Mark, the overflowing boats in Luke, and the introductions between friends and family in John. Whose invitation helped you take your first step toward Jesus?",["1:4:18-22","1:1:16-20","2:5:1-11","1:1:35-51"]],
+  ["gospel-cana","Cana","Who knew where the wine came from?","The steward tastes the wine. The servants know where it came from. The disciples see a sign. Retell the wedding from the viewpoint of someone who carried the water. What might the other guests have missed?",["","","","1:2:1-11"]],
+  ["gospel-nicodemus","Nicodemus","A teacher comes at night","Nicodemus arrives with a confident statement about what he knows. Before long he is asking how any of this can happen. Which question would you want to ask Jesus if you could sit beside him?",["","","","2:3:1-17"]],
+  ["gospel-samaria","Living water","The woman who left her water jar","Jesus begins by asking for a drink. Later the woman invites her town to come and see. What changes between the disciples returning with food and the townspeople arriving to listen?",["","","","2:4:7-30"]],
+  ["gospel-nazareth","Nazareth","When the room turns against Jesus","Luke places the synagogue reading near the beginning of Jesus’ ministry. Matthew and Mark describe a hometown reception later. What do the neighbors think they already know about Jesus?",["4:13:53-58","3:6:1-6","2:4:16-30",""]],
+  ["gospel-blessings","Beatitudes","Who hears a blessing?","Read Matthew’s blessings beside Luke’s blessings and woes. Notice the setting, the people Jesus addresses and the words each writer uses for hunger. Whose circumstances might we overlook when we read too quickly?",["2:5:1-12","","3:6:17-26",""]],
+  ["gospel-roof","Through the roof","Whose faith does Jesus see?","Mark and Luke describe the obstacle the friends face. Matthew moves quickly to what Jesus says. What does Jesus offer first, and why does that trouble some of the people listening?",["3:9:1-8","1:2:1-12","2:5:17-26",""]],
+  ["gospel-sower","The sower","What happens after we hear?","Compare the explanations Jesus gives for the seed among thorns. Which ordinary worries can crowd out a word we once welcomed? Give an example of what tending the soil might mean this week.",["4:13:1-23","2:4:1-20","3:8:4-15",""]],
+  ["gospel-feeding","Five thousand","Who notices the hunger?","All four accounts describe the meal. John introduces a boy with bread and fish. In the other three, listen for what Jesus asks the disciples to do. Who notices the need, who gives and who distributes the food?",["5:14:13-21","3:6:30-44","3:9:10-17","3:6:1-15"]],
+  ["gospel-confession","Peter’s answer","What kind of Messiah?","Peter answers a question about Jesus’ identity. Then Jesus describes suffering. Compare Peter’s reaction in Matthew and Mark with the call to discipleship in Luke. What had Peter understood, and what was still hard to hear?",["5:16:13-25","4:8:27-38","3:9:18-24",""]],
+  ["gospel-mountain","The mountain","What are the disciples told to do?","Peter wants to build shelters. A voice interrupts him. Luke also tells us what Moses and Elijah discuss with Jesus. How does that conversation prepare us for the journey down the mountain?",["5:17:1-9","5:9:2-10","3:9:28-36",""]],
+  ["gospel-neighbor","The Samaritan","Who became a neighbor?","A lawyer asks Jesus to identify his neighbor. At the end of the story, who gets to decide what being a neighbor looks like? Follow the injured man from the roadside to the inn and name what each act of care costs.",["","","4:10:25-37",""]],
+  ["gospel-lostsons","Two sons","Who is still outside the celebration?","Start with the complaint that prompts the parables. Then watch the father go out to each son. What would the older brother have to believe about his place in the family to walk inside?",["","","5:15:11-32",""]],
+  ["gospel-shepherd","The shepherd","Whose voice do the sheep recognize?","Read the end of John 9 before the shepherd teaching. A man has been driven out, and Jesus goes looking for him. How does that encounter change the way you hear the contrast between a shepherd and a hired hand?",["","","","4:10:1-18"]],
+  ["gospel-lazarus","Lazarus","Two sisters bring the same grief","Martha and Mary each tell Jesus that their brother would still be alive if he had been there. Read his response to each sister. When have you needed someone to stay with you in grief before offering an explanation?",["","","","5:11:17-44"]],
+  ["gospel-entry","Into Jerusalem","What does the crowd hope for?","Listen for the words the crowds use as Jesus approaches Jerusalem. Compare the king they welcome with Luke’s picture of Jesus weeping over the city. What might peace look like to each of them?",["6:21:1-11","6:11:1-11","6:19:28-44","5:12:12-19"]],
+  ["gospel-templecourts","Temple courts","Where does the temple scene belong?","John places this scene just after Cana. Matthew, Mark and Luke tell it after the entry into Jerusalem. Mark separates the arrival and the action by a night. Read what comes immediately before and after in each book. What does each placement highlight?",["6:21:12-17","6:11:15-19","6:19:45-48","1:2:13-22"]],
+  ["gospel-watchful","Keep watch","What does it mean to stay awake?","Matthew describes a household, Mark a doorkeeper and Luke the worries that weigh people down. What would someone see you doing if you were living out the kind of watchfulness Jesus describes?",["7:24:36-51","7:13:32-37","7:21:34-36",""]],
+  ["gospel-supper","At the table","Who serves at the table?","Matthew and Mark describe bread and a cup. Luke also records an argument about greatness. John shows Jesus getting up to wash feet. What would change at our tables if the person with the most authority took the servant’s place?",["8:26:20-30","7:14:17-26","8:22:14-27","6:13:1-17"]],
+  ["gospel-prayernight","Prayer","What does Jesus ask for?","The first three readings take us to Jesus praying as his disciples struggle to stay awake. John gives us a prayer for his followers before they cross the valley. Read these prayers side by side. What does Jesus want for those he loves?",["8:26:36-46","7:14:32-42","8:22:39-46","7:17:6-26"]],
+  ["gospel-arrest","Arrest","How does Jesus respond to force?","Watch the hands in these accounts. Someone draws a sword, someone is wounded and Jesus intervenes. Which details does each writer preserve? What do they suggest about defending Jesus by force?",["8:26:47-56","7:14:43-52","8:22:47-53","7:18:1-12"]],
+  ["gospel-pilate","Before Pilate","Who has the power to act?","Trace the decisions Pilate makes in each account. Where do fear, political pressure and personal responsibility enter the story? Name the specific people and authorities involved. These texts give us no grounds to blame Jewish people collectively.",["8:27:11-26","8:15:1-15","8:23:13-25","7:18:33-40"]],
+  ["gospel-cross","The cross","Who stays near the cross?","Read each account on its own before comparing them. Listen to Jesus’ words and notice the people each writer places nearby. What does each witness help you see about Jesus in his suffering?",["8:27:32-56","8:15:21-41","8:23:32-49","7:19:16-30"]],
+  ["gospel-tomb","Empty tomb","Who goes to the tomb?","Notice who arrives, what they expect and how they respond. Pause at Mark 16:8 before moving to another account. What does that moment of fear leave the reader wanting to say or do?",["8:28:1-10","8:16:1-8","8:24:1-12","8:20:1-18"]],
+  ["gospel-emmaus","Emmaus","When do they recognize him?","Two travelers tell a stranger what they had hoped for. Watch the order in which Jesus listens, opens Scripture and breaks bread. What sends them back along the road they have just traveled?",["","","8:24:13-35",""]],
+  ["gospel-sent","Sent out","What do the disciples carry with them?","In Matthew, some doubt even as they worship. In Luke, Jesus opens their minds to Scripture. John describes locked doors and a greeting of peace. What does Jesus give his followers before asking them to go?",["8:28:16-20","","8:24:36-53","8:20:19-23"]]
+ ].map(([id,label,title,prompt,passages])=>{
+  const refs=passages.map((raw,i)=>{
+   if(!raw)return null;
+   const [lesson,chapter,verses]=raw.split(':');
+   const passage=chapter+':'+verses;
+   add(gospelBooks[i],Number(lesson),passage,id,label,'Gospel reading','');
+   return {passage,position:Number(chapter)*1000+parseInt(verses,10)};
+  });
+  return {id,label,title,prompt,refs};
+ });
+ const gospelFor=id=>gospelScenes.find(s=>s.id===id);
+ const isStory=id=>episodeFor(id)||gospelFor(id);
  const params=new URLSearchParams(location.search);
  const origin=links.find(x=>x.key===params.get('from'));
  const makeLink=(href,text)=>{
   const a=document.createElement('a');a.href=href;a.textContent=text;return a;
  };
  function timelineURL(year,source,person,mode){
-  const q=new URLSearchParams(episodeFor(year)?{story:year}:{year});
+  const q=new URLSearchParams(isStory(year)?{story:year}:{year});
+  if(gospelFor(year)&&params.has('order'))q.set('order',params.get('order'));
   if(source){q.set('from',source.key);q.set('start',params.get('start')&&params.has('timeline')&&source===origin?params.get('start'):year)}
   if(person)q.set('person',person);
   if(mode)q.set('view','snapshot');
@@ -253,7 +299,7 @@
   const summary=document.createElement('summary');summary.textContent='Explore the historical context · Scripture in Time';
   box.append(summary);
   const note=document.createElement('p');note.textContent='Choose a point on the timeline. Ministry and background links show the wider setting. Narrative dates place a story in its biblical setting. Dates are approximate.';
-  if(['john','luke','matthew'].includes(rows[0].book))note.textContent='These years mark historical background. The Gospel scenes take place later.';
+  if(gospelBooks.includes(rows[0].book))note.textContent='Compare the Gospel passages or follow one book in chapter order. BC dates give earlier historical background.';
   else if(rows[0].book==='genesis')note.textContent='Explore Genesis from creation to Joseph. The slider follows the eight lessons in reading order.';
   else if(mosesBooks.includes(rows[0].book))note.textContent='Follow the lessons from Egypt to Moab. Each bar represents a reading. Some lessons bring related passages together.';
   else if(s.slug==='joshua-study')note.textContent='Follow Joshua in passage order. The dates of the events are debated.';
@@ -266,9 +312,10 @@
    box.append(a,sub);
   }
   context.after(box);
-  const year=episodeFor(params.get('timeline'))?.[0]||Number(params.get('timeline'));
-  if(episodeFor(year)||(Number.isInteger(year)&&year>=4&&year<=1050)){
-   const a=makeLink(timelineURL(year,origin,params.get('person'),params.get('view')==='snapshot'),'← Back to Scripture in Time · '+(episodeFor(year)?.[4]||year+' BC'));
+  const target=params.get('timeline');
+  const year=isStory(target)?target:Number(target);
+  if(isStory(year)||(Number.isInteger(year)&&year>=4&&year<=1050)){
+   const a=makeLink(timelineURL(year,origin,params.get('person'),params.get('view')==='snapshot'),'← Back to Scripture in Time · '+(gospelFor(year)?.label||episodeFor(year)?.[4]||year+' BC'));
    a.className='time-return';document.getElementById('book-hero').prepend(a);
   }
   const returning=rows.find(x=>location.hash==='#time-'+x.year);
@@ -285,9 +332,9 @@
    else window.addEventListener('load',()=>setTimeout(restore,400),{once:true});
   }
  }
- function showTimeline(info,year,person,snapshot){
+ function showTimeline(info,year,person,snapshot,order){
   const matches=links.filter(x=>{
-   if(episodeFor(x.year)||episodeFor(year))return x.year===year;
+   if(isStory(x.year)||isStory(year))return x.year===year;
    if(year<432&&x.year<432&&!person){
     if(x.year===37)return year<=37;
     if(x.year===20)return year<=20;
@@ -303,15 +350,17 @@
    if(origin){q.set('from',origin.key);q.set('start',params.get('start')||params.get('story')||params.get('year'))}
    if(person)q.set('person',person);
    if(snapshot)q.set('view','snapshot');
+   if(order&&order!=='all')q.set('order',order);
    const a=makeLink(x.href+'&'+q,x.title+' →');
    const sub=document.createElement('span');
    sub.textContent=(person?(readingPeriod(x.year)||'c. '+x.year+' BC')+' · ':'')+x.kind+' · '+books[x.book]+' '+x.passage;
    a.append(sub);group.append(a);
   }
-  info.querySelector('#people').previousElementSibling.before(group);
+  if(gospelFor(year))info.append(group);
+  else info.querySelector('#people').previousElementSibling.before(group);
  }
  if(window.NLDG_BOOK_STUDY){showLesson();return}
- window.studyTimeline={showTimeline,episodes};
+ window.studyTimeline={showTimeline,episodes,gospelScenes};
  if(origin){
   const point=links.find(x=>x.key===origin.key&&String(x.year)===(params.get('start')||params.get('story')||params.get('year')))||origin;
   const a=makeLink(origin.href+'#time-'+point.year,'← Return to '+origin.title);

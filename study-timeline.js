@@ -1,6 +1,6 @@
 // Shared by the timeline and English lessons. Years are viewing points, not dates of composition.
 (()=>{
- const books={'first-samuel':'1 Samuel','second-samuel':'2 Samuel','first-chronicles':'1 Chronicles',psalms:'Psalms','first-kings':'1 Kings','second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah',jeremiah:'Jeremiah',ezekiel:'Ezekiel',zephaniah:'Zephaniah',nahum:'Nahum',habakkuk:'Habakkuk',lamentations:'Lamentations',daniel:'Daniel',ezra:'Ezra',nehemiah:'Nehemiah',esther:'Esther',haggai:'Haggai',zechariah:'Zechariah',malachi:'Malachi'};
+ const books={judges:'Judges',ruth:'Ruth','first-samuel':'1 Samuel','second-samuel':'2 Samuel','first-chronicles':'1 Chronicles',psalms:'Psalms','first-kings':'1 Kings','second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah',jeremiah:'Jeremiah',ezekiel:'Ezekiel',zephaniah:'Zephaniah',nahum:'Nahum',habakkuk:'Habakkuk',lamentations:'Lamentations',daniel:'Daniel',ezra:'Ezra',nehemiah:'Nehemiah',esther:'Esther',haggai:'Haggai',zechariah:'Zechariah',malachi:'Malachi'};
  const links=[];
  function add(book,number,passage,year,label,kind,names){
   links.push({book,number,passage,year,label,kind,names:names.split('|'),key:book+'-'+number,
@@ -9,7 +9,7 @@
  const direct='Direct account',era='Contemporary ministry',background='Historical background';
  // The early story markers locate readings within a reign. Only the reign is shown for undated episodes.
  const readingPeriod=y=>y===1050?'Saul’s accession':y>1010?'Saul’s reign':y>970?'David’s reign':y>930?'Solomon’s reign':'';
- const readingDate=y=>readingPeriod(y)||y+' BC';
+ const readingDate=y=>episodeFor(y)?'Before Saul':readingPeriod(y)||y+' BC';
  add('first-samuel',3,'8–10',1050,'Israel asks for a king',direct,'Samuel|Saul');
  add('first-samuel',4,'11–15',1040,'Who holds the king accountable?',direct,'Samuel|Saul|Jonathan');
  add('first-samuel',5,'16–17',1025,'David is anointed while Saul still rules',direct,'Samuel|Saul|David');
@@ -149,13 +149,33 @@
  add('nehemiah',6,'6:15–19',445,'The wall is finished',direct,'Nehemiah');
  add('nehemiah',7,'8',445,'Ezra reads and the people respond',background,'Ezra|Nehemiah');
  add('nehemiah',8,'13:4–14',432,'Nehemiah returns to the royal court',direct,'Nehemiah|Artaxerxes I');
+ // These episodes are identified by passages, without an assumed BC year.
+ const episodes=[
+  ['cycle','judges',1,'1:1–3:6','After Joshua','Israel’s tribes','Joshua|Caleb|Achsah','Judges opens by looking back at a generation that knew God’s work. When memory fades, a pattern sets in. What moves God to send help in Judges 2:18?','Judges 1:12-15','Judges 2:6-19'],
+  ['deliverers','judges',2,'3:7–31','The first deliverers','Judah and Benjamin','Othniel|Ehud|Shamgar','Compare the space given to Ehud with the single verse about Shamgar. What can we tell about their different circumstances? The book gives no shared calendar for their work.','Judges 3:7-11','Judges 3:12-31'],
+  ['deborah','judges',3,'4–5','Deborah, Barak and Jael','Ephraim and the north','Deborah|Barak|Jael|Sisera','Deborah hears disputes and summons Barak. Barak gathers fighters. Jael acts in her tent. Read the story in chapter 4 beside the song in chapter 5. Whose contribution might you miss if you read only the battle scene?','Judges 4:4-10','Judges 4:17-22','Judges 5:6-9','Judges 5:24-27'],
+  ['gideon','judges',4,'6–8','Gideon','Ophrah and the Jezreel Valley','Gideon|Joash','Gideon begins by hiding grain from raiders. Later the people ask him to establish a dynasty. Compare his answer with what he does next. What changes when fear gives way to power?','Judges 6:11-16','Judges 6:25-32','Judges 8:22-28'],
+  ['abimelech','judges',5,'9','Abimelech and Jotham','Shechem','Abimelech|Jotham','Gideon declined the offer of hereditary rule. His son Abimelech pursues it through violence. Listen to the trees in Jotham’s fable. What is he warning the people of Shechem about?','Judges 8:22-23','Judges 9:1-21'],
+  ['jephthah','judges',6,'10:6–12:15','Jephthah and his daughter','Gilead, east of the Jordan','Jephthah|Jephthah’s daughter','The elders call back a man they once rejected. Read the order of events carefully. God’s Spirit comes upon Jephthah before he makes his vow. Who pays the price for a promise God never requested?','Judges 11:1-11','Judges 11:29-40'],
+  ['samson','judges',7,'13–16','Samson','Zorah and Philistine territory','Samson|Manoah|Manoah’s wife|Delilah','Judges 10 names both Philistine and Ammonite pressure. Jephthah fights in the east, while Samson’s story unfolds in the west. The text leaves their precise overlap open. What does Samson’s mother understand that Manoah misses?','Judges 10:7-9','Judges 13:2-5','Judges 13:21-24','Judges 16:15-22'],
+  ['fracture','judges',8,'17–21','A community fractures','Ephraim and Benjamin','Micah of Ephraim|The Levite’s concubine','These closing stories include sexual violence and civil war. Read the repeated refrain about Israel’s lack of a king alongside the community’s choices. Whose suffering do the leaders fail to address? These chapters close the book without dating the events after Samson.','Judges 17:1-6','Judges 19:25-30','Judges 21:25'],
+  ['ruth','ruth',1,'1','Ruth stays with Naomi','Moab to Bethlehem','Naomi|Ruth|Orpah','Ruth 1 places this family in the days of the judges without naming a particular judge. Naomi and Ruth arrive as the barley harvest begins. What does each woman risk by making this journey?','Ruth 1:1-5','Ruth 1:14-22'],
+  ['gleaning','ruth',2,'2','Safety in the fields','Bethlehem','Ruth|Boaz|Naomi','Ruth asks to glean. Watch the practical instructions Boaz gives his workers. How do food, water and protection change what this harvest means for two widows?','Ruth 2:2-12','Ruth 2:15-23','Deuteronomy 24:19-22'],
+  ['threshing','ruth',3,'3','Ruth makes a request','The threshing floor','Naomi|Ruth|Boaz','Naomi proposes a plan. Listen closely to the request Ruth makes in her own words. How does it echo the blessing Boaz spoke over her in the field?','Ruth 2:12','Ruth 3:1-13'],
+  ['gate','ruth',4,'4:1–12','A decision at the gate','Bethlehem','Boaz|The nearer relative|Ruth','Boaz gathers witnesses. What changes for the nearer relative when he understands that redeeming the land also involves Ruth and the family’s future?','Ruth 4:1-12'],
+  ['obed','ruth',5,'4:13–22','From Obed to David','Bethlehem','Ruth|Boaz|Naomi|Obed','The neighbors celebrate a child in Naomi’s arms. The genealogy then names Obed’s son Jesse and grandson David. Follow that family connection into 1 Samuel 16. The genealogy does not place David in this scene.','Ruth 4:13-22','1 Samuel 16:1-13'],
+  ['shiloh','first-samuel',1,'1–3','Hannah, Eli and Samuel','Shiloh','Hannah|Eli|Samuel','Eli misreads Hannah’s silent prayer. Years later he helps Samuel recognize a voice in the night. What can a leader still learn about listening?','1 Samuel 1:9-18','1 Samuel 2:18-21','1 Samuel 3:1-10'],
+  ['mizpah','first-samuel',2,'4–7','From the ark to Mizpah','Shiloh and Mizpah','Eli|Samuel','The elders bring the ark into battle. Later Samuel gathers the people at Mizpah. Compare what Israel puts its trust in on these two occasions. What will the elders ask for next?','1 Samuel 4:1-11','1 Samuel 7:3-17','1 Samuel 8:4-9']
+ ];
+ const episodeFor=id=>episodes.find(e=>e[0]===id);
+ for(const [id,book,n,passage,title,place,names] of episodes)add(book,n,passage,id,title,direct,names);
  const params=new URLSearchParams(location.search);
  const origin=links.find(x=>x.key===params.get('from'));
  const makeLink=(href,text)=>{
   const a=document.createElement('a');a.href=href;a.textContent=text;return a;
  };
  function timelineURL(year,source,person,mode){
-  const q=new URLSearchParams({year});
+  const q=new URLSearchParams(episodeFor(year)?{story:year}:{year});
   if(source){q.set('from',source.key);q.set('start',params.get('start')&&params.has('timeline')&&source===origin?params.get('start'):year)}
   if(person)q.set('person',person);
   if(mode)q.set('view','snapshot');
@@ -178,6 +198,7 @@
   const summary=document.createElement('summary');summary.textContent='Explore the historical context · Scripture in Time';
   box.append(summary);
   const note=document.createElement('p');note.textContent='Choose a point on the timeline. Ministry and background links show the wider setting. Narrative dates place a story in its biblical setting. Dates are approximate.';
+  if(rows.some(x=>episodeFor(x.year)))note.textContent='Explore these stories by passage. The exact years and overlaps of individual judges remain uncertain.';
   box.append(note);
   for(const x of rows){
    const a=makeLink(timelineURL(x.year,x),readingDate(x.year)+' · '+x.label+' →');
@@ -186,9 +207,9 @@
    box.append(a,sub);
   }
   context.after(box);
-  const year=Number(params.get('timeline'));
-  if(Number.isInteger(year)&&year>=432&&year<=1050){
-   const a=makeLink(timelineURL(year,origin,params.get('person'),params.get('view')==='snapshot'),'← Back to Scripture in Time · '+year+' BC');
+  const year=episodeFor(params.get('timeline'))?.[0]||Number(params.get('timeline'));
+  if(episodeFor(year)||(Number.isInteger(year)&&year>=432&&year<=1050)){
+   const a=makeLink(timelineURL(year,origin,params.get('person'),params.get('view')==='snapshot'),'← Back to Scripture in Time · '+(episodeFor(year)?.[4]||year+' BC'));
    a.className='time-return';document.getElementById('book-hero').prepend(a);
   }
   const returning=rows.find(x=>location.hash==='#time-'+x.year);
@@ -207,6 +228,7 @@
  }
  function showTimeline(info,year,person,snapshot){
   const matches=links.filter(x=>{
+   if(episodeFor(x.year)||episodeFor(year))return x.year===year;
    if(person==='David before the throne')return x.year>1010&&x.names.includes('David');
    return person?x.names.includes(person):x.year===year;
   });
@@ -215,7 +237,7 @@
   const heading=document.createElement('small');heading.textContent='Related Bible studies';group.append(heading);
   for(const x of matches){
    const q=new URLSearchParams({timeline:year});
-   if(origin){q.set('from',origin.key);q.set('start',params.get('start')||params.get('year'))}
+   if(origin){q.set('from',origin.key);q.set('start',params.get('start')||params.get('story')||params.get('year'))}
    if(person)q.set('person',person);
    if(snapshot)q.set('view','snapshot');
    const a=makeLink(x.href+'&'+q,x.title+' →');
@@ -226,9 +248,9 @@
   info.querySelector('#people').previousElementSibling.before(group);
  }
  if(window.NLDG_BOOK_STUDY){showLesson();return}
- window.studyTimeline={showTimeline};
+ window.studyTimeline={showTimeline,episodes};
  if(origin){
-  const point=links.find(x=>x.key===origin.key&&x.year===Number(params.get('start')||params.get('year')))||origin;
+  const point=links.find(x=>x.key===origin.key&&String(x.year)===(params.get('start')||params.get('story')||params.get('year')))||origin;
   const a=makeLink(origin.href+'#time-'+point.year,'← Return to '+origin.title);
   a.className='origin-link';document.querySelector('main').prepend(a);
  }

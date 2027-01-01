@@ -381,6 +381,10 @@ const data=[
  ['Hosea',755,725,'Hosea describes God teaching Israel to walk and bending down to feed a child. Read those images beside the warning about Assyria. What does God grieve?','Hosea 1:1','Hosea 11:1-9'],
  ['Isaiah',742,700,'Isaiah spoke to both Ahaz and Hezekiah in times of danger. Compare what each king did when he received a warning.','Isaiah 7:1-9','Isaiah 37:1-7'],
  ['Micah',735,700,'Micah challenged leaders who used power for personal gain. Generations later, elders remembered how Hezekiah responded to his warning.','Micah 3:9-12','Jeremiah 26:17-19'],
+ ["Jonah",793,746,"Second Kings places Jonah son of Amittai in the context of Jeroboam II’s restoration. The book of Jonah does not date his journey to Nineveh. This bar is a reign context, not a ministry span.","2 Kings 14:23-27","Jonah 1:1-3"],
+ ["Nahum",663,612,"Nahum recalls the fall of Thebes and anticipates Nineveh’s downfall. This broad historical window is not a lifespan.","Nahum 3:8-10","Nahum 1:1"],
+ ["Zephaniah",640,609,"The book places his message during Josiah’s reign; the bar represents that reign rather than known ministry dates.","Zephaniah 1:1","Zephaniah 3:14-17"],
+ ["Habakkuk",609,586,"A possible late Judah setting reflects the rising Babylonian threat. The book does not specify a king or exact year.","Habakkuk 1:5-11","Habakkuk 3:17-19"],
  ['Jeremiah',627,586,'Jeremiah wrote to people already living in Babylon while Jerusalem still stood. How would his call to seek the city’s welfare sound to a displaced family?','Jeremiah 29:1-14'],
  ['Huldah',622,622,'Josiah’s officials brought their question to Huldah. Listen for the difference between her words to the nation and her words to the king.','2 Kings 22:14-20'],
  ['Ezekiel',593,571,'Ezekiel saw God’s glory beside a canal in Babylon. What might that mean for worshippers who could no longer reach Jerusalem?','Ezekiel 1:1-3','Ezekiel 1:26-28'],
@@ -407,6 +411,11 @@ const data=[
  ['Xerxes I',486,465,'Often identified with Ahasuerus in Esther. Watch how decisions at the royal court reach people far from the palace.','Esther 1:1-4','Esther 3:12-15'],
  ['Artaxerxes I',465,424,'In the chronology used here, both Ezra and Nehemiah approach this king. Compare what each asks for and what each receives.','Ezra 7:11-26','Nehemiah 2:1-9']]],
  ['Narrative settings','#90d6f2',[
+ ["Baruch",605,586,"Jeremiah’s scribe recorded and read the prophet’s words. This is an approximate narrative window, not a lifespan.","Jeremiah 36:1-10","Jeremiah 45:1-5"],
+ ["Ebed-Melech",609,586,"A Cushite official intervened when Jeremiah was left in a cistern. The bar marks the late Judah narrative setting, not his lifespan.","Jeremiah 38:7-13","Jeremiah 39:15-18"],
+ ["Gedaliah",586,586,"Babylon appointed Gedaliah over the remaining population after Jerusalem fell. The exact year of his assassination is debated.","2 Kings 25:22-26","Jeremiah 40:5-12"],
+ ["Hananiah, Mishael and Azariah",605,539,"Daniel’s companions appear in the Babylonian court narratives. The bar marks the broad Babylonian setting, not their lifespans.","Daniel 1:6-20","Daniel 3:12-30"],
+ ["Sanballat and Tobiah",445,432,"Opponents of Nehemiah’s rebuilding efforts in the narrative’s Persian-period setting; dates are contextual, not lifespans.","Nehemiah 2:19-20","Nehemiah 4:1-9"],
  ['Daniel',605,536,'The story follows a young exile across a change of empires. What habits remain steady when his rulers change? Dates follow the narrative from Daniel 1 to the third year of Cyrus.','Daniel 1:8-17','Daniel 6:10','Daniel 10:1'],
  ['Belshazzar',539,539,'Daniel portrays a royal feast on Babylon’s last night. Which lesson does Daniel say the host should have learned?','Daniel 5:18-30'],
  ['Esther',479,473,'Even after the temple was rebuilt, Jewish communities lived throughout Persia. What does Esther risk by identifying herself with her people?','Esther 4:9-17','Esther 7:1-6'],
@@ -1078,7 +1087,7 @@ people.forEach(p=>{
  }
  const b=button('',()=>choose(p));p.row=b;b.className='row';b.style.setProperty('--tone',p.color);
  const left=Math.max(0,startYear-p.start),right=Math.min(span,startYear-p.end);
- p.dates=['People in the stories','Prophets and advisers'].includes(p.group)?'Story window':['Elijah','Elisha'].includes(p.name)?'Approximate story window':p.group==='Narrative settings'?'Story · c. '+p.start+(p.start===p.end?'':'–'+p.end)+' BC':p.start===p.end?'c. '+p.start+' BC':p.group==='Prophets'&&p.end===586?'From c. '+p.start+' BC':['Isaiah','Micah'].includes(p.name)?'Ministry in this era':'c. '+p.start+'–'+p.end+' BC';
+ p.dates=['People in the stories','Prophets and advisers'].includes(p.group)?'Story window':['Elijah','Elisha'].includes(p.name)?'Approximate story window':p.group==='Prophets'&&['Jonah','Nahum','Zephaniah','Habakkuk'].includes(p.name)?'Approximate context':p.group==='Narrative settings'?'Story · c. '+p.start+(p.start===p.end?'':'–'+p.end)+' BC':p.start===p.end?'c. '+p.start+' BC':p.group==='Prophets'&&p.end===586?'From c. '+p.start+' BC':['Isaiah','Micah'].includes(p.name)?'Ministry in this era':'c. '+p.start+'–'+p.end+' BC';
  if(p.name==='Persian rule')p.dates='Continuing until c. 332 BC';
  if(['Roman power','Temple expansion'].includes(p.name))p.dates='From c. '+p.start+' BC';
  b.innerHTML='<span class="name">'+p.name+'</span><span class="track"><span class="bar" style="margin-left:'+left*100/span+'%;width:'+(right-left)*100/span+'%"></span></span>';

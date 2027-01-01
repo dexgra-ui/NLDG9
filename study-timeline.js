@@ -1,6 +1,6 @@
 // Shared by the timeline and English lessons. Years are viewing points, not dates of composition.
 (()=>{
- const books={'second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah'};
+ const books={'second-kings':'2 Kings','second-chronicles':'2 Chronicles',isaiah:'Isaiah',amos:'Amos',hosea:'Hosea',micah:'Micah',jeremiah:'Jeremiah',ezekiel:'Ezekiel',zephaniah:'Zephaniah',nahum:'Nahum',habakkuk:'Habakkuk',lamentations:'Lamentations'};
  const links=[];
  function add(book,number,passage,year,label,kind,names){
   links.push({book,number,passage,year,label,kind,names:names.split('|'),key:book+'-'+number,
@@ -26,6 +26,30 @@
  add('hosea',1,'1:1',755,'Hosea and the two kingdoms',era,'Hosea');
  add('hosea',5,'5:13',732,'Israel turns to Assyria for help',background,'Hosea');
  add('hosea',7,'11',722,'Assyria and the loss of Israel’s independence',background,'Hosea');
+ add('second-kings',8,'21:1–18',687,'Manasseh succeeds Hezekiah',direct,'Manasseh');
+ add('second-chronicles',8,'33:1–20',687,'Compare the account of Manasseh’s reign',background,'Manasseh');
+ add('second-kings',8,'21:19–26',642,'Amon follows his father',direct,'Amon');
+ add('second-chronicles',8,'34:1–7',640,'A child becomes king',direct,'Josiah');
+ add('zephaniah',1,'1:1–18',640,'The reign named in Zephaniah’s opening',background,'Josiah');
+ add('jeremiah',1,'1:1–10',627,'Jeremiah receives his call',direct,'Jeremiah');
+ add('second-kings',8,'22',622,'Huldah interprets the scroll',direct,'Josiah|Huldah');
+ add('second-chronicles',8,'34:14–33',622,'The people renew the covenant',direct,'Josiah|Huldah');
+ add('nahum',2,'2',612,'Nineveh in Nahum’s poetry',background,'');
+ add('zephaniah',2,'2:13–15',612,'What becomes of a city that feels invincible?',background,'');
+ add('second-kings',8,'23:29–37',609,'Josiah dies and Egypt intervenes',direct,'Josiah|Jehoahaz|Jehoiakim');
+ add('jeremiah',8,'46:1–12',605,'Egypt’s defeat at Carchemish',direct,'Nebuchadnezzar II|Jehoiakim');
+ add('habakkuk',1,'1:1–11',605,'Why would God raise up Babylon?',background,'');
+ add('jeremiah',7,'36',604,'Jehoiakim burns the scroll',direct,'Jeremiah|Jehoiakim');
+ add('second-kings',8,'24:8–17',597,'Jerusalem surrenders',direct,'Jehoiachin|Zedekiah|Nebuchadnezzar II');
+ add('jeremiah',5,'29:1–14',597,'Read the letter sent after the deportation',background,'Jeremiah|Jehoiachin');
+ add('ezekiel',1,'1–3',593,'God’s glory appears among the exiles',direct,'Ezekiel');
+ add('ezekiel',3,'24:1–14',588,'A siege recorded from exile',direct,'Ezekiel');
+ add('jeremiah',6,'32',588,'Why buy a field during a siege?',background,'Jeremiah|Zedekiah');
+ add('second-kings',8,'25:1–21',586,'Jerusalem and the temple fall',direct,'Zedekiah|Nebuchadnezzar II');
+ add('second-chronicles',8,'36:11–21',586,'The temple burns and survivors go into exile',direct,'Zedekiah');
+ add('jeremiah',7,'39',586,'Jeremiah and the fall of Jerusalem',direct,'Jeremiah|Zedekiah');
+ add('lamentations',1,'1',586,'Hear Jerusalem’s grief',background,'');
+ add('lamentations',3,'3:1–39',586,'What does hope sound like in grief?',background,'');
  const params=new URLSearchParams(location.search);
  const origin=links.find(x=>x.key===params.get('from'));
  const makeLink=(href,text)=>{
@@ -64,7 +88,7 @@
   }
   context.after(box);
   const year=Number(params.get('timeline'));
-  if(Number.isInteger(year)&&year>=700&&year<=760){
+  if(Number.isInteger(year)&&year>=586&&year<=760){
    const a=makeLink(timelineURL(year,origin,params.get('person'),params.get('view')==='snapshot'),'← Back to Scripture in Time · '+year+' BC');
    a.className='time-return';document.getElementById('book-hero').prepend(a);
   }

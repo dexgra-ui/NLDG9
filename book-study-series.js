@@ -90,9 +90,9 @@
   };
  }
  lesson?render(lesson):landing();
- if(lesson&&!isSpanish&&['second-kings','second-chronicles','isaiah','amos','hosea','micah'].some(book=>s.slug===book+'-study')){
+ if(lesson&&!isSpanish&&['second-kings','second-chronicles','isaiah','amos','hosea','micah','jeremiah','ezekiel','zephaniah','nahum','habakkuk','lamentations'].some(book=>s.slug===book+'-study')){
   const timeline=document.createElement('script');
-  timeline.src='study-timeline.js?v=1';
+  timeline.src='study-timeline.js?v=2';
   document.head.appendChild(timeline);
  }
  progress.watch();

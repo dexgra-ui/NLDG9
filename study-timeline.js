@@ -4,7 +4,7 @@
  const links=[];
  function add(book,number,passage,year,label,kind,names){
   links.push({book,number,passage,year,label,kind,names:names.split('|'),key:book+'-'+number,
-   title:books[book]+' · Lesson '+number,href:book+'-study.html?lesson='+number});
+   title:books[book]+' · Lesson '+number,href:`${book}-study.html?lesson=${number}`});
  }
  const direct='Direct account',era='Contemporary ministry',background='Historical background';
  add('first-kings',4,'12:1–24',930,'The people ask for a lighter burden',direct,'Rehoboam|Jeroboam I');

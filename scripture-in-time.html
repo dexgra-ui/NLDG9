@@ -767,7 +767,7 @@ function displayReading(item){
   const a=document.createElement('a');
   const ref=(id==='daughters'&&name!=='Moses')?'Numbers 27:1-11':passagesByPerson.get(name);
   a.textContent=name+(ref?' · '+ref:'')+' →';
-  a.href=ref?'https://www.biblegateway.com/passage/?search='+encodeURIComponent(ref)+'&version=NRSVUE':'biblical-people-genealogy.html?q='+encodeURIComponent(name);
+  a.href=ref?'https://www.biblegateway.com/passage/?search='+encodeURIComponent(ref)+'&version=NRSVUE':(name==='Gad'&&book==='genesis'?'biblical-people-genealogy.html?person=gad&return='+encodeURIComponent('scripture-in-time.html?story='+id):'biblical-people-genealogy.html?q='+encodeURIComponent(name));
   el('people').append(a);
  }
  window.studyTimeline.showTimeline(info,id,null,snapshot);
@@ -1135,7 +1135,7 @@ function render(){
  const [,,title,story,...refs]=event||(year>760?[year,'','Two kingdoms at the same time',year>885?'Follow the two royal lines after the division. How do the rulers respond to pressure from their neighbors?':year>841?'Watch the relationship between Israel and Judah move from rivalry to alliances. Who is willing to challenge those in power?':year>796?'Compare the succession in Judah with the dynasty of Jehu in Israel. Who holds power, and who influences the rulers?':'Both kingdoms are growing stronger. Compare military success with the writers’ assessment of the kings.',year>885?'1 Kings 12-15':year>841?'1 Kings 16-22':year>796?'2 Kings 11-13':'2 Kings 14']:null)||(laterContext&&[year,'',...laterContext])||[year,'','Between events',year>746?'Uzziah rules Judah and Jeroboam II rules Israel. Read the account of Israel’s recovery alongside the warnings of Amos.':year>735?'Compare the succession of kings in Samaria with Jotham’s years of leadership in Judah.':year<722?'Samaria has fallen. Judah still has a king. How might the northern kingdom’s fate shape the way Judah hears its prophets?':'Israel and Judah have separate kings. Assyria is expanding. Compare what each kingdom does under pressure.',year>746?'2 Kings 14:23-29':year>735?'2 Kings 15':'2 Kings 17-18'];
  const p=selected;
  info.innerHTML='<small>'+(p?p.group+' · '+p.dates:(year>=760||year===735||[573,561,483,479,474,473,458,450,445,432,301,200,20,4].includes(year)?'c. ':'')+year+' BC · '+(year>930?'Reading guide':event?'Key event':'Historical context'))+'</small><h2>'+(p?p.name:title)+'</h2><p>'+(p?p.story:story)+'</p>'+(p?p.refs:refs).map(scripture).join(' ')+
- (p&&!bridgeGroups.some(([group])=>p.group===group)?'<p><a href="biblical-people-genealogy.html?q='+encodeURIComponent(p.name==='David before the throne'?'David':p.name.split(' (')[0])+'">Find in Biblical People →</a></p>':'')+
+ (p&&!bridgeGroups.some(([group])=>p.group===group)?'<p><a href="biblical-people-genealogy.html?'+(p.name==='Gad'?'person=gad-prophet&return='+encodeURIComponent('scripture-in-time.html?year='+year+'&person=Gad'+(snapshot?'&view=snapshot':'')):'q='+encodeURIComponent(p.name==='David before the throne'?'David':p.name.split(' (')[0]))+'">Find in Biblical People →</a></p>':'')+
  '<p><small>'+(p?'Also in ':'In the picture · ')+year+' BC</small></p><div id="people"></div>';
  if(p)info.prepend(button('← Back to '+year+' BC',()=>{setYear(year);info.focus()}),document.createElement('br'));
  for(const other of people.filter(q=>q!==p&&includesYear(q))){

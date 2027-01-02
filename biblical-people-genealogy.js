@@ -52,9 +52,12 @@ if(profileId){
  profile.append(returnLink());
  const selected=byId.get(profileId),body=document.createElement('div');
  if(selected){body.innerHTML=card(selected);body.firstElementChild.id='selected-person-'+selected.id; 
-  const gadStudies={gad:[['genesis-study.html?lesson=7','Genesis · Lesson 7 — Jacob’s family'],['genesis-study.html?lesson=8','Genesis · Lesson 8 — Jacob’s family in Egypt']], 'gad-prophet':[['second-samuel-study.html?lesson=8&timeline=975&person=Gad','2 Samuel · Lesson 8 — David’s census'],['first-chronicles-study.html?lesson=6&timeline=975&person=Gad','1 Chronicles · Lesson 6 — The altar']]};
-  if(gadStudies[selected.id]){const section=document.createElement('section'),heading=document.createElement('h3');heading.textContent='Related Bible Studies';section.append(heading);for(const [href,title] of gadStudies[selected.id]){const p=document.createElement('p'),a=document.createElement('a');a.href=href;a.textContent=title+' →';p.append(a);section.append(p);}const a=document.createElement('a');a.href=selected.id==='gad'?'scripture-in-time.html?story=jacob':'scripture-in-time.html?year=975&person=Gad';a.textContent='Explore in Scripture in Time →';section.append(a);body.append(section);}
-
+  const studies=window.NLDGPersonStudies?.forPerson(selected.id)||[];
+  const legacyGad=selected.id==='gad'?[{href:'genesis-study.html?lesson=7',title:'Genesis · Lesson 7'},{href:'genesis-study.html?lesson=8',title:'Genesis · Lesson 8'}]:[];
+  const related=studies.length?studies:legacyGad;
+  if(related.length){const section=document.createElement('section'),heading=document.createElement('h3');heading.textContent='Related Bible Studies';section.append(heading);
+   for(const row of related){const p=document.createElement('p'),a=document.createElement('a');a.href=row.href;a.textContent=row.title+' →';p.append(a);if(row.passage){const detail=document.createElement('small');detail.textContent=' · '+row.passage+' · '+row.kind;p.append(detail);}section.append(p);}
+   const first=studies[0],a=document.createElement('a');a.href=first?'scripture-in-time.html?'+new URLSearchParams(typeof first.year==='number'?{year:first.year}:{story:first.year}):'scripture-in-time.html?story=jacob';a.textContent='Explore in Scripture in Time →';section.append(a);body.append(section);}
   const relations=unique([...selected.parents,...selected.spouses,...(children.get(selected.id)||[]),...selected.connections.map(c=>c.target)]).filter(id=>byId.has(id));
   if(relations.length){const nav=document.createElement('nav');nav.setAttribute('aria-label','Related people');relations.forEach(id=>{const a=document.createElement('a'),url=new URL(location.href);url.searchParams.set('person',id);a.href=url.href;a.textContent=name(id);a.className='button secondary';nav.append(a,document.createTextNode(' '));});body.append(nav);}
  }else body.textContent='This person could not be found. Use the reference search below.';

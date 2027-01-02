@@ -13,13 +13,13 @@
  const readingDate=y=>letterById.get(y)?.bookName||(actsFor(y)?"Acts":gospelFor(y)?'Life of Jesus':episodeFor(y)?.[1]==='genesis'?'Genesis':mosesBooks.includes(episodeFor(y)?.[1])?'Moses · Egypt to Moab':episodeFor(y)?'Before Saul':readingPeriod(y)||y+' BC');
  add('first-samuel',3,'8–10',1050,'Israel asks for a king',direct,'Samuel|Saul');
  add('first-samuel',4,'11–15',1040,'Who holds the king accountable?',direct,'Samuel|Saul|Jonathan');
- add('first-samuel',5,'16–17',1025,'David is anointed while Saul still rules',direct,'Samuel|Saul|David');
+ add('first-samuel',5,'16–17',1025,'David is anointed while Saul still rules',direct,'Samuel|Saul|David|Goliath|Jesse');
  add('psalms',2,'23',1025,'Read the shepherd image beside David’s early story','Shared image','David');
  add('first-samuel',6,'18–20',1020,'Jonathan protects David',direct,'Jonathan|David|Saul');
  add('first-samuel',7,'24–26',1015,'David spares Saul and listens to Abigail',direct,'David|Abigail|Saul');
  add('first-samuel',8,'31',1010,'Saul and Jonathan die at Gilboa',direct,'Saul|Jonathan');
  add('first-chronicles',2,'10–11',1010,'From the death of Saul to David’s kingship',direct,'Saul|David|Jonathan');
- add('second-samuel',1,'1–2',1010,'David mourns and Judah anoints him',direct,'David|Jonathan|Saul');
+ add('second-samuel',1,'1–2',1010,'David mourns and Judah anoints him',direct,'David|Jonathan|Saul|Joab|Abner');
  add('second-samuel',1,'5:1–10',1003,'The tribes gather at Hebron',direct,'David');
  add('first-chronicles',2,'11–12',1003,'Israel recognizes David as king',direct,'David');
  add('second-samuel',2,'6',1000,'The ark comes to Jerusalem',direct,'David|Michal');
@@ -29,14 +29,14 @@
  add('second-samuel',3,'9',995,'David remembers Jonathan’s family',direct,'David|Mephibosheth|Jonathan');
  add('second-samuel',4,'11–12',990,'Nathan confronts David',direct,'Nathan|David|Bathsheba|Uriah');
  add('psalms',4,'51',990,'Read the prayer alongside Nathan’s confrontation','Psalm heading','David|Nathan|Bathsheba');
- add('second-samuel',5,'13–14',985,'Tamar speaks and the household fractures',direct,'Tamar|Absalom|David');
- add('second-samuel',6,'15–18',980,'Absalom’s revolt and David’s grief',direct,'Absalom|David');
+ add('second-samuel',5,'13–14',985,'Tamar speaks and the household fractures',direct,'Tamar|Absalom|David|Amnon');
+ add('second-samuel',6,'15–18',980,'Absalom’s revolt and David’s grief',direct,'Absalom|David|Joab|Zadok|Abiathar');
  add('second-samuel',7,'19–20',980,'What remains after the king returns?',background,'David|Mephibosheth');
- add('second-samuel',8,'24',975,'David buys a threshing floor',direct,'David');
+ add('second-samuel',8,'24',975,'David buys a threshing floor',direct,'David|Gad');
  add('first-chronicles',6,'21',975,'The altar and the future temple site',direct,'David');
  add('first-chronicles',7,'22',975,'David prepares for another builder',background,'David|Solomon');
  add('first-chronicles',8,'28–29',970,'David hands the work to Solomon',direct,'David|Solomon');
- add('first-kings',1,'1–2',970,'Bathsheba and Nathan speak up',direct,'Bathsheba|Nathan|David|Solomon|Adonijah');
+ add('first-kings',1,'1–2',970,'Bathsheba and Nathan speak up',direct,'Bathsheba|Nathan|David|Solomon|Adonijah|Zadok|Abiathar|Joab');
  add('first-kings',1,'3',969,'Solomon asks for a listening heart',direct,'Solomon');
  add('second-chronicles',1,'1',969,'Wisdom for governing a people',direct,'Solomon');
  add('first-kings',2,'5–6',966,'The temple foundation is laid',direct,'Solomon|Hiram');
@@ -55,23 +55,23 @@
  add('first-kings',5,'16:8–28',885,'A seven-day reign and a divided allegiance',direct,'Elah|Zimri|Tibni|Omri');
  add('second-chronicles',3,'16',890,'What did Asa’s alliance cost?',background,'Asa|Baasha');
  add('first-kings',5,'16:29–34',874,'Ahab comes to the throne',direct,'Ahab');
- add('first-kings',6,'17–18',860,'Elijah, the widow and Mount Carmel',background,'Elijah|Ahab');
+ add('first-kings',6,'17–18',860,'Elijah, the widow and Mount Carmel',background,'Elijah|Ahab|Jezebel|Obadiah (Ahab’s official)');
  add('first-kings',7,'19',860,'From exhaustion to a shared calling',background,'Elijah|Elisha');
  add('first-kings',8,'22',853,'Whose counsel will the kings hear?',direct,'Ahab|Jehoshaphat|Micaiah');
  add('second-chronicles',4,'18–19',853,'Jehoshaphat joins Ahab',direct,'Ahab|Jehoshaphat|Micaiah');
  add('second-kings',1,'1–2',852,'Elijah and Elisha at the Jordan',background,'Elijah|Elisha|Ahaziah (Israel)');
  add('second-kings',2,'3–4',850,'A royal campaign and a widow’s debt',background,'Joram (Israel)|Elisha|Jehoshaphat');
- add('second-kings',3,'5',850,'Naaman and the captive girl',background,'Elisha');
+ add('second-kings',3,'5',850,'Naaman and the captive girl',background,'Elisha|Naaman|Gehazi');
  add('second-kings',4,'6–7',850,'A besieged city hears good news',background,'Elisha');
  add('second-chronicles',5,'21–22',848,'Two royal houses become entangled',background,'Jehoram (Judah)|Ahaziah (Judah)|Athaliah');
- add('second-kings',5,'9–10',841,'Jehu overthrows the house of Ahab',direct,'Jehu|Joram (Israel)|Ahaziah (Judah)');
+ add('second-kings',5,'9–10',841,'Jehu overthrows the house of Ahab',direct,'Jehu|Joram (Israel)|Ahaziah (Judah)|Jezebel');
  add('second-chronicles',5,'22:10–23:21',841,'A child is hidden in the temple',direct,'Athaliah|Joash (Judah)');
- add('second-kings',6,'11–12',835,'Joash is crowned',direct,'Joash (Judah)|Athaliah');
+ add('second-kings',6,'11–12',835,'Joash is crowned',direct,'Joash (Judah)|Athaliah|Jehosheba|Jehoiada');
  add('second-chronicles',5,'23–24',835,'Jehoiada and the young king',direct,'Joash (Judah)|Athaliah');
  add('second-kings',6,'13:1–9',814,'Israel under pressure from Aram',background,'Jehoahaz (Israel)');
  add('second-kings',6,'13:10–25',798,'The king visits Elisha',background,'Jehoash (Israel)|Elisha');
  add('second-chronicles',6,'25',796,'Amaziah and the danger of pride',background,'Amaziah|Jehoash (Israel)');
- add('second-kings',6,'14:23–29',793,'Jeroboam II and Israel’s recovery',background,'Jeroboam II');
+ add('second-kings',6,'14:23–29',793,'Jeroboam II and Israel’s recovery',background,'Jeroboam II|Jonah');
  add('second-chronicles',6,'26',791,'Uzziah and the responsibilities of power',background,'Uzziah');
  add('second-kings',7,'17:1–6',722,'Samaria falls',direct,'Hoshea|Shalmaneser V');
  add('second-kings',7,'18–19',701,'Assyria invades Judah',direct,'Hezekiah|Isaiah|Sennacherib');
@@ -96,16 +96,16 @@
  add('second-chronicles',8,'33:1–20',687,'Compare the account of Manasseh’s reign',background,'Manasseh');
  add('second-kings',8,'21:19–26',642,'Amon follows his father',direct,'Amon');
  add('second-chronicles',8,'34:1–7',640,'A child becomes king',direct,'Josiah');
- add('zephaniah',1,'1:1–18',640,'The reign named in Zephaniah’s opening',background,'Josiah');
+ add('zephaniah',1,'1:1–18',640,'The reign named in Zephaniah’s opening',background,'Josiah|Zephaniah');
  add('jeremiah',1,'1:1–10',627,'Jeremiah receives his call',direct,'Jeremiah');
  add('second-kings',8,'22',622,'Huldah interprets the scroll',direct,'Josiah|Huldah');
  add('second-chronicles',8,'34:14–33',622,'The people renew the covenant',direct,'Josiah|Huldah');
- add('nahum',2,'2',612,'Nineveh in Nahum’s poetry',background,'');
+ add('nahum',2,'2',612,'Nineveh in Nahum’s poetry',background,'Nahum');
  add('zephaniah',2,'2:13–15',612,'What becomes of a city that feels invincible?',background,'');
  add('second-kings',8,'23:29–37',609,'Josiah dies and Egypt intervenes',direct,'Josiah|Jehoahaz|Jehoiakim');
  add('jeremiah',8,'46:1–12',605,'Egypt’s defeat at Carchemish',direct,'Nebuchadnezzar II|Jehoiakim');
- add('habakkuk',1,'1:1–11',605,'Why would God raise up Babylon?',background,'');
- add('jeremiah',7,'36',604,'Jehoiakim burns the scroll',direct,'Jeremiah|Jehoiakim');
+ add('habakkuk',1,'1:1–11',605,'Why would God raise up Babylon?',background,'Habakkuk');
+ add('jeremiah',7,'36',604,'Jehoiakim burns the scroll',direct,'Jeremiah|Jehoiakim|Baruch');
  add('second-kings',8,'24:8–17',597,'Jerusalem surrenders',direct,'Jehoiachin|Zedekiah|Nebuchadnezzar II');
  add('jeremiah',5,'29:1–14',597,'Read the letter sent after the deportation',background,'Jeremiah|Jehoiachin');
  add('ezekiel',1,'1–3',593,'God’s glory appears among the exiles',direct,'Ezekiel');
@@ -113,11 +113,11 @@
  add('jeremiah',6,'32',588,'Why buy a field during a siege?',background,'Jeremiah|Zedekiah');
  add('second-kings',8,'25:1–21',586,'Jerusalem and the temple fall',direct,'Zedekiah|Nebuchadnezzar II');
  add('second-chronicles',8,'36:11–21',586,'The temple burns and survivors go into exile',direct,'Zedekiah');
- add('jeremiah',7,'39',586,'Jeremiah and the fall of Jerusalem',direct,'Jeremiah|Zedekiah');
+ add('jeremiah',7,'39',586,'Jeremiah and the fall of Jerusalem',direct,'Jeremiah|Zedekiah|Ebed-Melech');
  add('lamentations',1,'1',586,'Hear Jerusalem’s grief',background,'');
  add('lamentations',3,'3:1–39',586,'What does hope sound like in grief?',background,'');
  const narrative='Narrative setting';
- add('daniel',1,'1',605,'Learning to live at a foreign court',narrative,'Daniel|Nebuchadnezzar II');
+ add('daniel',1,'1',605,'Learning to live at a foreign court',narrative,'Daniel|Nebuchadnezzar II|Hananiah, Mishael and Azariah');
  add('ezekiel',6,'37:1–14',586,'What hope remains after the city falls?',background,'Ezekiel');
  add('ezekiel',8,'40–48',573,'A vision of restoration in exile',direct,'Ezekiel');
  add('second-kings',8,'25:27–30',561,'Jehoiachin leaves prison',direct,'Jehoiachin|Amel-Marduk');
@@ -145,9 +145,9 @@
  add('malachi',2,'1:6–2:9',450,'Worship in the rebuilt temple',background,'');
  add('malachi',4,'2:17–3:12',450,'Justice and faithfulness after the return',background,'');
  add('nehemiah',1,'1',445,'News from Jerusalem reaches Susa',background,'Nehemiah');
- add('nehemiah',2,'2',445,'Nehemiah asks to rebuild the city',direct,'Nehemiah|Artaxerxes I');
+ add('nehemiah',2,'2',445,'Nehemiah asks to rebuild the city',direct,'Nehemiah|Artaxerxes I|Sanballat and Tobiah');
  add('nehemiah',5,'5',445,'Debt and hunger among the builders',background,'Nehemiah');
- add('nehemiah',6,'6:15–19',445,'The wall is finished',direct,'Nehemiah');
+ add('nehemiah',6,'6:15–19',445,'The wall is finished',direct,'Nehemiah|Sanballat and Tobiah');
  add('nehemiah',7,'8',445,'Ezra reads and the people respond',background,'Ezra|Nehemiah');
  add('nehemiah',8,'13:4–14',432,'Nehemiah returns to the royal court',direct,'Nehemiah|Artaxerxes I');
  // The years locate historical background, not dates of Gospel scenes.
@@ -159,18 +159,18 @@
  const episodes=[
   ['creation','genesis',1,'1:1–2:3','Who bears God’s image?','Heavens and earth','Humankind','Listen for the rhythm of evening and morning. On the sixth day, God gives both women and men the work of caring for creation. On the seventh, God rests. How might that rhythm change what we expect from the people who work alongside us?','Genesis 1:26-31','Genesis 2:1-3'],
   ['garden','genesis',2,'2:4–3:24','Where are you?','Eden','Adam|Eve','The man and woman once stood together without shame. Now they hide among the trees. Listen to their answers when God calls. Where does blame enter the conversation, and what does God do for them before they leave the garden?','Genesis 2:18-25','Genesis 3:8-13','Genesis 3:20-24'],
-  ['cain','genesis',3,'4:1–6:8','Where is your brother?','East of Eden','Cain|Abel','God speaks to Cain before he harms Abel and again afterward. Read the two conversations together. Whose voice does God hear when Abel can no longer speak? What does God do to keep the killing from continuing?','Genesis 4:3-16','Genesis 4:23-24'],
+  ['cain','genesis',3,'4:1–6:8','Where is your brother?','East of Eden','Cain|Abel|Seth|Enoch (son of Jared)','God speaks to Cain before he harms Abel and again afterward. Read the two conversations together. Whose voice does God hear when Abel can no longer speak? What does God do to keep the killing from continuing?','Genesis 4:3-16','Genesis 4:23-24'],
   ['noah','genesis',4,'6:9–9:29','A covenant with every living creature','The ark and the earth','Noah|Shem|Ham|Japheth','The flood account opens with an earth filled with violence. After the waters recede, God speaks to Noah and his family. Count the times God includes other living creatures in the promise. How wide is the circle of God’s care?','Genesis 6:9-13','Genesis 8:15-22','Genesis 9:8-17'],
   ['babel','genesis',5,'10:1–12:9','Who will make a name?','Shinar, Haran and Canaan','Abraham|Sarah|Lot','The builders at Babel want to make a name for themselves and stay together. God calls Abram to leave home and promises to make his name great. Who is meant to benefit from the blessing Abram receives?','Genesis 11:1-9','Genesis 12:1-9'],
-  ['abraham','genesis',6,'12:10–25:18','A promise and a family in pain','Canaan and the wilderness of Beersheba','Abraham|Sarah|Hagar|Ishmael|Isaac','Sarah laughs when Isaac is born. Soon Hagar weeps in the wilderness, afraid her son will die. Read both scenes in the same chapter. What does God hear, and what future does God promise for each child?','Genesis 17:18-21','Genesis 21:1-7','Genesis 21:14-21'],
-  ['jacob','genesis',7,'25:19–36:43','The brother Jacob fears','The Jabbok and the road to Esau','Jacob|Esau|Rebekah|Leah|Rachel','Jacob hears that Esau is coming with four hundred men. After a night of wrestling, he limps toward the brother he wronged. Compare what Jacob feared with what Esau actually does. What do you notice about who runs and who bows?','Genesis 32:6-12','Genesis 32:22-32','Genesis 33:1-11'],
-  ['joseph','genesis',8,'37–50','What will Joseph do now?','Canaan and Egypt','Joseph|Judah|Benjamin|Jacob','After Jacob dies, the brothers fear Joseph will finally take revenge. Joseph names the harm they intended and promises to feed their children. Before he dies, he asks the family to carry his bones out of Egypt. What future does he expect them to have?','Genesis 45:1-11','Genesis 50:15-26','Exodus 13:19'],
-  ['midwives','exodus',1,'1:1–2:25','Two midwives defy Pharaoh','Egypt','Shiphrah|Puah|Moses','Pharaoh wants the midwives to decide which babies live. They fear God and let the boys live. Why do you think the storyteller gives us the names of the midwives while calling the king simply Pharaoh?','Exodus 1:15-22','Exodus 2:23-25'],
-  ['bush','exodus',2,'3:1–4:31','God calls Moses by name','Horeb','Moses|Aaron','God says he has heard the cries of the enslaved. Moses hears that he will be the one sent to Pharaoh. How does God answer when Moses asks who he is to do this?','Exodus 3:1-12','Exodus 4:10-16'],
+  ['abraham','genesis',6,'12:10–25:18','A promise and a family in pain','Canaan and the wilderness of Beersheba','Abraham|Sarah|Hagar|Ishmael|Isaac|Lot|Melchizedek','Sarah laughs when Isaac is born. Soon Hagar weeps in the wilderness, afraid her son will die. Read both scenes in the same chapter. What does God hear, and what future does God promise for each child?','Genesis 17:18-21','Genesis 21:1-7','Genesis 21:14-21'],
+  ['jacob','genesis',7,'25:19–36:43','The brother Jacob fears','The Jabbok and the road to Esau','Jacob|Esau|Rebekah|Leah|Rachel|Dinah|Laban|Bilhah|Zilpah','Jacob hears that Esau is coming with four hundred men. After a night of wrestling, he limps toward the brother he wronged. Compare what Jacob feared with what Esau actually does. What do you notice about who runs and who bows?','Genesis 32:6-12','Genesis 32:22-32','Genesis 33:1-11'],
+  ['joseph','genesis',8,'37–50','What will Joseph do now?','Canaan and Egypt','Joseph|Judah|Benjamin|Jacob|Tamar (Judah’s daughter-in-law)|Reuben|Potiphar|Asenath|Ephraim|Manasseh','After Jacob dies, the brothers fear Joseph will finally take revenge. Joseph names the harm they intended and promises to feed their children. Before he dies, he asks the family to carry his bones out of Egypt. What future does he expect them to have?','Genesis 45:1-11','Genesis 50:15-26','Exodus 13:19'],
+  ['midwives','exodus',1,'1:1–2:25','Two midwives defy Pharaoh','Egypt','Shiphrah|Puah|Moses|Jochebed|Amram|Pharaoh’s daughter|Miriam','Pharaoh wants the midwives to decide which babies live. They fear God and let the boys live. Why do you think the storyteller gives us the names of the midwives while calling the king simply Pharaoh?','Exodus 1:15-22','Exodus 2:23-25'],
+  ['bush','exodus',2,'3:1–4:31','God calls Moses by name','Horeb','Moses|Aaron|Zipporah|Jethro','God says he has heard the cries of the enslaved. Moses hears that he will be the one sent to Pharaoh. How does God answer when Moses asks who he is to do this?','Exodus 3:1-12','Exodus 4:10-16'],
   ['bricks','exodus',3,'5:1–11:10','More bricks, less straw','Egypt','Moses|Aaron','The first meeting with Pharaoh makes life harder for the workers. Listen to the foremen confronting Moses and Aaron. Where does Moses take their anger, and what does he dare to ask?','Exodus 5:6-23','Exodus 6:1-9'],
   ['passover','exodus',4,'12:1–15:21','A meal, a crossing and a song','Egypt and the sea','Moses|Miriam','Children will ask what this meal means. The account holds Israel’s freedom alongside the grief of Egyptian households. How would you tell the story without leaving either out?','Exodus 12:21-30','Exodus 14:21-31','Exodus 15:19-21'],
   ['manna','exodus',5,'15:22–18:27','Enough for every household','Wilderness of Sin','Moses|Aaron','Some gather more manna and others less. When they measure it, everyone has enough. What changes on the sixth day, and what would it take to trust that provision on the seventh?','Exodus 16:13-21','Exodus 16:22-30'],
-  ['sinai','exodus',6,'19:1–24:18','A covenant for a freed people','Mount Sinai','Moses|Aaron','Before giving commands, God reminds Israel of the journey out of slavery. How does that memory shape the way a household must treat a stranger, a widow or a borrower?','Exodus 19:3-8','Exodus 20:1-3','Exodus 22:21-27'],
+  ['sinai','exodus',6,'19:1–24:18','A covenant for a freed people','Mount Sinai','Moses|Aaron|Hur','Before giving commands, God reminds Israel of the journey out of slavery. How does that memory shape the way a household must treat a stranger, a widow or a borrower?','Exodus 19:3-8','Exodus 20:1-3','Exodus 22:21-27'],
   ['calf','exodus',7,'32:1–34:35','Who brought you out of Egypt?','Mount Sinai','Moses|Aaron','When Moses is slow to return, the people ask Aaron for something they can see. Compare what they say about the calf with the words Moses uses when he pleads for them. Who gets credit for their freedom?','Exodus 32:1-14','Exodus 34:4-9'],
   ['tent','exodus',8,'25:1–31:18; 35:1–40:38','A dwelling in the camp','Sinai','Moses|Bezalel|Oholiab','The instructions for the tent come before the calf. The work resumes after the covenant is renewed. Why does Moses finally have to ask people to stop giving?','Exodus 25:1-9','Exodus 36:2-7','Exodus 40:34-38'],
   ['offerings','leviticus',1,'1–7','When an offering costs too much','Tent of meeting','Moses','Follow the options for someone who cannot afford a sheep, then someone who cannot afford birds. What do these provisions tell us about who can come forward?','Leviticus 5:5-13'],
@@ -184,7 +184,7 @@
   ['camp','numbers',1,'1–10','When the cloud lifts','Sinai','Moses|Aaron','The camp has an order for setting out, yet no one controls the timetable. What might it feel like to be ready to move and then stay in place for months?','Numbers 2:1-2','Numbers 9:15-23','Numbers 10:11-13'],
   ['elders','numbers',2,'11–12','A burden too heavy for one','Wilderness camp','Moses|Joshua|Eldad|Medad','Moses tells God that he cannot carry the people alone. Later Joshua wants two men in the camp to stop prophesying. How does Moses respond to help that comes from an unexpected place?','Numbers 11:10-17','Numbers 11:24-30'],
   ['scouts','numbers',3,'13–14','One land, two conclusions','Kadesh','Moses|Caleb|Joshua','The scouts bring back fruit and describe fortified cities. Where do their observations give way to assumptions about how others see them? Listen for the difference in Joshua and Caleb’s response.','Numbers 13:25-33','Numbers 14:6-10','Numbers 14:26-34'],
-  ['korah','numbers',4,'15–19','Aaron stands in the gap','Wilderness camp','Moses|Aaron|Korah','Korah challenges the authority of Moses and Aaron. When a plague breaks out, Aaron runs toward the people who blamed him. What does he do with his authority in that moment?','Numbers 16:1-5','Numbers 16:41-50'],
+  ['korah','numbers',4,'15–19','Aaron stands in the gap','Wilderness camp','Moses|Aaron|Korah|Dathan|Abiram','Korah challenges the authority of Moses and Aaron. When a plague breaks out, Aaron runs toward the people who blamed him. What does he do with his authority in that moment?','Numbers 16:1-5','Numbers 16:41-50'],
   ['meribah','numbers',5,'20','Water from the rock','Kadesh','Moses|Aaron|Miriam','The chapter begins with Miriam’s death. Soon the community has no water. Compare what God tells Moses to do with what he says and does before the people. Who receives water, and who is held accountable?','Numbers 20:1-13'],
   ['bronze','numbers',6,'21','A sign in the wilderness','Road toward the Red Sea','Moses','The people ask Moses to pray for the snakes to be removed. Read the answer closely. How does the help they receive differ from the request they make?','Numbers 21:4-9'],
   ['balaam','numbers',7,'22–25','What the donkey sees','Road to Moab','Balaam|Balak','A king hires Balaam to curse Israel. On the way, the donkey sees danger before the seer does. How does that reversal prepare us for the words Balak will hear?','Numbers 22:21-35','Numbers 23:7-12'],
@@ -211,7 +211,7 @@
   ['deborah','judges',3,'4–5','Deborah, Barak and Jael','Ephraim and the north','Deborah|Barak|Jael|Sisera','Deborah hears disputes and summons Barak. Barak gathers fighters. Jael acts in her tent. Read the story in chapter 4 beside the song in chapter 5. Whose contribution might you miss if you read only the battle scene?','Judges 4:4-10','Judges 4:17-22','Judges 5:6-9','Judges 5:24-27'],
   ['gideon','judges',4,'6–8','Gideon','Ophrah and the Jezreel Valley','Gideon|Joash','Gideon begins by hiding grain from raiders. Later the people ask him to establish a dynasty. Compare his answer with what he does next. What changes when fear gives way to power?','Judges 6:11-16','Judges 6:25-32','Judges 8:22-28'],
   ['abimelech','judges',5,'9','Abimelech and Jotham','Shechem','Abimelech|Jotham','Gideon declined the offer of hereditary rule. His son Abimelech pursues it through violence. Listen to the trees in Jotham’s fable. What is he warning the people of Shechem about?','Judges 8:22-23','Judges 9:1-21'],
-  ['jephthah','judges',6,'10:6–12:15','Jephthah and his daughter','Gilead, east of the Jordan','Jephthah|Jephthah’s daughter','The elders call back a man they once rejected. Read the order of events carefully. God’s Spirit comes upon Jephthah before he makes his vow. Who pays the price for a promise God never requested?','Judges 11:1-11','Judges 11:29-40'],
+  ['jephthah','judges',6,'10:6–12:15','Jephthah and his daughter','Gilead, east of the Jordan','Jephthah|Jephthah’s daughter|Ibzan|Elon|Abdon','The elders call back a man they once rejected. Read the order of events carefully. God’s Spirit comes upon Jephthah before he makes his vow. Who pays the price for a promise God never requested?','Judges 11:1-11','Judges 11:29-40'],
   ['samson','judges',7,'13–16','Samson','Zorah and Philistine territory','Samson|Manoah|Manoah’s wife|Delilah','Judges 10 names both Philistine and Ammonite pressure. Jephthah fights in the east, while Samson’s story unfolds in the west. The text leaves their precise overlap open. What does Samson’s mother understand that Manoah misses?','Judges 10:7-9','Judges 13:2-5','Judges 13:21-24','Judges 16:15-22'],
   ['fracture','judges',8,'17–21','A community fractures','Ephraim and Benjamin','Micah of Ephraim|The Levite’s concubine','These closing stories include sexual violence and civil war. Read the repeated refrain about Israel’s lack of a king alongside the community’s choices. Whose suffering do the leaders fail to address? These chapters close the book without dating the events after Samson.','Judges 17:1-6','Judges 19:25-30','Judges 21:25'],
   ['ruth','ruth',1,'1','Ruth stays with Naomi','Moab to Bethlehem','Naomi|Ruth|Orpah','Ruth 1 places this family in the days of the judges without naming a particular judge. Naomi and Ruth arrive as the barley harvest begins. What does each woman risk by making this journey?','Ruth 1:1-5','Ruth 1:14-22'],
@@ -219,7 +219,7 @@
   ['threshing','ruth',3,'3','Ruth makes a request','The threshing floor','Naomi|Ruth|Boaz','Naomi proposes a plan. Listen closely to the request Ruth makes in her own words. How does it echo the blessing Boaz spoke over her in the field?','Ruth 2:12','Ruth 3:1-13'],
   ['gate','ruth',4,'4:1–12','A decision at the gate','Bethlehem','Boaz|The nearer relative|Ruth','Boaz gathers witnesses. What changes for the nearer relative when he understands that redeeming the land also involves Ruth and the family’s future?','Ruth 4:1-12'],
   ['obed','ruth',5,'4:13–22','From Obed to David','Bethlehem','Ruth|Boaz|Naomi|Obed','The neighbors celebrate a child in Naomi’s arms. The genealogy then names Obed’s son Jesse and grandson David. Follow that family connection into 1 Samuel 16. The genealogy does not place David in this scene.','Ruth 4:13-22','1 Samuel 16:1-13'],
-  ['shiloh','first-samuel',1,'1–3','Hannah, Eli and Samuel','Shiloh','Hannah|Eli|Samuel','Eli misreads Hannah’s silent prayer. Years later he helps Samuel recognize a voice in the night. What can a leader still learn about listening?','1 Samuel 1:9-18','1 Samuel 2:18-21','1 Samuel 3:1-10'],
+  ['shiloh','first-samuel',1,'1–3','Hannah, Eli and Samuel','Shiloh','Hannah|Eli|Samuel|Peninnah|Elkanah|Hophni|Phinehas (son of Eli)','Eli misreads Hannah’s silent prayer. Years later he helps Samuel recognize a voice in the night. What can a leader still learn about listening?','1 Samuel 1:9-18','1 Samuel 2:18-21','1 Samuel 3:1-10'],
   ['mizpah','first-samuel',2,'4–7','From the ark to Mizpah','Shiloh and Mizpah','Eli|Samuel','The elders bring the ark into battle. Later Samuel gathers the people at Mizpah. Compare what Israel puts its trust in on these two occasions. What will the elders ask for next?','1 Samuel 4:1-11','1 Samuel 7:3-17','1 Samuel 8:4-9']
  ];
  const episodeFor=id=>episodes.find(e=>e[0]===id);

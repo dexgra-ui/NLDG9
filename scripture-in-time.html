@@ -721,6 +721,7 @@ function readingMode(active){
  readingList.hidden=!active;
  el('chart').setAttribute('aria-label',active?'Stories in passage order':'Overlapping reigns and ministries');
 }
+const earlyPersonIds={"Seth":"seth","Enoch (son of Jared)":"enoch-sethite","Lot":"lot","Melchizedek":"melchizedek","Dinah":"dinah","Laban":"laban","Bilhah":"bilhah","Zilpah":"zilpah","Tamar (Judah’s daughter-in-law)":"tamar","Reuben":"reuben","Potiphar":"potiphar","Asenath":"asenath","Ephraim":"ephraim","Manasseh":"manasseh","Jochebed":"jochebed","Amram":"amram","Miriam":"miriam","Zipporah":"zipporah","Jethro":"jethro","Hur":"hur-leader","Dathan":"dathan","Abiram":"abiram-eliab","Ibzan":"ibzan","Elon":"elon-judge","Abdon":"abdon-judge","Peninnah":"peninnah","Elkanah":"elkanah-samuel","Hophni":"hophni","Phinehas (son of Eli)":"phinehas-eli"};
 function displayReading(item){
  currentGospel=null;
  currentReading=item;
@@ -766,8 +767,9 @@ function displayReading(item){
  for(const name of names.split('|')){
   const a=document.createElement('a');
   const ref=(id==='daughters'&&name!=='Moses')?'Numbers 27:1-11':passagesByPerson.get(name);
-  a.textContent=name+(ref?' · '+ref:'')+' →';
-  a.href=ref?'https://www.biblegateway.com/passage/?search='+encodeURIComponent(ref)+'&version=NRSVUE':(name==='Gad'&&book==='genesis'?'biblical-people-genealogy.html?person=gad&return='+encodeURIComponent('scripture-in-time.html?story='+id):'biblical-people-genealogy.html?q='+encodeURIComponent(name));
+  a.textContent=name+(ref&&!earlyPersonIds[name]?' · '+ref:'')+' →';
+  const personId=earlyPersonIds[name]||(name==='Gad'&&book==='genesis'?'gad':null);
+  a.href=personId?'biblical-people-genealogy.html?person='+encodeURIComponent(personId)+'&return='+encodeURIComponent('scripture-in-time.html?story='+id+(snapshot?'&view=snapshot':'')):ref?'https://www.biblegateway.com/passage/?search='+encodeURIComponent(ref)+'&version=NRSVUE':'biblical-people-genealogy.html?q='+encodeURIComponent(name);
   el('people').append(a);
  }
  window.studyTimeline.showTimeline(info,id,null,snapshot);

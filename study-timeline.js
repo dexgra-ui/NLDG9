@@ -551,6 +551,32 @@
   if(gospelFor(year)||actsFor(year)||letterById.has(year))info.append(group);
   else info.querySelector('#people').previousElementSibling.before(group);
  }
+ // Explicit identity-to-passage associations; never infer identity from a shared name.
+ const profileRows={
+ 'gad-prophet':[['second-samuel',8,'24'],['first-chronicles',6,'21']],
+ 'obadiah-ahab':[['first-kings',6,'17–18']],
+ 'naaman-syria':[['second-kings',3,'5']],
+ 'gehazi':[['second-kings',3,'5']],
+ 'amnon':[['second-samuel',5,'13–14']],
+ 'joab':[['second-samuel',1,'1–2'],['second-samuel',6,'15–18']],
+ 'abner':[['second-samuel',1,'1–2']],
+ 'zadok-ahitub':[['second-samuel',6,'15–18']],
+ 'abiathar':[['second-samuel',6,'15–18']],
+ 'jehosheba':[['second-kings',6,'11–12']],
+ 'jehoiada-priest':[['second-kings',6,'11–12']],
+ 'jonah':[['second-kings',6,'14:23–29']],
+ 'zephaniah-prophet':[['zephaniah',1,'1:1–18']],
+ 'nahum-prophet':[['nahum',2,'2']],
+ 'habakkuk-prophet':[['habakkuk',1,'1:1–11']],
+ 'baruch':[['jeremiah',7,'36']],
+ 'hananiah-daniel':[['daniel',1,'1']],
+ 'mishael-daniel':[['daniel',1,'1']],
+ 'azariah-daniel':[['daniel',1,'1']],
+ 'sanballat':[['nehemiah',2,'2'],['nehemiah',6,'6:15–19']],
+ 'tobiah-ammonite':[['nehemiah',2,'2'],['nehemiah',6,'6:15–19']]
+ };
+ window.NLDGPersonStudies={forPerson(id){return (profileRows[id]||[]).map(([book,number,passage])=>links.find(x=>x.book===book&&x.number===number&&x.passage===passage)).filter(Boolean).map(x=>({href:x.href,title:x.title,passage:books[x.book]+' '+x.passage,kind:x.kind,year:x.year,label:x.label}));}};
+ if(location.pathname.endsWith('/biblical-people-genealogy.html'))return;
  if(window.NLDG_BOOK_STUDY||window.NLDG_JAMES_SERIES){showLesson();return}
  window.studyTimeline={showTimeline,episodes,gospelScenes,actsScenes,letters};
  if(origin){
